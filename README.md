@@ -16,6 +16,14 @@ Click a survivor on the field to inspect their stats, upgrade them or change the
 | F | Cycle game speed |
 | Escape / right-click | Cancel placement |
 
+## Battlefield effects
+
+The wave preview shows the same enemy equipment you see when paused. Each survivor upgrade changes their gear. A gold **CRIT!** marks a direct hit against a weakness of at least 1.5x. It uses the existing damage multiplier.
+
+Open **? → Field guide** to switch off **Dynamic music** while keeping weapon sounds and ambience. **Master sound** mutes everything. **Reduce motion** disables camera shake, weather particles and animated walk cycles, and simplifies shots.
+
+The local game uses `models.js` for sprite frames and equipment, `animations.js` for movement, `scenery.js` for the environment, `presentation.js` for wave and combat effects, and `soundscape.js` for synthesized audio. Keep these scripts with `index.html` when copying the game.
+
 ## Campaigns
 
 Both regions have six operations of 15 waves. Wave 10 features a mini-boss and wave 15 features a boss with escorts. Clear waves 5 and 10 for 20 bonus scrap each. Leaks cost four scrap each up to a maximum penalty of 12 per wave. Clearing a campaign operation retains the original 100-coin reward.
