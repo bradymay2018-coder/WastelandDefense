@@ -3,7 +3,7 @@ const fieldUI = (() => {
     const byId = id => document.getElementById(id);
     const book = byId("handbook");
     const settingsKey = "wastelandDefense.fieldOptions.v1";
-    const options = {routeAssist:true, damageReadout:true, quietFx:matchMedia("(prefers-reduced-motion: reduce)").matches};
+    const options = {music:true, routeAssist:true, damageReadout:true, quietFx:matchMedia("(prefers-reduced-motion: reduce)").matches};
     try {
         const saved = JSON.parse(localStorage.getItem(settingsKey));
         for (const key in options) if (typeof saved?.[key] === "boolean") options[key] = saved[key];
@@ -85,7 +85,7 @@ const fieldUI = (() => {
         const boss = enemies.find(enemy=>enemy.isWaveBoss || enemy.isMiniBoss);
         bossGauge.hidden = !boss;
         if(boss){
-            const name = (boss.isWaveBoss ? "BOSS" : "MINI-BOSS")+" / "+enemyLabels[boss.type]+" · "+Math.ceil(boss.health)+" HP";
+            const name = (boss.isWaveBoss ? "BOSS" : "MINI-BOSS")+" / "+enemyLabels[boss.type]+" \u00b7 "+Math.ceil(boss.health)+" HP";
             if(bossText.textContent !== name)bossText.textContent=name;
             bossHealth.value=100*boss.health/boss.maxHealth;
         }

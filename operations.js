@@ -92,8 +92,15 @@ const missionLog = (() => {
         book()[campaignSeries+"-"+currentLevel]={stars:Math.max(stars,old.stars),veteran:old.veteran||campaignDifficulty==="veteran"};
         try {localStorage.setItem(storageKey(),JSON.stringify(book()));} catch {}
         el("medals").hidden=false;
-        el("medalStars").textContent="★".repeat(stars)+"☆".repeat(3-stars);
-        el("medalDetails").textContent=(healthy?"✓ ":"○ ")+"70+ HP   •   "+(bonus?"✓ ":"○ ")+currentOperation().award;
+        el("medalStars").setAttribute("aria-label",stars+" of 3 stars");
+        el("medalStars").replaceChildren(...[1,2,3].map(rank=>{
+            const star=document.createElement("span");
+            star.textContent=rank<=stars?"\u2605":"\u2606";
+            star.style.animationDelay=(rank*.17)+"s";
+            star.setAttribute("aria-hidden","true");
+            return star;
+        }));
+        el("medalDetails").textContent=(healthy?"\u2713 ":"- ")+"70+ HP   \u00b7   "+(bonus?"\u2713 ":"- ")+currentOperation().award;
         el("victoryMessage").textContent=currentOperation().ending;
         el("nextOperation").textContent=currentLevel<6?"NEXT OPERATION →":campaignSeries==="outskirts"?"ENTER THE UNDERWORLD →":"CAMPAIGNS →";
         el("nextOperation").hidden=false;

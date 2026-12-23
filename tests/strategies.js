@@ -1,5 +1,6 @@
 const survivorCombatPoseConfig={},canvas={width:960,height:540},survivorPlacementMinimumDistance=58;
 const stub=()=>{},missionLog={clear:stub},document={getElementById:()=>({style:{}}),querySelector:()=>({style:{}})};
+const encounter={spawn:stub,victory:stub};
 const battleMotion={fire:stub,defeat:stub};
 const recordEndlessTelemetrySpawn=stub,recordEndlessTelemetryLeak=stub,recordEndlessTelemetryDefeat=stub,recordEndlessTelemetryWave=stub,updatePoseVisualState=stub,updateScrapDisplay=stub,playWeaponAttackSound=stub,addShotVisual=stub,updateMoveButton=stub,updateWavePreview=stub,showWaveCompleteToast=stub;
 function endGame(){gameRunning=waveRunning=false}

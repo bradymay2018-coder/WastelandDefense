@@ -22,6 +22,7 @@ const battleMotion = (() => {
         const dy = enemy.y - unit.y;
         const distance = Math.hypot(dx, dy) || 1;
         unit.attackMotion = { start: time, repeats, facing: dx < 0 ? -1 : 1, x: dx / distance, y: dy / distance };
+        if (ejects.has(unit.type)) encounter.casing(unit,unit.attackMotion);
     }
 
     function tick(dt) {
@@ -91,13 +92,16 @@ const battleMotion = (() => {
             const body = Math.round(torso * 21 / waist);
             ctx.drawImage(image, 0, 0, 32, 21, -32 + dx * facing, rise, 64, body);
             ctx.drawImage(image, 0, 20, 32, 1, -32 + dx * facing, rise + body, 64, torso - body);
+            ctx.save();
             ctx.translate(-10 + dx * facing, rise + body + 2);
             ctx.rotate(-1.42 + 2.04 * Math.sin(Math.PI * age / 250));
             ctx.drawImage(image, 10, 21, 15, 2, -2, -2, 30, 4);
+            ctx.restore();
         } else {
             ctx.drawImage(image, 0, 0, image.naturalWidth, waist,
                 -32 + dx * facing, rise, 64, torso);
         }
+        fieldArt.gear(unit, image, dx * facing, rise);
         ctx.restore();
 
         if (quiet) return;
@@ -170,8 +174,8 @@ const battleMotion = (() => {
     // their original silhouette throughout the stride.
     function makeFrame(image, type, index) {
         const frame = document.createElement("canvas");
-        frame.width = image.naturalWidth;
-        frame.height = image.naturalHeight;
+        frame.width = image.width;
+        frame.height = image.height;
         const g = frame.getContext("2d");
         g.imageSmoothingEnabled = false;
         const phase = index * tau / 8;
@@ -198,12 +202,14 @@ const battleMotion = (() => {
     }
 
     function enemyPose(enemy, profile) {
-        const image = profile.image;
-        const still = { image, lift: 0 };
-        if (gamePaused || !image.complete || !image.naturalWidth || fieldUI.options.quietFx || enemy.stunTimer > 0) return still;
+        if (!profile.image.complete || !profile.image.naturalWidth) return {image:profile.image, lift:0};
+        const still = gamePaused || fieldUI.options.quietFx || enemy.stunTimer > 0;
+        const frame = still ? 0 : Math.floor((enemy.stride || 0) / (profile.isHeavy ? 10 : 6)) % 4;
+        const image = fieldArt.enemyFrame(enemy, profile.image, /snake|bat/i.test(enemy.type) ? 0 : frame);
+        if (still) return { image, lift:0 };
         const type = enemy.type.toLowerCase();
         const flying = type === "underworldbat";
-        const ghost = type.includes("mutantman") || type === "hollow";
+        const ghost = type.includes("mutantman") || type.includes("hollow");
         const stride = profile.isHeavy ? 36 : type.includes("skitter") ? 22 : 29;
         const phase = flying || ghost
             ? time / (flying ? 225 : 1150) + (enemy.stride || 0) / 250
@@ -280,6 +286,7 @@ const battleMotion = (() => {
             image: pose.image, lift: pose.lift,
             x: Math.round(enemy.x), y: Math.round(enemy.y + (enemy.visualLaneOffsetY || 0)),
             width, height, bottom: Math.round(height * (profile.spriteBottomRatio ?? 1)),
+            kind: enemy.defeatShot ? getSurvivorDamageType(enemy.lastHitBy) : "fire",
             shot: enemy.defeatShot, age: 0, duration: enemy.isWaveBoss ? 0.65 : 0.34,
             dir: enemy.lastHitBy?.x > enemy.x ? -1 : 1,
             color: enemy.burnTimer > 0 || campaignSeries === "underworld" ? "#ff923d" : "#e8c085"
@@ -301,19 +308,29 @@ const battleMotion = (() => {
             ctx.fill();
             ctx.globalAlpha = Math.max(0, 1 - t * 1.5);
             ctx.save();
-            ctx.translate(d.dir * t * 11, -Math.sin(t * Math.PI) * 4 - d.lift * (1 - t));
-            ctx.rotate(d.dir * t * t * 2.5);
+            const blast = d.kind === "explosive";
+            const burn = d.kind === "fire";
+            const slash = d.kind === "melee" || d.kind === "blunt";
+            const push = blast ? 29 : d.kind === "shotgun" ? 22 : slash ? 14 : 10;
+            ctx.translate(burn ? 0 : d.dir*t*push, -Math.sin(t*Math.PI)*(blast?19:4)-d.lift*(1-t));
+            if (burn) {
+                ctx.beginPath();
+                ctx.rect(-d.width/2, -d.bottom+d.height*t, d.width, d.height);
+                ctx.clip();
+            } else ctx.rotate(d.dir*(slash ? t*2.3 : blast ? t*3.2 : t*t*2.5));
             drawOutline(d.image, -d.width / 2, -d.bottom, d.width, d.height);
             ctx.drawImage(d.image, -d.width / 2, -d.bottom, d.width, d.height);
             ctx.restore();
             if (t > 0) {
                 ctx.globalAlpha = 1 - t;
                 for (let i = 0; i < 8; i++) {
-                    const vx = (i % 4 - 1.5) * 11 + d.dir * 5;
+                    const vx = (i % 4 - 1.5) * (blast ? 19 : 11) + d.dir * 5;
                     const vy = 14 + (i * 13) % 27;
                     const px = Math.round(vx * t);
-                    const py = Math.min(1, Math.round(-d.height * 0.22 - vy * t + 46 * t * t));
-                    ctx.fillStyle = i % 3 ? "#392e2a" : d.color;
+                    const py = Math.min(1, Math.round(-d.height*.22 - vy*t + (burn ? -17 : 46)*t*t));
+                    ctx.fillStyle = burn ? (i%2 ? "#ffac38" : "#ee4921")
+                        : slash ? "#dcdfeb" : d.kind === "piercing" ? "#47edc3"
+                        : d.kind === "precision" ? "#acf6ff" : i % 3 ? "#392e2a" : d.color;
                     ctx.fillRect(px, py, 4 - (i % 2), 3);
                 }
             }

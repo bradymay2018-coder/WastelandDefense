@@ -214,7 +214,7 @@ const spiderImage = new Image();
 spiderImage.src = "Images/spider.png";
 
 const skitterImage = new Image();
-skitterImage.src = "Images/Skitter.png";
+skitterImage.src = fieldArt.skitterSource();
 
 const hollowImage = new Image();
 hollowImage.src = "Images/Hollow.png";
@@ -1160,6 +1160,7 @@ function drawMap() {
     drawMapRoad(theme);
     paintTerrainDetails(theme);
     drawMapLandmarks(theme);
+    landscape.bake(theme);
 
     mapCtx.clearRect(0, 0, mapCanvas.width, mapCanvas.height);
     mapCtx.drawImage(canvas, 0, 0);
@@ -1283,7 +1284,7 @@ const enemyProfiles = {
         size: 22,
         spriteWidth: 64,
         spriteHeight: 64,
-        spriteTopRatio: 13 / 32,
+        spriteTopRatio: 12 / 32,
         spriteBottomRatio: 27 / 32,
         leakDamage: 5,
         weaknesses: { shotgun: 1.2 }
@@ -1588,7 +1589,8 @@ const enemyDescriptions = {
 function getEnemyBarY(enemy) {
     const profile = getEnemyProfile(enemy.type);
     const height = profile.spriteHeight * (enemy.sizeScale || 1);
-    const bodyHeight = height * (profile.spriteBottomRatio - profile.spriteTopRatio);
+    const top = enemy.isWaveBoss || enemy.isMiniBoss ? 0 : profile.spriteTopRatio;
+    const bodyHeight = height * (profile.spriteBottomRatio - top);
     const clearance = enemy.isWaveBoss ? 19 : enemy.isMiniBoss ? 16 : 13;
     return Math.max(2, Math.round(enemy.y + (enemy.visualLaneOffsetY || 0) - bodyHeight - clearance));
 }
@@ -1917,6 +1919,7 @@ function spawnEnemy(type = "spider", specialRole = "normal", spawnOptions = {}) 
     };
 
     enemies.push(spawnedEnemy);
+    encounter.spawn(spawnedEnemy);
     recordEndlessTelemetrySpawn(spawnedEnemy);
 }
 
@@ -2409,6 +2412,7 @@ function startWave() {
     leakedEnemiesThisWave = 0;
     const groups = getWaveGroups(currentWave);
     beginEndlessTelemetryWave(groups);
+    encounter.wave(groups);
 
     enemyGroups = groups.map(group => ({ ...group }));
     currentGroupIndex = 0;
@@ -4281,6 +4285,7 @@ function setMuteButtonVisible(visible) {
 
 function setGameAudioMuted(muted) {
     gameAudioMuted = Boolean(muted);
+    if (!gameAudioMuted && gameRunning) soundscape.open();
     try {
         localStorage.setItem(audioMuteKey, String(gameAudioMuted));
     } catch {
@@ -4318,6 +4323,7 @@ function playWeaponAttackSound(type, delay = 0, intensity = 1) {
 
     // Every layer begins on this shot; Cody has a compact launch thump only.
     const now = audio.currentTime + Math.max(0, delay);
+    soundscape.weapon(type, now);
     const oscillator = audio.createOscillator();
     const toneGain = audio.createGain();
     oscillator.type = profile.wave;
@@ -4453,6 +4459,7 @@ function addShotVisual(survivor, enemy, shotIndex, targetIndex, blastRadius) {
 
 function showShotImpact(shot) {
     const { type, style, endX, endY, blastRadius } = shot;
+    encounter.impact(shot);
     for (const readout of shot.readouts) {
         const enemy = readout.target;
         readout.target = null;
@@ -4531,6 +4538,9 @@ function applySurvivorDamage(survivor, enemy, damage, isSplash = false, hitIndex
         spawnedAt: performance.now(),
         isSplash,
         damageType,
+        // A critical marker denotes a direct hit on a major weakness.
+        // No extra RNG or damage modifier is applied.
+        critical: !isSplash && damageTypeMultiplier >= 1.5,
         isWeakness: damageTypeMultiplier > 1.01,
         isResistance: damageTypeMultiplier < 0.99
     });
@@ -5048,6 +5058,39 @@ function updateBlastEffects(deltaTime) {
     }
 }
 
+// Reserve a nearby spot once, so hits in the same volley do not stack on
+// the same pixel or jump sideways when an earlier number fades out.
+function placeDamageNumber(number, index, halfWidth, minY) {
+    const clampX = x => Math.max(halfWidth, Math.min(canvas.width - halfWidth, x));
+    const x = clampX(number.x);
+    const y = Math.max(minY, number.y);
+    const gap = halfWidth * 2 + 3;
+    number.halfWidth = halfWidth;
+    number.x = x;
+    number.y = y;
+    for (const dy of [0, -24, -44]) {
+        if (y + dy < minY) break;
+        for (const dx of [0, gap, -gap]) {
+            const px = clampX(x + dx);
+            let occupied = false;
+            // Bound the work even for large area attacks in Endless.
+            for (let i = index - 1; i >= Math.max(0, index - 32); i--) {
+                const other = floatingDamageNumbers[i];
+                if (Math.abs(other.x - px) < halfWidth + other.halfWidth &&
+                    Math.abs(other.y - y - dy) < 22) {
+                    occupied = true;
+                    break;
+                }
+            }
+            if (!occupied) {
+                number.x = px;
+                number.y = y + dy;
+                return;
+            }
+        }
+    }
+}
+
 function drawDamageNumbers() {
     ctx.save();
 
@@ -5055,18 +5098,23 @@ function drawDamageNumbers() {
     ctx.textBaseline = "middle";
     ctx.imageSmoothingEnabled = false;
 
-    for (const number of floatingDamageNumbers) {
+    for (let index = 0; index < floatingDamageNumbers.length; index++) {
+        const number = floatingDamageNumbers[index];
         const progress = 1 - Math.max(0, Math.min(1, number.life / number.maxLife));
         // Hold the hit at full brightness briefly, then ease it out near the
         // end of its travel so damage remains readable during busy volleys.
         const fade = Math.max(0, Math.min(1, (1 - progress) / 0.28));
         const amount = Math.round(number.amount);
-        const fontSize = amount >= 100 ? 18 : amount >= 40 ? 17 : 16;
-        const pop = Math.sin(Math.min(1, progress / 0.16) * Math.PI);
+        const fontSize = number.critical ? 20 : amount >= 100 ? 18 : amount >= 40 ? 17 : 16;
+        const pop = fieldUI.options.quietFx ? 0 : Math.sin(Math.min(1, progress / 0.16) * Math.PI);
+        const hasLabel = number.isWeakness || number.isResistance;
+        const minY = hasLabel ? fontSize + 11 : 13;
+        const halfWidth = Math.max(hasLabel ? 21 : 0, 6 + Math.ceil(String(amount).length * fontSize * .34));
+        if (!number.halfWidth) placeDamageNumber(number, index, halfWidth, minY);
 
         // Keep the text on whole pixels so the bold outline stays sharp.
-        const x = Math.round(number.x);
-        const y = Math.max(13, Math.round(number.y));
+        const x = Math.max(halfWidth, Math.min(canvas.width - halfWidth, Math.round(number.x)));
+        const y = Math.max(minY, Math.round(number.y));
 
         ctx.font = `bold ${fontSize}px monospace`;
         ctx.globalAlpha = fade;
@@ -5082,7 +5130,7 @@ function drawDamageNumbers() {
         ctx.strokeText(amount, 0, 0);
 
         // Bright, separated colors distinguish direct, splash, and burn hits.
-        ctx.fillStyle = number.isWeakness
+        ctx.fillStyle = number.critical ? "#ffb644" : number.isWeakness
             ? "#9dffbf"
             : number.isResistance
                 ? "#c3c7d3"
@@ -5098,11 +5146,15 @@ function drawDamageNumbers() {
         ctx.fillStyle = "#fffce6";
         ctx.fillText(amount, 0, -1);
 
-        if (number.isWeakness || number.isResistance) {
+        if (hasLabel) {
             ctx.font = "bold 9px monospace";
-            ctx.fillStyle = number.isWeakness ? "#9dffbf" : "#c3c7d3";
+            ctx.fillStyle = number.critical ? "#ffcf67" : number.isWeakness ? "#9dffbf" : "#c3c7d3";
             ctx.globalAlpha = fade;
-            ctx.fillText(number.isWeakness ? "WEAK" : "RESIST", 0, -fontSize - 2);
+            const label = number.critical ? "CRIT!" : number.isWeakness ? "WEAK" : "RESIST";
+            ctx.lineWidth = 3;
+            ctx.lineJoin = "round";
+            ctx.strokeText(label, 0, -fontSize - 2);
+            ctx.fillText(label, 0, -fontSize - 2);
         }
         ctx.restore();
     }
@@ -5259,6 +5311,19 @@ function drawBullets() {
         const distance = Math.hypot(dx, dy);
         ctx.save();
         ctx.globalAlpha = fade;
+        if (shot.upgraded && !fieldUI.options.quietFx && flight && shot.shotIndex === 0) {
+            // A veteran muzzle bloom and matching sparks at the point of contact.
+            const tint = fieldArt.pigments[type] || style.trail;
+            ctx.save();
+            ctx.translate(travel < 1 ? startX : endX, travel < 1 ? startY : endY);
+            const r = travel < 1 ? 4 + 5 * travel : 8 + 9 * (1 - fade);
+            ctx.fillStyle = tint;
+            for (let n=0; n<6; n++) {
+                const a = n * Math.PI / 3 + shot.age * 4;
+                ctx.fillRect(Math.round(Math.cos(a)*r), Math.round(Math.sin(a)*r), 3, 2);
+            }
+            ctx.restore();
+        }
         if (fieldUI.options.quietFx || !flight) {
             ctx.fillStyle = style.core;
             ctx.fillRect(Math.round(endX) - 2, Math.round(endY) - 2, 5, 5);
@@ -5745,7 +5810,7 @@ function drawEnemies() {
             }
         }
 
-        if (enemy.isArmored && enemy.health > 0) {
+        if (enemy.isArmored && enemy.health > 0 && inspectedSurvivor) {
             ctx.save();
             ctx.globalAlpha = 0.72;
             ctx.strokeStyle = "#e8c66c";
@@ -5817,7 +5882,13 @@ function drawEnemies() {
 function renderGame() {
     updateNoahSupportBuffs();
     ctx.imageSmoothingEnabled = false;
+    ctx.save();
+    ctx.fillStyle = "#17151b";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    encounter.camera();
     ctx.drawImage(mapCanvas, 0, 0);
+    landscape.draw();
+    encounter.ground();
     if (!fieldUI.options.quietFx) drawBattlefieldAtmosphere();
     fieldUI.route();
     drawSurvivors();
@@ -5843,6 +5914,8 @@ function renderGame() {
     drawSurvivorSelectionFeedback();
     drawSurvivorPlacementFeedback();
     drawSurvivorUpgradeFeedback();
+    ctx.restore();
+    encounter.overlay();
     fieldUI.warning();
     fieldUI.update();
     if (inspectedSurvivor) {
@@ -6307,6 +6380,7 @@ function updateWaveSystem(deltaTime) {
             updateRunRecap(totalWaves);
             setMuteButtonVisible(false);
             document.getElementById("victoryScreen").style.display = "flex";
+            encounter.victory();
             return;
         }
 
@@ -6336,6 +6410,7 @@ function updateWaveSystem(deltaTime) {
             awardDailyChallengeCoins(challengeDate);
             setMuteButtonVisible(false);
             document.getElementById("victoryScreen").style.display = "flex";
+            encounter.victory();
             return;
         }
 
@@ -6386,6 +6461,7 @@ function stepCombat(dt) {
 }
 
 function gameLoop(timestamp) {
+    soundscape.tick();
     if (gameRunning) {
         const deltaTime = previousTime === 0
             ? 0
@@ -9551,6 +9627,7 @@ function startDefense() {
     hideSurvivorDetails();
     enemies.length = 0;
     battleMotion.reset();
+    encounter.reset();
     bullets.length = 0;
     impactPixels.length = 0;
     blastEffects.length = 0;
@@ -10982,9 +11059,20 @@ function updateWavePreview() {
         row.style.minHeight = "64px";
         row.style.flex = "0 0 64px";
         row.style.aspectRatio = "auto";
-        const image = document.createElement("img");
-        image.src = profile.image.src;
-        image.alt = label;
+        // Use the paused battlefield portrait, including boss equipment. Drawing
+        // to a fresh canvas works offline without reading back local PNG data.
+        const image = document.createElement("canvas");
+        image.setAttribute("aria-hidden", "true");
+        const paintPortrait = () => {
+            const frame = fieldArt.enemyFrame({
+                type, isWaveBoss: specialRole === "boss", isMiniBoss: specialRole === "miniBoss"
+            }, profile.image, 0);
+            image.width = frame.width;
+            image.height = frame.height;
+            image.getContext("2d").drawImage(frame, 0, 0);
+        };
+        if (profile.image.complete && profile.image.naturalWidth) paintPortrait();
+        else profile.image.addEventListener("load", paintPortrait, { once: true });
         const info = document.createElement("div");
         info.className = "preview-enemy-info";
         const name = document.createElement("strong");
