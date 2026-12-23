@@ -1,0 +1,363 @@
+/* Frontier UI. Keep legacy screen hooks for account, shop and roster code. */
+:root{--amber:#ffb650;--cream:#fff1d6;--line:#484048;--slab:#211f26;--dim:#bcb4b3;--mono:Consolas,"Courier New",monospace;--display:"Arial Black","Segoe UI",sans-serif}
+html body{background:radial-gradient(ellipse at 64% 0,#34242a,transparent 63%),#121217!important;padding:0 clamp(12px,2vw,36px) 24px;color:var(--cream);font:15px var(--mono);min-height:100svh}
+body::before,body::after{display:none!important}
+body :focus-visible{outline:3px solid #81e4db!important;outline-offset:2px}
+body button{touch-action:manipulation}
+body button:not(:disabled){cursor:pointer}
+#commandBar,#mainMenu,#handbook{font:15px var(--mono);color:var(--cream)}
+#commandBar{position:relative;display:flex!important;align-items:center;justify-content:flex-start;gap:12px;width:min(1180px,100%)!important;height:clamp(64px,8.5vh,86px);min-height:0;margin:0 auto!important;max-width:none!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#commandBar::before,#commandBar::after,#commandBar *::before,#commandBar *::after,#mainMenu .menu-crew-portraits::before,#mainMenu .menu-crew-portraits::after{display:none!important}
+#commandBar h1{display:flex;align-items:center;gap:10px;margin:0 auto 0 0;padding:0;border:0;font:900 18px var(--display);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;text-shadow:none;color:var(--cream);position:static;transform:none}
+#commandBar h1 svg{height:33px;fill:currentColor}
+#commandBar h1 em{color:var(--amber);font-style:normal}
+#commandBar .header-nav-left{display:contents}
+#commandBar .funds,#commandBar button,#handbook button,#mainMenu .barracks button{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;position:static;transform:none;
+    width:auto;min-width:0;min-height:0;height:40px;flex:0 0 auto;margin:0;padding:0 15px;
+    border:1px solid var(--line);border-radius:5px;background:#232229;box-shadow:0 3px #0c0c11,inset 0 1px #ffffff0b;
+    font:700 13px var(--mono);letter-spacing:.6px;text-transform:uppercase;color:var(--cream);text-shadow:none;
+}
+#commandBar .funds{color:var(--amber);padding:0 8px;background:none;border:none;box-shadow:none}
+#commandBar .funds i{width:17px;height:17px;border:3px solid #ffd46e;background:#e79a30;box-shadow:inset 2px 2px #b96428,0 2px #a25b29;border-radius:50%}
+#commandBar .funds b{font-size:17px}
+#commandBar .funds span{color:#c4b7a5;font-size:12px}
+#commandBar #helpButton{order:9;width:40px;font-size:19px;padding:0}
+#commandBar .header-nav-mark{display:flex;align-items:center;justify-content:center;width:20px;height:21px;border:none;background:none;box-shadow:none;color:var(--amber);font-size:19px}
+#commandBar .header-nav-mark svg{width:18px;fill:var(--amber)}
+#commandBar .header-nav-mark img{width:25px;height:25px;image-rendering:pixelated}
+#commandBar .header-nav-copy strong,#commandBar #mainMenuButton>span:last-child{font:inherit;color:inherit;letter-spacing:inherit}
+#commandBar .header-nav-copy small{font-size:10px}
+#commandBar #livePlayerCount{position:static;display:flex;order:-1;margin:0;height:34px;min-height:0;width:auto;min-width:0;padding:0 8px;box-shadow:none;border:none;background:none}
+#commandBar h1{order:-2}
+#commandBar #livePlayerCount[data-status="offline"],#commandBar:not(.is-main-menu) .funds,#commandBar [hidden],#commandBar [style*="visibility: hidden"]{display:none!important}
+#commandBar button:hover,#mainMenu .barracks button:hover,#handbook button:hover{border-color:var(--amber);filter:brightness(1.2)}
+#mainMenu{margin:0 auto;width:min(1180px,100%)}
+#mainMenu .vista{position:relative;isolation:isolate;overflow:hidden;border:1px solid #85543f;border-radius:8px;background:#281b27;box-shadow:0 5px 0 #0e0c10;aspect-ratio:544/150}
+#dusk{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.vista::before,.vista::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(90deg,#120f1bf7 0,#221522db 23%,transparent 51%),linear-gradient(0deg,#100e17b3,transparent 20%)}
+.vista::after{background:repeating-linear-gradient(#140c120c 0 1px,transparent 1px 4px);box-shadow:inset 0 0 40px #150e1b70}
+.wordmark{position:absolute;z-index:2;inset:0 auto 0 4%;width:40%;display:flex;flex-direction:column;justify-content:center;gap:clamp(7px,1vw,17px)}
+#mainMenuTitle,#mainMenu p,#mainMenu h3{margin:0;padding:0;border:0;background:none;line-height:1}
+#logoArt{display:block;width:100%;image-rendering:pixelated}
+#mainMenu .radio-tag,.strip-heading span,.barracks .menu-crew-count{font:bold 12px var(--mono);letter-spacing:2px;color:#ffb85b}
+.radio-tag:before{content:"";display:inline-block;width:26px;height:10px;vertical-align:middle;margin-right:10px;background:repeating-linear-gradient(110deg,var(--amber) 0 4px,transparent 4px 8px)}
+#mainMenu .wordmark p{font:bold clamp(13px,1.22vw,18px) var(--mono);color:#ffebcd;text-shadow:1px 2px #19131c}
+.strip-heading,.barracks{display:flex;align-items:center;gap:16px}
+.strip-heading{margin:clamp(20px,3.6vh,40px) 0 14px}
+#mainMenu h3,#handbook h2{font:900 16px var(--display);text-transform:uppercase;letter-spacing:1.8px;color:var(--cream)}
+.strip-heading i{height:1px;background:#433c41;flex:1}
+.strip-heading span{font-size:11px;color:#ad9da0}
+.routes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#mainMenu .routes button{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;min-width:0;text-align:left;padding:clamp(16px,2.6vh,28px) clamp(11px,1.45vw,24px);border:1px solid #494149;border-top:3px solid var(--tone);background:linear-gradient(130deg,color-mix(in srgb,var(--tone) 10%,#1b1a21),#1d1c22 85%);box-shadow:0 4px #0c0c11;border-radius:6px;color:var(--cream);transition:transform .15s,border-color .15s}
+#mainMenu .routes button::after{position:absolute;content:"→";top:16px;right:19px;font:bold 25px var(--mono);color:var(--tone)}
+#mainMenu .routes button:is(:hover,:focus-visible){border-color:var(--tone);transform:translateY(-4px);filter:brightness(1.12)}
+#mainMenu .routes button:active{transform:translateY(2px)}
+.routes svg{width:34px;height:34px;fill:var(--tone);color:var(--tone);margin-bottom:9px;filter:drop-shadow(0 3px #15121a)}
+.routes b{font:900 clamp(16px,1.45vw,22px) var(--display);text-transform:uppercase;letter-spacing:.2px}
+.routes span{font:14px/1.35 var(--mono);color:#d1c8c8}
+.barracks{margin-top:clamp(20px,3.4vh,38px);padding:18px 22px;border:1px solid #413b44;border-radius:6px;background:#1e1d23;box-shadow:0 4px #0c0c11}
+#mainMenu .available h3{font-size:14px}
+#mainMenu .menu-crew-count{display:block;font:700 13px var(--mono);padding:0;margin:5px 0 0;border:0;background:none;color:var(--amber);letter-spacing:.8px}
+#mainMenu .menu-crew-count small{font:inherit;color:#bcb2b6}
+#mainMenu .menu-crew-portraits{display:flex!important;align-items:center;gap:9px;flex:1;min-width:0;margin:0;padding:0 5px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#725243 #211f26;background:none;border:none;box-shadow:none}
+#mainMenu .menu-crew-portraits img{height:54px;width:54px;flex:none;border:1px solid #5c4d49;border-bottom:3px solid #a07956;border-radius:4px;object-fit:contain;image-rendering:pixelated;background:#14131b;box-shadow:none;transform:none}
+#mainMenu .barracks button{height:46px;padding:0 24px;font-size:15px}
+#mainMenu #shopRecruitButton{background:var(--amber);border-color:#ffd783;color:#301a14;box-shadow:0 3px #955625}
+#handbook{max-width:min(490px,94vw);border:1px solid #786050;border-top:4px solid var(--amber);background:#211f26;border-radius:6px;padding:24px;box-shadow:0 15px 100px #0008;line-height:1.45}
+#handbook::backdrop{background:#080811c9}
+#handbook form{float:right}
+#handbook button{font-size:24px}
+#handbook h2{font-size:26px;margin:6px 0}
+#handbook small,#handbook kbd{color:#ffbd61;font-weight:bold}
+#handbook p{color:#d2c8c5}
+#handbook .keys{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;margin:16px 0;padding:16px 0;border-block:1px solid var(--line)}
+#handbook label{display:flex;gap:10px;padding:4px 0;cursor:pointer}
+#handbook input{accent-color:#ffb758;width:17px;height:17px}
+@media(max-width:960px){
+    #commandBar .funds span,#commandBar #livePlayerCount,#commandBar #leaderboardButton .header-nav-copy{display:none!important}
+    #commandBar h1{font-size:15px}#commandBar{gap:6px}
+    #commandBar button{padding:0 9px}
+    .routes{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    #mainMenu .routes button{padding:14px 16px}
+    .routes svg{width:25px;height:25px;margin:0}
+    #mainMenu .menu-crew-portraits img{height:42px;width:42px}
+    .barracks{gap:10px;padding:14px}
+    #mainMenu .barracks button{padding:0 12px;font-size:13px}
+}
+@media(max-width:700px){
+    #commandBar h1 span,.strip-heading span{display:none}
+    #commandBar{height:60px}
+    #commandBar button{height:36px;font-size:11px;gap:4px}
+    #commandBar .funds{padding:0 4px;gap:5px}
+    #commandBar #helpButton{width:32px}
+    #mainMenu .vista{aspect-ratio:1.8}
+    #dusk{width:147%;height:76%;left:-45%;top:auto}
+    .vista::before{background:linear-gradient(#20141f 0,#361b29 22%,transparent 54%),linear-gradient(90deg,#231423b0,transparent 60%)}
+    .wordmark{inset:6% auto auto 4%;width:64%;gap:6px}
+    #mainMenu .wordmark p{display:none}
+    #mainMenu .radio-tag{font-size:10px}
+    .strip-heading{margin:20px 0 12px}
+    #mainMenu h3{font-size:14px}
+    #mainMenu .routes button{padding:13px 10px;justify-content:flex-start}
+    #mainMenu .routes button::after{right:11px;top:9px;font-size:20px}
+    .routes b{font-size:clamp(12px,3.6vw,16px)}
+    .routes span{font-size:12px}
+    .barracks{display:grid;grid-template-columns:1fr 1fr;margin-top:16px;padding:12px}
+    .available,#mainMenu .menu-crew-portraits{grid-column:1/-1;min-width:0}
+    .available{display:flex;align-items:center;justify-content:space-between}
+    #mainMenu .menu-crew-count{margin:0;font-size:11px}
+    #mainMenu .menu-crew-portraits{padding:0;gap:6px}
+    #mainMenu .menu-crew-portraits img{width:clamp(35px,11.5vw,48px);height:auto;aspect-ratio:1}
+    #mainMenu .barracks button{height:39px}
+}
+
+/* Keep the squad within reach even while a dossier is open. */
+body:has(#battleStation[style*="grid"]) #commandBar,#battleStation{
+    width:min(100%,1490px,calc((100svh - 218px) * 1.77778 + 360px))!important;
+    min-width:min(100%,1040px);max-width:none!important;margin-inline:auto!important
+}
+body:has(#battleStation[style*="grid"]) #commandBar{height:62px}
+#battleStation{grid-template-columns:minmax(0,1fr) 340px!important;grid-template-areas:"map panel" "dock panel";gap:12px 16px;align-items:start;position:relative;--signal:#ffb85c}
+#battleStation.inferno{--signal:#ff8764}
+#battleStation>.battlefield{grid-area:map;position:relative;width:100%!important;height:auto!important;aspect-ratio:16/9;padding:0!important;margin:0;overflow:hidden;border:none!important;outline:2px solid #675447;border-radius:4px;box-shadow:0 6px 30px #0006;min-width:0}
+#battleStation .battlefield::before,#battleStation .battlefield::after{display:none}
+#battleStation #gameCanvas{width:100%!important;height:auto!important;aspect-ratio:16/9;display:block;border:0!important;margin:0;image-rendering:pixelated;cursor:crosshair}
+.pauseTag:not([hidden]){position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#14131de8;color:#ffd172;border:1px solid;padding:7px 16px;z-index:10;font:bold 15px var(--mono);letter-spacing:3px;pointer-events:none}
+#battleStation>.fieldDock{grid-area:dock;min-width:0;width:100%;align-self:start}
+.dockLine,#battleStation .mission,.progressHud>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dockLine{font:13px var(--mono);color:var(--dim);margin:2px 0 10px;min-height:19px}
+#fieldNote{text-align:right}
+#battleStation #inGameRosterCount,.mission span,.progressHud strong{color:var(--signal);font:bold 12px var(--mono);letter-spacing:1px;white-space:nowrap}
+#battleStation #inGameSurvivorList{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(130px,15%),1fr))!important;gap:7px;margin:0!important;max-height:none;width:100%;align-items:stretch;overflow:visible!important}
+#battleStation #inGameSurvivorList .survivor-card{
+    position:relative;display:flex!important;flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;
+    min-width:0!important;min-height:77px!important;width:100%;height:auto!important;margin:0;padding:7px!important;
+    font:14px var(--mono);text-align:left;color:#fff5e4;border:1px solid #4e4852;border-left:4px solid var(--tier,#7cb889);
+    border-radius:4px;background:linear-gradient(120deg,#312d34,#1f1e26);box-shadow:0 3px #0b0b0e;overflow:hidden
+}
+#battleStation .rarity-uncommon{--tier:#7dcce2}
+#battleStation .rarity-rare{--tier:#c99cff}
+#battleStation .rarity-legendary{--tier:#ffb14b}
+#battleStation #inGameSurvivorList .survivor-card::after{content:attr(data-slot)!important;position:absolute;display:block;inset:3px 4px auto auto;background:#15141a;color:#ddd0b9;font:bold 12px var(--mono);width:17px;height:17px;line-height:17px;text-align:center;border-radius:2px}
+#battleStation #inGameSurvivorList .survivor-card::before{display:none!important}
+#battleStation #inGameSurvivorList .survivor-card img{width:50px!important;height:50px!important;object-fit:contain;flex:none;border:none;image-rendering:pixelated;background:#15141a}
+#battleStation #inGameSurvivorList .unit-info{display:flex;flex-direction:column;gap:2px;align-items:start;min-width:0;overflow:hidden}
+#battleStation #inGameSurvivorList .unit-info strong:first-child{font:bold 15px var(--mono);color:var(--cream);letter-spacing:0}
+#battleStation #inGameSurvivorList .unit-role{color:#c7bec5;font:11px var(--mono);text-overflow:ellipsis;overflow:hidden;white-space:nowrap;max-width:100%}
+#battleStation #inGameSurvivorList .unit-cost{font:700 12px var(--mono);padding:0;border:none;background:none;letter-spacing:0;color:#ffc469;white-space:nowrap}
+#battleStation #inGameSurvivorList .is-unaffordable .unit-cost{color:#ff927b}
+#battleStation #inGameSurvivorList .survivor-card:is(.selected,:hover){outline:2px solid var(--amber);outline-offset:-2px;background:#443329;transform:none}
+#battleStation #inGameSurvivorList:has(:nth-child(5)) .unit-role{display:none}
+#battleStation #inGameSurvivorList:has(:nth-child(5)) .survivor-card{gap:5px;padding:4px!important}
+#battleStation #inGameSurvivorList:has(:nth-child(5)) .survivor-card img{width:36px!important;height:36px!important}
+#battleStation>.control-panel{
+    grid-area:panel;position:relative;inset:auto;display:flex!important;flex-direction:column;align-self:stretch;gap:10px;
+    border:1px solid #514752;border-top:3px solid var(--signal);height:auto!important;min-height:0!important;max-height:none!important;
+    width:100%;min-width:0;padding:13px;overflow:visible!important;background:#1d1c22;border-radius:5px;box-shadow:0 4px #0c0b0e
+}
+#battleStation .control-panel>*{flex:none;margin:0!important;min-width:0}
+#battleStation .control-panel::before,#battleStation .control-panel::after{display:none}
+#battleStation .mission{font:bold 14px var(--mono);letter-spacing:.25px;padding:0 0 2px;order:-3}
+#battleStation .stat-grid{order:-2}
+#battleStation .stat-box{min-height:0;padding:8px;background:#2b2930}
+#battleStation .stat-box>span,#battleStation .wave-preview-header span{font-size:11px}
+#battleStation .stat-box strong{font-size:17px}
+#battleStation .health-fill{background:#73d9b2}
+#battleStation.critical .health-fill{background:#ff7259}
+#battleStation.critical .health-stat{outline:2px solid #ff7259}
+#battleStation .wave-controls{display:grid!important;grid-template-columns:1fr 1fr 54px;gap:6px;order:-1}
+#battleStation .wave-controls button{font:bold 12px var(--mono)!important;min-height:0!important;height:38px;grid-column:auto;grid-row:auto;width:100%;padding:5px!important;min-width:0!important;white-space:nowrap}
+#battleStation #startWaveButton,#battleStation #pauseButton{grid-column:1/3;grid-row:1}
+#battleStation #pauseButton:disabled{display:none!important}
+#battleStation #pauseButton:enabled{background:#543e30;border:1px solid var(--amber);color:#ffce89}
+#battleStation #speedButton{grid-column:3;grid-row:1;font-size:16px!important}
+#battleStation #autoStartButton{grid-column:1/3;grid-row:2;gap:4px}
+#battleStation #autoStartButton span{font-size:11px;letter-spacing:0}
+#battleStation #startOverButton{grid-column:3;grid-row:2;font-size:0!important}
+#battleStation #startOverButton::after{display:block;content:"↶";position:static;font-size:22px;color:#ffa487;background:none}
+#battleStation #waveStatus{grid-column:1/-1;grid-row:3;font:12px/1.3 var(--mono)!important;min-height:16px;letter-spacing:0;color:#cec4c2;text-transform:none;white-space:normal}
+.progressHud{font:bold 12px var(--mono);color:#c6bfc3;padding:10px 0;border-block:1px solid #44404b}
+.progressTrack{margin:8px 0;height:5px;background:#403942}
+#progressFill{width:100%;height:100%;transform:scaleX(0);transform-origin:left;background:var(--signal);transition:transform .12s linear}
+#battleStation.fighting #progressTitle{color:#88e2cb}
+#battleStation #wavePreview{padding:10px!important;min-height:0;max-height:none!important;overflow:visible}
+#battleStation #wavePreview .preview-enemy-info strong{font-size:10px}
+#battleStation:has(#survivorDetailsPanel.is-visible) #wavePreview,#battleStation:has(#survivorDetailsPanel.is-visible) .progressHud{display:none!important}
+#battleStation #survivorDetailsPanel.is-visible{display:block!important;height:auto;max-height:none;overflow:visible;min-height:0!important;border-left:3px solid var(--tier,#75ab82);padding:10px!important}
+#battleStation #survivorDetailDescription{font:13px/1.36 var(--mono);color:#d9cfd2}
+#battleStation #survivorDetailsPanel .survivor-detail-stats span{font-size:10px}
+#battleStation #survivorDetailsPanel .survivor-detail-stats strong{font-size:14px}
+#battleStation #survivorDetailsPanel .survivor-targeting-copy small{display:none}
+#battleStation #survivorDetailsPanel .survivor-action-buttons button{font-size:12px}
+#battleStation #survivorDetailsPanel:has(#survivorDetailCost:not([hidden])) .survivor-action-buttons,#battleStation #survivorDetailsPanel:has(#survivorDetailCost[hidden]) .placement-hint{display:none!important}
+#battleStation #survivorDetailsPanel .placement-hint{font-size:10px}
+#battleStation .deployment-note{display:none}
+#battleStation #storyDialogue{max-height:98%;overflow-y:auto}
+#battleStation #dialogueText{font:15px/1.45 var(--mono)}
+#deploymentScreen.guided #deploymentLoadoutBar,#deploymentScreen.guided .deployment-sortbar,#deploymentScreen.guided .deployment-info{display:none!important}
+body :is(#deploymentScreen,#campaignSelect,#modeSelect,#levelSelect,#loadoutScreen) .menu-description,body #deploymentScreen .deployment-subtitle{font:15px/1.5 var(--mono);color:#d6cbcd}
+body #deploymentScreen .survivor-card-info strong{font-size:16px}
+body #deploymentScreen .survivor-card-info small,body #deploymentScreen .survivor-card-info span{font-size:12px}
+body #deploymentScreen #deploymentMessage,body #deploymentScreen #startDefenseButton{font-size:14px}
+body #deploymentScreen.guided{margin-top:4vh;padding-block:clamp(20px,5vh,60px)}
+body #deploymentScreen.guided #deploymentRoster{margin:25px 0}
+body .menu-button{font-size:13px}
+body.lowMotion *,body.lowMotion *::before,body.lowMotion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(max-width:1150px){
+    #battleStation{grid-template-columns:minmax(0,1fr) 309px!important;gap:10px}
+    #battleStation #inGameSurvivorList:has(:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+    #battleStation #inGameSurvivorList .survivor-card{min-height:58px!important}
+    #battleStation #inGameSurvivorList .unit-role{display:none}
+}
+@media(max-width:900px){
+    #battleStation{grid-template-columns:100%!important;grid-template-areas:"map" "dock" "panel";margin:0 auto!important;gap:8px}
+    #battleStation>.control-panel{padding:9px;gap:7px}
+    #battleStation #inGameSurvivorList{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px}
+    #battleStation #inGameSurvivorList .survivor-card{padding:3px!important;gap:4px!important;min-height:50px!important}
+    #battleStation #inGameSurvivorList .survivor-card img{width:34px!important;height:34px!important}
+    #battleStation #inGameSurvivorList .survivor-card::after{display:none!important}
+    #battleStation #inGameSurvivorList .unit-info strong:first-child{font-size:12px}
+    #battleStation #inGameSurvivorList .unit-cost{font-size:10px}
+    #battleStation #inGameRosterCount{display:none}
+    .dockLine{font-size:12px;min-height:16px;margin:0 0 5px}
+    #fieldNote{text-align:left}
+    #battleStation #storyDialogue{inset:auto 1% 1%;width:98%;padding:8px;gap:8px}
+    #battleStation #dialogueText{font:12px/1.3 var(--mono)}
+    #battleStation #storyDialogue img{width:45px;height:45px}
+    #battleStation #dialogueContinue{padding:5px;min-height:32px}
+}
+@media(max-width:490px){
+    #battleStation #inGameSurvivorList .unit-cost{font-size:0}
+    #battleStation #inGameSurvivorList .unit-cost span{font-size:11px}
+    #battleStation #inGameSurvivorList .unit-cost span::after{content:" S"}
+    #battleStation #inGameSurvivorList .survivor-card img{width:29px!important;height:29px!important}
+}
+
+/* Campaign orders, field objectives and debrief */
+body :is(#orders,#contract,#nextOperation,#medals)[hidden],#deploymentScreen #deploymentLoadoutBar[hidden]{display:none!important}
+#orders{display:grid;grid-template-columns:1.4fr 1fr .83fr;gap:12px 20px;align-items:center;border:1px solid #65503b;border-left:4px solid var(--amber);padding:14px 18px;margin:14px 0;background:#2c2527;color:var(--cream);text-align:left;font:14px/1.3 var(--mono)}
+#orders .contractBoss{display:flex;align-items:center;gap:15px}
+#bossImage{width:44px;height:50px;object-fit:contain;image-rendering:pixelated}
+#orders small,#contract small{display:block;font:12px var(--mono);letter-spacing:.4px;color:#ffbe6c;margin-top:5px}
+#orders label{font-size:13px}
+#orders select{border:1px solid #82705a;border-radius:2px;padding:6px;font:bold 14px var(--mono);background:#15151b;color:#ffce82;cursor:pointer}
+#orders p{grid-column:1/-1;margin:0;border-top:1px solid #534645;padding-top:8px;color:#d1c5c0;font:13px var(--mono)}
+#contract{padding:12px;background:#2a2529;border:1px solid #56453d;border-left:3px solid var(--signal);font:14px/1.3 var(--mono);order:5}
+#contract b{display:block;color:var(--signal);letter-spacing:1px;font-size:11px;margin-bottom:5px}
+#contract.earned{border-left-color:#74ddbc}
+#contract.earned b::after{content:" ✓";color:#74ddbc}
+#contract small{color:#bcb4b3;font-size:11px}
+#battleStation:has(#survivorDetailsPanel.is-visible) #contract{display:none}
+#victoryScreen #medals{text-align:center;font:14px var(--mono)}
+#medalStars{display:block;font-size:32px;letter-spacing:8px;color:var(--amber)}
+#victoryScreen #victoryMessage{font:15px/1.45 var(--mono)}
+#victoryScreen #nextOperation{background:var(--amber);color:#231b1b;padding:12px 18px;font:bold 14px var(--mono);margin:6px 0;min-width:180px}
+:is(#victoryScreen,#gameOverScreen) .game-over-panel{max-height:94svh;overflow-y:auto}
+#campaignSelect .campaign-status{color:#ffbc67;font-size:14px;letter-spacing:1px}
+:is(#campaignSelect,#modeSelect) .campaign-card-copy .campaign-description,#levelSelect .level-card .campaign-description{font:14px/1.3 var(--mono);color:#d6cdcd}
+:is(#campaignSelect,#modeSelect) .campaign-card-copy strong,#levelSelect .level-card strong{font:bold 19px var(--display);letter-spacing:.1px}
+#levelSelect .level-status{font-size:14px}
+#levelSelect .level-status.is-completed{color:#ffca6b}
+#levelSelect .level-select-header,#deploymentScreen .deployment-header,#campaignSelect .level-select-header{padding-block:10px 16px;min-height:0;margin:0 0 15px}
+#levelSelect .level-map-preview{max-height:130px}
+#levelSelect .level-card{min-height:0}
+#deploymentScreen .deployment-info small,#deploymentScreen .deployment-header .menu-eyebrow{display:none}
+#deploymentScreen .deployment-info{margin-block:8px}
+#deploymentScreen #deploymentLoadoutBar{padding:10px 16px}
+#deploymentScreen #deploymentTitle{font-size:clamp(22px,3vw,34px);margin:3px}
+#battleStation #inGameSurvivorList .survivor-card img{min-width:0!important;min-height:0!important;max-width:52px!important;flex:0 0 auto!important;aspect-ratio:1/1}
+#battleStation #inGameSurvivorList .is-unaffordable{filter:none!important;opacity:.83!important}
+#battleStation #inGameSurvivorList .is-unaffordable img{filter:grayscale(.6)}
+#battleStation #inGameSurvivorList:has(:nth-child(5)) .survivor-card img{max-width:34px!important;max-height:36px!important}
+#battleStation #inGameSurvivorList:has(:nth-child(5)) .survivor-card .unit-info strong:first-child{font-size:13px}
+#battleStation #inGameSurvivorList:has(:nth-child(5)) .survivor-card .unit-info .unit-cost{font-size:11px}
+#battleStation #inGameSurvivorList .survivor-card::after{font-size:10px;top:1px;right:1px;width:15px;height:14px;line-height:14px}
+#battleStation{grid-template-rows:max-content 1fr}
+#commandBar .header-nav-button{height:40px!important;min-height:0!important;min-width:0!important;max-width:none!important;width:auto!important;padding:0 13px!important;display:inline-flex!important;justify-content:center!important}
+#commandBar #muteButton[hidden],#commandBar .header-nav-button[style*="visibility: hidden"]{display:none!important}
+@media(max-width:900px){
+    #orders{grid-template-columns:1fr 1fr;padding:10px;gap:8px;font-size:13px}
+    #orders .contractBoss{grid-column:1/-1}
+    #orders label{display:none}
+    #orders small{font-size:11px}
+    #commandBar #leaderboardButton,#commandBar #muteButton{padding:0!important;width:40px!important}
+    #commandBar .header-nav-button{font-size:12px!important}
+    #battleStation{grid-template-rows:auto auto auto}
+    #battleStation #inGameSurvivorList .survivor-card img{max-width:32px!important;max-height:34px!important}
+    #battleStation #inGameSurvivorList:has(:nth-child(5)) .survivor-card .unit-info .unit-cost{font-size:10px}
+}
+@media(max-width:490px){
+    #battleStation #inGameSurvivorList:has(:nth-child(5)) .survivor-card .unit-info .unit-cost{font-size:0}
+    #battleStation #inGameSurvivorList:has(:nth-child(5)) .survivor-card .unit-info strong:first-child{font-size:11px}
+    #commandBar #mainMenuButton{width:44px!important}
+    #commandBar #mainMenuButton span:last-child{display:none}
+    #commandBar #profileButton{padding:0 6px!important}
+    #commandBar #profileButtonUsername{max-width:54px;text-overflow:ellipsis;overflow:hidden}
+}
+
+#battleStation #bossGauge[hidden]{display:none!important}
+#bossGauge{font:bold 12px var(--mono);color:#ff9678;order:2}
+#bossGauge progress{width:100%;height:10px;accent-color:#fb8056}
+#battleStation:has(#bossGauge:not([hidden])) #contract{display:none}
+#levelSelect .campaign-description,#campaignSelect .campaign-description,#modeSelect .campaign-description{font-size:13px!important;line-height:1.35!important}
+#levelSelect .level-card .level-status{font-size:15px!important;letter-spacing:2px}
+#battleStation .wave-preview .preview-enemy .preview-enemy-info strong{font-size:9px}
+#battleStation #survivorDetailsPanel:has(#survivorDetailCost[hidden]) .survivor-primary-stats{
+    grid-template-columns:minmax(0,1.65fr) repeat(2,minmax(0,1fr))
+}
+#battleStation #survivorUpgradeControl button{height:auto;min-height:100%}
+#battleStation #survivorUpgradeControl .survivor-upgrade-copy{width:100%;gap:3px}
+#battleStation #survivorDetailsPanel #survivorUpgradeLabel,
+#battleStation #survivorDetailsPanel #survivorUpgradeCost{
+    display:block;width:100%;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;
+    overflow:visible;text-overflow:clip;font:bold 11px/1.15 var(--mono);letter-spacing:0
+}
+#battleStation #survivorDetailsPanel #survivorUpgradeCost{font-size:10px}
+#battleStation #survivorUpgradeControl button:disabled{opacity:.8}
+#battleStation #survivorUpgradeControl button.is-maxed{opacity:1;filter:none}
+#battleStation #survivorUpgradeControl .is-maxed #survivorUpgradeLabel{color:#f5e4ff}
+#battleStation #survivorUpgradeControl .is-maxed #survivorUpgradeCost{color:#ceabdf}
+#deploymentScreen.campaign-prep .deployment-location{font-size:12px!important}
+#deploymentScreen.campaign-prep .deployment-loadout-bar.empty{display:none!important}
+#deploymentScreen .deploy-card .survivor-card-info{min-width:0}
+#deploymentScreen #startDefenseButton{display:block;margin-inline:auto}
+#campaignSelect .campaign-card .campaign-status{font-size:14px!important}
+@media(min-width:901px){
+    #deploymentScreen.campaign-prep,#levelSelect,#campaignSelect,#modeSelect{padding:16px 28px!important;margin:0 auto!important}
+    #deploymentScreen.campaign-prep.guided{margin-top:3vh!important}
+    #deploymentScreen.campaign-prep .deployment-header,#levelSelect .level-select-header,#campaignSelect .level-select-header{margin:0 0 12px!important;padding:0 0 10px!important}
+    #deploymentScreen.campaign-prep #orders{padding:10px 14px;margin:10px 0;gap:5px}
+    #deploymentScreen.campaign-prep .deployment-info{display:inline-flex!important;vertical-align:middle;width:42%!important;min-height:0!important;margin:0 1% 8px 0!important;padding:0!important}
+    #deploymentScreen.campaign-prep.guided .deployment-info{display:none!important}
+    #deploymentScreen.campaign-prep .deployment-info div{padding:5px 12px!important;min-height:42px!important;width:100%}
+    #deploymentScreen.campaign-prep .deployment-sortbar{display:inline-flex;vertical-align:middle;width:56%;padding:4px 10px;margin:0 0 8px}
+    #deploymentScreen.campaign-prep .deployment-roster{gap:10px}
+    #deploymentScreen.campaign-prep #deploymentMessage{margin:8px auto!important;min-height:12px}
+    #deploymentScreen.campaign-prep .deploy-card{padding:7px!important;min-height:78px!important}
+    #levelSelect .level-card{position:relative;padding:10px!important;gap:6px!important;min-height:0!important}
+    #levelSelect .level-card .level-number{position:absolute;top:14px;left:14px;z-index:1;background:#17171de8;font-size:12px}
+    #levelSelect.campaign-board .level-status{position:absolute;top:14px;right:14px;z-index:1;background:#17171de8}
+    #levelSelect .level-map-preview{height:clamp(114px,17.5vh,172px)!important;max-height:none!important;object-fit:fill!important;width:100%}
+    #levelSelect #levelSelectTitle{font-size:30px;line-height:1.2;margin-block:6px}
+    #levelSelect .level-card strong{font-size:17px!important}
+    #levelSelect .level-card .campaign-description{letter-spacing:0;max-width:none}
+    #levelSelect .level-cards{gap:12px}
+    #levelSelect #levelSelectDescription{font-size:14px!important}
+}
+@media(max-width:900px){
+    #deploymentScreen.campaign-prep,#levelSelect{padding:12px!important;margin:0 auto!important;width:100%!important}
+    #deploymentScreen .deployment-header .menu-button,#levelSelect .level-select-header .menu-button{min-height:36px;padding:6px}
+    #deploymentScreen.campaign-prep #deploymentRoster{gap:7px}
+    #deploymentScreen .deploy-card .survivor-card-info span,#deploymentScreen .deploy-card .survivor-card-info small{font-size:10px}
+    #levelSelect .level-card strong{font-size:15px!important}
+}
+@media(min-width:901px){
+    #levelSelect.campaign-board .level-card .level-status,#levelSelect .level-card .level-number{grid-area:auto!important;margin:0!important;inset:15px 15px auto auto;position:absolute}
+    #levelSelect .level-card .level-number{left:15px;right:auto}
+    #levelSelect.campaign-board .level-card .level-status{min-height:25px;line-height:1;padding:5px 8px;color:#ffbc63}
+    #levelSelect.campaign-board .level-card .level-status.is-completed{color:#fff0a6;background:#24523a}
+}
+#battleStation .wave-controls button#startOverButton::after{font-family:"Segoe UI Symbol",sans-serif}
+#battleStation .wave-controls button:focus-visible{outline-offset:0}
+#commandBar #muteButtonMark{font-family:"Segoe UI Symbol",sans-serif}

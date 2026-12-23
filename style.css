@@ -3,6 +3,8 @@
     box-sizing: border-box;
 }
 
+/* mode archive end override marker */
+
 :root {
     --background: #171c17;
     --panel: #222820;
@@ -3716,6 +3718,378 @@ button.campaign-card:hover {
     }
 }
 
+/* mode archive end override marker */
+
+/* mode archive end override marker */
+
+/* Mode archive polish: keep Endless/Sandbox region selection balanced and
+   readable instead of letting the two cards collapse into tall columns. */
+#modeSelect.mode-select {
+    position: relative;
+    display: block !important;
+    width: min(calc(100% - 32px), 1080px);
+    max-width: 1080px;
+    min-height: 0;
+    margin: 14px auto 28px;
+    padding: clamp(24px, 3vw, 36px);
+    box-sizing: border-box;
+    border: 1px solid #4b4651 !important;
+    border-top: 3px solid #e5b95e !important;
+    border-radius: 7px !important;
+    background:
+        radial-gradient(circle, #f2c76d0c 1px, transparent 1.4px) 0 0 / 18px 18px,
+        linear-gradient(145deg, #24232a, #17181c 72%) !important;
+    box-shadow: 0 28px 72px #000b, 0 0 0 1px #f2c76d0c, inset 0 1px #ffffff14 !important;
+}
+
+#modeSelect .level-select-header {
+    position: relative;
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr) 170px;
+    align-items: center;
+    min-height: 148px;
+    margin: 0;
+    padding: 10px 0 28px;
+    border-bottom: 1px solid #45414b;
+    text-align: center;
+}
+
+#modeSelect .level-select-header > .menu-button {
+    position: relative;
+    top: auto;
+    left: auto;
+    align-self: start;
+    justify-self: start;
+    min-width: 166px !important;
+    min-height: 52px !important;
+    border: 1px solid #806449 !important;
+    border-bottom: 3px solid #4e392b !important;
+    border-radius: 5px !important;
+    background: linear-gradient(180deg, #343039, #1d1c24) !important;
+    box-shadow: 0 4px 0 #090a0d, 0 12px 24px #0008, inset 0 1px #ffffff16 !important;
+    color: #f2e9dc !important;
+}
+
+#modeSelect .level-select-header > div {
+    grid-column: 2;
+    justify-self: center;
+    width: 100%;
+    max-width: 650px;
+    padding: 0;
+}
+
+#modeSelect .level-select-header > .menu-button:hover,
+#modeSelect .level-select-header > .menu-button:focus-visible {
+    transform: translateY(-1px);
+    border-color: #f2c76d !important;
+    background: linear-gradient(180deg, #4a3c32, #29232a) !important;
+    box-shadow: 0 3px 0 #090a0d, 0 7px 14px #0006, inset 0 1px #ffffff1a !important;
+    color: #fff2d3 !important;
+}
+
+#modeSelect .mode-cards {
+    display: grid !important;
+    width: 100%;
+    max-width: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin: 24px 0 0;
+}
+
+#modeSelect .mode-cards .campaign-card {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    padding: 12px;
+    border-radius: 6px;
+    background:
+        radial-gradient(circle, #f2c76d0c 1px, transparent 1.4px) 0 0 / 16px 16px,
+        linear-gradient(145deg, #292932, #1d1e25 78%);
+    box-shadow: inset 0 1px #ffffff12, 0 5px 0 #0d0e12, 0 12px 22px #0005;
+}
+
+#modeSelect .campaign-card-art {
+    position: relative;
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 16 / 8;
+    padding: 14px;
+    overflow: hidden;
+    box-sizing: border-box;
+    border: 1px solid #5a5662;
+    border-radius: 3px;
+}
+
+#modeSelect .campaign-card-art .campaign-card-map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+}
+
+#modeSelect .campaign-card-copy {
+    min-height: 185px;
+    padding: 17px 6px 7px;
+}
+
+#modeSelect .campaign-card-copy > strong {
+    font-size: clamp(17px, 1.8vw, 22px);
+}
+
+#modeSelect .campaign-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#modeSelect .campaign-meta span {
+    padding: 4px 7px;
+    border: 1px solid #6f5a45;
+    background: #17181e99;
+    color: #e6b866;
+    font-size: 8px;
+    letter-spacing: 1px;
+}
+
+#modeSelect .mode-cards .campaign-card:hover,
+#modeSelect .mode-cards .campaign-card:focus-visible {
+    transform: translateY(-4px);
+    border-color: #f2c76d;
+    box-shadow: inset 0 1px #ffffff1d, 0 8px 0 #0d0e12, 0 18px 30px #0007;
+}
+
+@media (max-width: 700px) {
+    #modeSelect .mode-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    #modeSelect.mode-select {
+        width: min(calc(100% - 20px), 1080px);
+        margin: 10px auto 20px;
+        padding: 18px;
+    }
+
+    #modeSelect .level-select-header {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        min-height: 0;
+        padding: 62px 0 20px;
+        gap: 20px;
+        text-align: left;
+    }
+
+    #modeSelect .level-select-header > .menu-button {
+        position: absolute;
+        top: 0;
+        left: 0;
+        min-width: 148px !important;
+        min-height: 46px !important;
+    }
+
+    #modeSelect .level-select-header > div {
+        max-width: none;
+        text-align: center;
+    }
+
+    #modeSelect .campaign-card-art {
+        aspect-ratio: 16 / 9;
+    }
+}
+
+/* Mode archive: give the region picker the same considered layout as the rest of the UI. */
+#modeSelect.mode-select {
+    display: block !important;
+    width: min(calc(100% - 32px), 1080px);
+    max-width: 1080px;
+    min-height: 0;
+    margin: 14px auto 28px;
+    padding: clamp(20px, 3vw, 34px);
+    box-sizing: border-box;
+}
+
+#modeSelect .level-select-header {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr) 170px;
+    align-items: center;
+    min-height: 148px;
+    padding: 10px 0 28px;
+    border-bottom: 1px solid #45414b;
+}
+
+#modeSelect .level-select-header > .menu-button {
+    position: relative;
+    inset: auto;
+    align-self: start;
+    justify-self: start;
+    min-width: 166px !important;
+    min-height: 52px !important;
+    padding: 0 18px;
+    border: 1px solid #806449 !important;
+    border-bottom: 3px solid #4e392b !important;
+    border-radius: 5px !important;
+    background: linear-gradient(180deg, #343039, #1d1c24) !important;
+    box-shadow: 0 4px 0 #090a0d, 0 12px 24px #0008, inset 0 1px #ffffff16 !important;
+    color: #f2e9dc !important;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+#modeSelect .level-select-header > div {
+    grid-column: 2;
+    justify-self: center;
+    width: 100%;
+    max-width: 650px;
+    text-align: center;
+}
+
+#modeSelect .mode-cards {
+    display: grid !important;
+    width: 100%;
+    max-width: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 20px;
+    margin: 24px 0 0;
+}
+
+#modeSelect .mode-cards .campaign-card {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    padding: 12px;
+}
+
+#modeSelect .campaign-card-art {
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 16 / 8;
+    padding: 14px;
+}
+
+#modeSelect .campaign-card-art .campaign-card-map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+}
+
+#modeSelect .campaign-card-copy {
+    min-height: 185px;
+    padding: 17px 6px 7px;
+}
+
+#modeSelect .campaign-card-copy > strong {
+    font-size: clamp(17px, 1.8vw, 22px);
+}
+
+#modeSelect .campaign-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#modeSelect .campaign-meta span {
+    padding: 4px 7px;
+    border: 1px solid #6f5a45;
+    background: #17181e99;
+    color: #e6b866;
+    font-size: 8px;
+    letter-spacing: 1px;
+}
+
+#modeSelect .level-select-header > .menu-button:hover,
+#modeSelect .level-select-header > .menu-button:focus-visible {
+    transform: translateY(-1px);
+    border-color: #f2c76d !important;
+    background: linear-gradient(180deg, #4a3c32, #29232a) !important;
+    box-shadow: 0 3px 0 #090a0d, 0 7px 14px #0006, inset 0 1px #ffffff1a !important;
+    color: #fff2d3 !important;
+}
+
+@media (max-width: 700px) {
+    #modeSelect .mode-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    #modeSelect .level-select-header {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        min-height: 0;
+        padding: 62px 0 20px;
+        gap: 20px;
+        text-align: left;
+    }
+
+    #modeSelect .level-select-header > .menu-button {
+        position: absolute;
+        top: 0;
+        left: 0;
+        align-self: flex-start;
+        min-width: 148px !important;
+        min-height: 46px !important;
+    }
+
+    #modeSelect .level-select-header > div {
+        max-width: none;
+        text-align: center;
+    }
+
+    #modeSelect .mode-cards .campaign-card {
+        min-height: 0;
+    }
+
+    #modeSelect .campaign-card-art {
+        aspect-ratio: 16 / 9;
+    }
+}
+
+/* The second campaign route uses a warmer infernal treatment while keeping
+   the same panel, texture, and interaction language as the main menu. */
+#campaignSelect .underworld-campaign-card {
+    border-color: #9a4b38;
+    background:
+        radial-gradient(circle, #ff9f6b16 1px, transparent 1.5px) 0 0 / 16px 16px,
+        linear-gradient(145deg, #34232a, #1d1c25 78%);
+    box-shadow: inset 0 1px #fff0c833, 0 5px 0 #0d0e12, 0 14px 30px #16060899;
+}
+
+#campaignSelect .underworld-campaign-card .campaign-card-art {
+    background:
+        linear-gradient(135deg, #3b1b23, #17131a 62%, #6f3028),
+        radial-gradient(circle at 76% 24%, #ffb76a55, transparent 28%);
+}
+
+#campaignSelect .underworld-campaign-card .campaign-card-copy > strong {
+    color: #ffd28a;
+}
+
+#campaignSelect .underworld-campaign-card .campaign-card-cta {
+    color: #ff9f6b;
+}
+
+#campaignSelect .underworld-campaign-card:hover,
+#campaignSelect .underworld-campaign-card:focus-visible {
+    border-color: #ef8e5f;
+    transform: translateY(-2px);
+    box-shadow: inset 0 1px #fff0c844, 0 7px 0 #0d0e12, 0 18px 36px #2d0d0d99;
+}
+
 /* Never let an open survivor dossier collapse inside the command panel's
    flex column.  This is intentionally outside the responsive blocks so it
    wins against the older compact-panel rules at every viewport size. */
@@ -5686,6 +6060,1380 @@ body::after {
     #deploymentScreen .deployment-header > .menu-button {
         min-width: 148px !important;
         min-height: 46px !important;
+    }
+}
+
+/* Final mode archive polish: make Endless and Sandbox read as a deliberate
+   two-region selector instead of narrow poster columns. */
+#modeSelect.mode-select.mode-select {
+    width: min(calc(100% - 32px), 1080px);
+    max-width: 1080px;
+    margin: 22px auto 38px;
+    padding: 30px clamp(22px, 3vw, 42px) 38px;
+    box-sizing: border-box;
+    border: 1px solid #514b58;
+    border-top: 3px solid #f2c76d;
+    border-radius: 8px;
+    background:
+        radial-gradient(circle, #f2c76d10 1px, transparent 1.5px) 0 0 / 18px 18px,
+        linear-gradient(145deg, #1d1e27f7, #12141af7 78%);
+    box-shadow: 0 28px 72px #000b, 0 0 0 1px #f2c76d0c, inset 0 1px #ffffff14;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr) 170px;
+    align-items: center;
+    gap: 24px;
+    min-height: 132px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid #ffffff1c;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header > .menu-button {
+    position: static;
+    justify-self: start;
+    min-width: 166px !important;
+    min-height: 52px !important;
+    border: 1px solid #806449 !important;
+    border-bottom: 3px solid #4e392b !important;
+    border-radius: 5px !important;
+    background: linear-gradient(180deg, #343039, #1d1c24) !important;
+    box-shadow: 0 4px 0 #090a0d, 0 12px 24px #0008, inset 0 1px #ffffff16 !important;
+    color: #f2e9dc !important;
+    letter-spacing: 1.5px;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header > div {
+    grid-column: 2;
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header h2 {
+    margin: 5px 0 8px;
+    letter-spacing: 3px;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header p:last-child {
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+#modeSelect.mode-select.mode-select .mode-cards {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+    margin: 28px 0 0;
+}
+
+#modeSelect.mode-select.mode-select .mode-cards > .campaign-card {
+    display: flex !important;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #514b58;
+    border-radius: 7px;
+    background:
+        radial-gradient(circle, #f2c76d0c 1px, transparent 1.4px) 0 0 / 16px 16px,
+        linear-gradient(145deg, #292932, #1d1e25 78%);
+    box-shadow: inset 0 1px #ffffff12, 0 5px 0 #0d0e12, 0 12px 22px #0005;
+    text-align: left;
+}
+
+#modeSelect.mode-select.mode-select .mode-cards > .campaign-card:hover,
+#modeSelect.mode-select.mode-select .mode-cards > .campaign-card:focus-visible {
+    transform: translateY(-3px);
+    border-color: #f2c76d;
+    box-shadow: inset 0 1px #ffffff1d, 0 8px 0 #0d0e12, 0 18px 30px #0007;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-art {
+    position: relative;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 16 / 8;
+    overflow: hidden;
+    flex: 0 0 auto;
+    border-bottom: 1px solid #ffffff1a;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-art .campaign-card-map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 184px;
+    padding: 20px 20px 18px;
+    box-sizing: border-box;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-copy h3 {
+    margin: 6px 0 8px;
+    font-size: clamp(1.05rem, 1.8vw, 1.4rem);
+    letter-spacing: 1px;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-copy p {
+    max-width: 34ch;
+    line-height: 1.55;
+}
+
+@media (max-width: 700px) {
+    #modeSelect.mode-select.mode-select .mode-cards {
+        grid-template-columns: 1fr;
+    }
+
+    #modeSelect.mode-select.mode-select .campaign-card-copy {
+        min-height: 0;
+    }
+}
+
+@media (max-width: 560px) {
+    #modeSelect.mode-select.mode-select {
+        width: calc(100% - 20px);
+        margin: 12px auto 24px;
+        padding: 22px 16px 26px;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        min-height: 0;
+        padding-top: 54px;
+        text-align: center;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header > .menu-button {
+        position: absolute;
+        top: 18px;
+        left: 16px;
+        min-width: 148px !important;
+        min-height: 46px !important;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header > div {
+        width: 100%;
+    }
+
+    #modeSelect.mode-select.mode-select .mode-cards {
+        gap: 16px;
+        margin-top: 20px;
+    }
+
+    #modeSelect.mode-select.mode-select .campaign-card-art {
+        aspect-ratio: 16 / 9;
+    }
+
+    #modeSelect.mode-select.mode-select .campaign-card-copy {
+        padding: 16px;
+    }
+}
+
+/* mode archive end override marker */
+
+/* Final mode archive polish: make Endless and Sandbox read as a deliberate
+   two-region selector instead of narrow poster columns. */
+#modeSelect.mode-select.mode-select {
+    /* final layout anchor */
+    width: min(calc(100% - 32px), 1080px);
+    max-width: 1080px;
+    margin: 22px auto 38px;
+    padding: 30px clamp(22px, 3vw, 42px) 38px;
+    box-sizing: border-box;
+    border: 1px solid #514b58;
+    border-top: 3px solid #f2c76d;
+    border-radius: 8px;
+    background:
+        radial-gradient(circle, #f2c76d10 1px, transparent 1.5px) 0 0 / 18px 18px,
+        linear-gradient(145deg, #1d1e27f7, #12141af7 78%);
+    box-shadow: 0 28px 72px #000b, 0 0 0 1px #f2c76d0c, inset 0 1px #ffffff14;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr) 170px;
+    align-items: center;
+    gap: 24px;
+    min-height: 132px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid #ffffff1c;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header > .menu-button {
+    position: static;
+    justify-self: start;
+    min-width: 166px !important;
+    min-height: 52px !important;
+    border: 1px solid #806449 !important;
+    border-bottom: 3px solid #4e392b !important;
+    border-radius: 5px !important;
+    background: linear-gradient(180deg, #343039, #1d1c24) !important;
+    box-shadow: 0 4px 0 #090a0d, 0 12px 24px #0008, inset 0 1px #ffffff16 !important;
+    color: #f2e9dc !important;
+    letter-spacing: 1.5px;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header > div {
+    grid-column: 2;
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header h2 {
+    margin: 5px 0 8px;
+    letter-spacing: 3px;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header p:last-child {
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+#modeSelect.mode-select.mode-select .mode-cards {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+    margin: 28px 0 0;
+}
+
+#modeSelect.mode-select.mode-select .mode-cards > .campaign-card {
+    display: flex !important;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #514b58;
+    border-radius: 7px;
+    background:
+        radial-gradient(circle, #f2c76d0c 1px, transparent 1.4px) 0 0 / 16px 16px,
+        linear-gradient(145deg, #292932, #1d1e25 78%);
+    box-shadow: inset 0 1px #ffffff12, 0 5px 0 #0d0e12, 0 12px 22px #0005;
+    text-align: left;
+}
+
+#modeSelect.mode-select.mode-select .mode-cards > .campaign-card:hover,
+#modeSelect.mode-select.mode-select .mode-cards > .campaign-card:focus-visible {
+    transform: translateY(-3px);
+    border-color: #f2c76d;
+    box-shadow: inset 0 1px #ffffff1d, 0 8px 0 #0d0e12, 0 18px 30px #0007;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-art {
+    position: relative;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 16 / 8;
+    overflow: hidden;
+    flex: 0 0 auto;
+    border-bottom: 1px solid #ffffff1a;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-art .campaign-card-map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 184px;
+    padding: 20px 20px 18px;
+    box-sizing: border-box;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-copy h3 {
+    margin: 6px 0 8px;
+    font-size: clamp(1.05rem, 1.8vw, 1.4rem);
+    letter-spacing: 1px;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-copy p {
+    max-width: 34ch;
+    line-height: 1.55;
+}
+
+@media (max-width: 700px) {
+    #modeSelect.mode-select.mode-select .mode-cards {
+        grid-template-columns: 1fr;
+    }
+
+    #modeSelect.mode-select.mode-select .campaign-card-copy {
+        min-height: 0;
+    }
+}
+
+@media (max-width: 560px) {
+    #modeSelect.mode-select.mode-select {
+        width: calc(100% - 20px);
+        margin: 12px auto 24px;
+        padding: 22px 16px 26px;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        min-height: 0;
+        padding-top: 54px;
+        text-align: center;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header > .menu-button {
+        position: absolute;
+        top: 18px;
+        left: 16px;
+        min-width: 148px !important;
+        min-height: 46px !important;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header > div {
+        width: 100%;
+    }
+
+    #modeSelect.mode-select.mode-select .mode-cards {
+        gap: 16px;
+        margin-top: 20px;
+    }
+
+    #modeSelect.mode-select.mode-select .campaign-card-art {
+        aspect-ratio: 16 / 9;
+    }
+
+    #modeSelect.mode-select.mode-select .campaign-card-copy {
+        padding: 16px;
+    }
+}
+
+/* Final mode archive polish: make Endless and Sandbox read as a deliberate
+   two-region selector instead of narrow poster columns. */
+#modeSelect.mode-select.mode-select {
+    width: min(calc(100% - 32px), 1080px);
+    max-width: 1080px;
+    margin: 22px auto 38px;
+    padding: 30px clamp(22px, 3vw, 42px) 38px;
+    box-sizing: border-box;
+    border: 1px solid #514b58;
+    border-top: 3px solid #f2c76d;
+    border-radius: 8px;
+    background:
+        radial-gradient(circle, #f2c76d10 1px, transparent 1.5px) 0 0 / 18px 18px,
+        linear-gradient(145deg, #1d1e27f7, #12141af7 78%);
+    box-shadow: 0 28px 72px #000b, 0 0 0 1px #f2c76d0c, inset 0 1px #ffffff14;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr) 170px;
+    align-items: center;
+    gap: 24px;
+    min-height: 132px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid #ffffff1c;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header > .menu-button {
+    position: static;
+    justify-self: start;
+    min-width: 166px !important;
+    min-height: 52px !important;
+    border: 1px solid #806449 !important;
+    border-bottom: 3px solid #4e392b !important;
+    border-radius: 5px !important;
+    background: linear-gradient(180deg, #343039, #1d1c24) !important;
+    box-shadow: 0 4px 0 #090a0d, 0 12px 24px #0008, inset 0 1px #ffffff16 !important;
+    color: #f2e9dc !important;
+    letter-spacing: 1.5px;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header > div {
+    grid-column: 2;
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header h2 {
+    margin: 5px 0 8px;
+    letter-spacing: 3px;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header p:last-child {
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+#modeSelect.mode-select.mode-select .mode-cards {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+    margin: 28px 0 0;
+}
+
+#modeSelect.mode-select.mode-select .mode-cards > .campaign-card {
+    display: flex !important;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #514b58;
+    border-radius: 7px;
+    background:
+        radial-gradient(circle, #f2c76d0c 1px, transparent 1.4px) 0 0 / 16px 16px,
+        linear-gradient(145deg, #292932, #1d1e25 78%);
+    box-shadow: inset 0 1px #ffffff12, 0 5px 0 #0d0e12, 0 12px 22px #0005;
+    text-align: left;
+}
+
+#modeSelect.mode-select.mode-select .mode-cards > .campaign-card:hover,
+#modeSelect.mode-select.mode-select .mode-cards > .campaign-card:focus-visible {
+    transform: translateY(-3px);
+    border-color: #f2c76d;
+    box-shadow: inset 0 1px #ffffff1d, 0 8px 0 #0d0e12, 0 18px 30px #0007;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-art {
+    position: relative;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 16 / 8;
+    overflow: hidden;
+    flex: 0 0 auto;
+    border-bottom: 1px solid #ffffff1a;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-art .campaign-card-map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 184px;
+    padding: 20px 20px 18px;
+    box-sizing: border-box;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-copy h3 {
+    margin: 6px 0 8px;
+    font-size: clamp(1.05rem, 1.8vw, 1.4rem);
+    letter-spacing: 1px;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-copy p {
+    max-width: 34ch;
+    line-height: 1.55;
+}
+
+@media (max-width: 700px) {
+    #modeSelect.mode-select.mode-select .mode-cards {
+        grid-template-columns: 1fr;
+    }
+
+    #modeSelect.mode-select.mode-select .campaign-card-copy {
+        min-height: 0;
+    }
+}
+
+@media (max-width: 560px) {
+    #modeSelect.mode-select.mode-select {
+        width: calc(100% - 20px);
+        margin: 12px auto 24px;
+        padding: 22px 16px 26px;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        min-height: 0;
+        padding-top: 54px;
+        text-align: center;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header > .menu-button {
+        position: absolute;
+        top: 18px;
+        left: 16px;
+        min-width: 148px !important;
+        min-height: 46px !important;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header > div {
+        width: 100%;
+    }
+
+    #modeSelect.mode-select.mode-select .mode-cards {
+        gap: 16px;
+        margin-top: 20px;
+    }
+
+    #modeSelect.mode-select.mode-select .campaign-card-art {
+        aspect-ratio: 16 / 9;
+    }
+
+    #modeSelect.mode-select.mode-select .campaign-card-copy {
+        padding: 16px;
+    }
+}
+
+/* Final mode archive polish: keep Endless and Sandbox regions balanced on desktop and mobile. */
+#modeSelect.mode-select.mode-select {
+    position: relative;
+    width: min(calc(100% - 32px), 1080px);
+    max-width: 1080px;
+    min-height: 0;
+    margin: 14px auto 28px;
+    padding: clamp(24px, 3vw, 36px);
+    box-sizing: border-box;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr) 170px;
+    align-items: center;
+    min-height: 148px;
+    margin: 0;
+    padding: 10px 0 28px;
+    text-align: center;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header > .menu-button {
+    position: relative;
+    top: auto;
+    left: auto;
+    align-self: start;
+    justify-self: start;
+    min-width: 166px !important;
+    min-height: 52px !important;
+    border: 1px solid #806449 !important;
+    border-bottom: 3px solid #4e392b !important;
+    border-radius: 5px !important;
+    background: linear-gradient(180deg, #343039, #1d1c24) !important;
+    box-shadow: 0 4px 0 #090a0d, 0 12px 24px #0008, inset 0 1px #ffffff16 !important;
+    color: #f2e9dc !important;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header > .menu-button:hover,
+#modeSelect.mode-select.mode-select .level-select-header > .menu-button:focus-visible {
+    border-color: #f2c76d !important;
+    color: #f2c76d !important;
+    outline: 2px solid #f2c76d44;
+    outline-offset: 3px;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header > div {
+    grid-column: 2;
+    justify-self: center;
+    width: 100%;
+    max-width: 650px;
+    padding: 0;
+}
+
+#modeSelect.mode-select.mode-select .mode-cards {
+    display: grid !important;
+    width: 100%;
+    max-width: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 20px;
+    margin: 24px 0 0;
+}
+
+#modeSelect.mode-select.mode-select .mode-cards .campaign-card {
+    display: flex !important;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-art {
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 16 / 8;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-art .campaign-card-map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-copy {
+    min-height: 185px;
+    padding: 17px 6px 7px;
+}
+
+@media (max-width: 700px) {
+    #modeSelect.mode-select.mode-select .mode-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    #modeSelect.mode-select.mode-select {
+        width: min(calc(100% - 20px), 1080px);
+        margin: 10px auto 20px;
+        padding: 18px;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header {
+        display: flex;
+        min-height: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 20px;
+        padding: 62px 0 20px;
+        text-align: left;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header > .menu-button {
+        position: absolute;
+        top: 0;
+        left: 0;
+        min-width: 148px !important;
+        min-height: 46px !important;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header > div {
+        max-width: none;
+        text-align: center;
+    }
+
+    #modeSelect.mode-select.mode-select .campaign-card-art {
+        aspect-ratio: 16 / 9;
+    }
+}
+
+/* Final mode archive cascade guard. */
+#modeSelect.mode-select.mode-select .mode-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    max-width: none;
+    gap: 20px;
+}
+#modeSelect.mode-select.mode-select .mode-cards .campaign-card {
+    display: flex !important;
+    flex-direction: column;
+    min-width: 0;
+    height: auto;
+    padding: 12px;
+}
+#modeSelect.mode-select.mode-select .campaign-card-art {
+    width: 100%;
+    aspect-ratio: 16 / 8;
+    overflow: hidden;
+}
+#modeSelect.mode-select.mode-select .campaign-card-art .campaign-card-map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+}
+@media (max-width: 700px) {
+    #modeSelect.mode-select.mode-select .mode-cards { grid-template-columns: 1fr; }
+}
+
+/* Final mode archive finish: keep the region picker balanced and readable. */
+#modeSelect.mode-select.mode-select {
+    position: relative;
+    width: min(calc(100% - 32px), 1080px);
+    max-width: 1080px;
+    min-height: 0;
+    margin: 14px auto 28px;
+    padding: clamp(24px, 3vw, 36px);
+    box-sizing: border-box;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr) 170px;
+    align-items: center;
+    min-height: 148px;
+    margin: 0;
+    padding: 10px 0 28px;
+    text-align: center;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header > .menu-button {
+    position: relative;
+    top: auto;
+    left: auto;
+    align-self: start;
+    justify-self: start;
+    min-width: 166px !important;
+    min-height: 52px !important;
+    border: 1px solid #806449 !important;
+    border-bottom: 3px solid #4e392b !important;
+    border-radius: 5px !important;
+    background: linear-gradient(180deg, #343039, #1d1c24) !important;
+    box-shadow: 0 4px 0 #090a0d, 0 12px 24px #0008, inset 0 1px #ffffff16 !important;
+    color: #f2e9dc !important;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header > .menu-button:hover,
+#modeSelect.mode-select.mode-select .level-select-header > .menu-button:focus-visible {
+    border-color: #f2c76d !important;
+    color: #f2c76d !important;
+    outline: 2px solid #f2c76d44;
+    outline-offset: 3px;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header > div {
+    grid-column: 2;
+    justify-self: center;
+    width: 100%;
+    max-width: 650px;
+    padding: 0;
+}
+
+#modeSelect.mode-select.mode-select .mode-cards {
+    display: grid !important;
+    width: 100%;
+    max-width: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 20px;
+    margin: 24px 0 0;
+}
+
+#modeSelect.mode-select.mode-select .mode-cards .campaign-card {
+    display: flex !important;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-art {
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 16 / 8;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-art .campaign-card-map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-copy {
+    min-height: 185px;
+    padding: 17px 6px 7px;
+}
+
+@media (max-width: 700px) {
+    #modeSelect.mode-select.mode-select .mode-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    #modeSelect.mode-select.mode-select {
+        width: min(calc(100% - 20px), 1080px);
+        margin: 10px auto 20px;
+        padding: 18px;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header {
+        display: flex;
+        min-height: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 20px;
+        padding: 62px 0 20px;
+        text-align: left;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header > .menu-button {
+        position: absolute;
+        top: 0;
+        left: 0;
+        min-width: 148px !important;
+        min-height: 46px !important;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header > div {
+        max-width: none;
+        text-align: center;
+    }
+
+    #modeSelect.mode-select.mode-select .campaign-card-art {
+        aspect-ratio: 16 / 9;
+    }
+}
+
+/* Final cascade guard for the mode archive. */
+#modeSelect.mode-select.mode-select {
+    width: min(calc(100% - 32px), 1080px);
+    max-width: 1080px;
+    min-height: 0;
+    margin: 14px auto 28px;
+    padding: clamp(24px, 3vw, 36px);
+    box-sizing: border-box;
+}
+#modeSelect.mode-select.mode-select .level-select-header {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr) 170px;
+    align-items: center;
+    min-height: 148px;
+    margin: 0;
+    padding: 10px 0 28px;
+    text-align: center;
+}
+#modeSelect.mode-select.mode-select .level-select-header > .menu-button {
+    position: relative;
+    top: auto;
+    left: auto;
+    align-self: start;
+    justify-self: start;
+    min-width: 166px !important;
+    min-height: 52px !important;
+    border: 1px solid #806449 !important;
+    border-bottom: 3px solid #4e392b !important;
+    border-radius: 5px !important;
+    background: linear-gradient(180deg, #343039, #1d1c24) !important;
+    box-shadow: 0 4px 0 #090a0d, 0 12px 24px #0008, inset 0 1px #ffffff16 !important;
+    color: #f2e9dc !important;
+}
+#modeSelect.mode-select.mode-select .level-select-header > .menu-button:hover,
+#modeSelect.mode-select.mode-select .level-select-header > .menu-button:focus-visible {
+    border-color: #f2c76d !important;
+    color: #f2c76d !important;
+    outline: 2px solid #f2c76d44;
+    outline-offset: 3px;
+}
+#modeSelect.mode-select.mode-select .level-select-header > div {
+    grid-column: 2;
+    justify-self: center;
+    width: 100%;
+    max-width: 650px;
+    padding: 0;
+}
+#modeSelect.mode-select.mode-select .mode-cards {
+    display: grid !important;
+    width: 100%;
+    max-width: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 20px;
+    margin: 24px 0 0;
+}
+#modeSelect.mode-select.mode-select .mode-cards .campaign-card {
+    display: flex !important;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
+}
+#modeSelect.mode-select.mode-select .campaign-card-art {
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 16 / 8;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+#modeSelect.mode-select.mode-select .campaign-card-art .campaign-card-map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+}
+#modeSelect.mode-select.mode-select .campaign-card-copy {
+    min-height: 185px;
+    padding: 17px 6px 7px;
+}
+@media (max-width: 700px) {
+    #modeSelect.mode-select.mode-select .mode-cards { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+    #modeSelect.mode-select.mode-select {
+        width: min(calc(100% - 20px), 1080px);
+        margin: 10px auto 20px;
+        padding: 18px;
+    }
+    #modeSelect.mode-select.mode-select .level-select-header {
+        display: flex;
+        min-height: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 20px;
+        padding: 62px 0 20px;
+        text-align: left;
+    }
+    #modeSelect.mode-select.mode-select .level-select-header > .menu-button {
+        position: absolute;
+        top: 0;
+        left: 0;
+        min-width: 148px !important;
+        min-height: 46px !important;
+    }
+    #modeSelect.mode-select.mode-select .level-select-header > div {
+        max-width: none;
+        text-align: center;
+    }
+    #modeSelect.mode-select.mode-select .campaign-card-art { aspect-ratio: 16 / 9; }
+}
+
+/* Mode archive finish: keep the region picker balanced and readable.  The
+   archive is a choice between two regions, so the cards should share the
+   stage instead of collapsing into tall poster columns. */
+#modeSelect.mode-select.mode-select {
+    position: relative;
+    width: min(calc(100% - 32px), 1080px);
+    max-width: 1080px;
+    min-height: 0;
+    margin: 14px auto 28px;
+    padding: clamp(24px, 3vw, 36px);
+    box-sizing: border-box;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr) 170px;
+    align-items: center;
+    min-height: 148px;
+    margin: 0;
+    padding: 10px 0 28px;
+    text-align: center;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header > .menu-button {
+    position: relative;
+    top: auto;
+    left: auto;
+    align-self: start;
+    justify-self: start;
+    min-width: 166px !important;
+    min-height: 52px !important;
+    border: 1px solid #806449 !important;
+    border-bottom: 3px solid #4e392b !important;
+    border-radius: 5px !important;
+    background: linear-gradient(180deg, #343039, #1d1c24) !important;
+    box-shadow: 0 4px 0 #090a0d, 0 12px 24px #0008, inset 0 1px #ffffff16 !important;
+    color: #f2e9dc !important;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header > .menu-button:hover,
+#modeSelect.mode-select.mode-select .level-select-header > .menu-button:focus-visible {
+    border-color: #f2c76d !important;
+    color: #f2c76d !important;
+    outline: 2px solid #f2c76d44;
+    outline-offset: 3px;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header > div {
+    grid-column: 2;
+    justify-self: center;
+    width: 100%;
+    max-width: 650px;
+    padding: 0;
+}
+
+#modeSelect.mode-select.mode-select .mode-cards {
+    display: grid !important;
+    width: 100%;
+    max-width: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 20px;
+    margin: 24px 0 0;
+}
+
+#modeSelect.mode-select.mode-select .mode-cards .campaign-card {
+    display: flex !important;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-art {
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 16 / 8;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-art .campaign-card-map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-copy {
+    min-height: 185px;
+    padding: 17px 6px 7px;
+}
+
+@media (max-width: 700px) {
+    #modeSelect.mode-select.mode-select .mode-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    #modeSelect.mode-select.mode-select {
+        width: min(calc(100% - 20px), 1080px);
+        margin: 10px auto 20px;
+        padding: 18px;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header {
+        display: flex;
+        min-height: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 20px;
+        padding: 62px 0 20px;
+        text-align: left;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header > .menu-button {
+        position: absolute;
+        top: 0;
+        left: 0;
+        min-width: 148px !important;
+        min-height: 46px !important;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header > div {
+        max-width: none;
+        text-align: center;
+    }
+
+    #modeSelect.mode-select.mode-select .campaign-card-art {
+        aspect-ratio: 16 / 9;
+    }
+}
+
+/* Final mode archive override: the two region choices should read as wide,
+   intentional cards rather than narrow poster columns. */
+#modeSelect.mode-select.mode-select {
+    position: relative;
+    width: min(calc(100% - 32px), 1080px);
+    max-width: 1080px;
+    min-height: 0;
+    margin: 14px auto 28px;
+    padding: clamp(24px, 3vw, 36px);
+}
+
+#modeSelect.mode-select.mode-select .level-select-header {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr) 170px;
+    align-items: center;
+    min-height: 148px;
+    padding: 10px 0 28px;
+    text-align: center;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header > .menu-button {
+    position: relative;
+    top: auto;
+    left: auto;
+    align-self: start;
+    justify-self: start;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header > div {
+    grid-column: 2;
+    justify-self: center;
+    width: 100%;
+    max-width: 650px;
+    padding: 0;
+}
+
+#modeSelect.mode-select.mode-select .mode-cards {
+    display: grid !important;
+    width: 100%;
+    max-width: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin: 24px 0 0;
+}
+
+#modeSelect.mode-select.mode-select .mode-cards .campaign-card {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    padding: 12px;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-art {
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 16 / 8;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-art .campaign-card-map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-copy {
+    min-height: 185px;
+    padding: 17px 6px 7px;
+}
+
+@media (max-width: 700px) {
+    #modeSelect.mode-select.mode-select .mode-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    #modeSelect.mode-select.mode-select {
+        width: min(calc(100% - 20px), 1080px);
+        margin: 10px auto 20px;
+        padding: 18px;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        min-height: 0;
+        padding: 62px 0 20px;
+        gap: 20px;
+        text-align: left;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header > .menu-button {
+        position: absolute;
+        top: 0;
+        left: 0;
+        min-width: 148px !important;
+        min-height: 46px !important;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header > div {
+        max-width: none;
+        text-align: center;
+    }
+
+    #modeSelect.mode-select.mode-select .campaign-card-art {
+        aspect-ratio: 16 / 9;
+    }
+}
+
+/* Endless and Sandbox region browser. Keep the first choice as deliberate and
+   spacious as Campaign Select, then let the selected region reveal its map
+   grid on the following screen. */
+#modeSelect.mode-select {
+    width: min(100%, 1080px);
+    max-width: 1080px;
+    min-height: 540px;
+    margin: 14px auto 28px;
+    padding: clamp(18px, 3.2vw, 32px);
+    box-sizing: border-box;
+    border: 1px solid #4b4651 !important;
+    border-top: 3px solid #e5b95e !important;
+    border-radius: 7px !important;
+    background:
+        radial-gradient(circle, #f2c76d0c 1px, transparent 1.4px) 0 0 / 18px 18px,
+        linear-gradient(145deg, #24232a, #17181c 72%) !important;
+    box-shadow: 0 28px 72px #000b, 0 0 0 1px #f2c76d0c, inset 0 1px #ffffff14 !important;
+}
+
+#modeSelect .level-select-header {
+    position: relative;
+    display: flex;
+    min-height: 112px;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0 170px 20px;
+    border-bottom: 1px solid #45414b;
+    text-align: center;
+}
+
+#modeSelect .level-select-header > .menu-button {
+    position: absolute;
+    top: 0;
+    left: 0;
+    min-width: 166px !important;
+    min-height: 52px !important;
+}
+
+#modeSelect .level-select-header > div {
+    width: 100%;
+    max-width: 650px;
+    padding: 0;
+}
+
+#modeSelect .level-select-header .menu-eyebrow {
+    margin: 0;
+    color: #e6b866;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+#modeSelect .level-select-header h2 {
+    margin: 8px 0 7px;
+    color: #f2edf3;
+    font-size: clamp(22px, 3.2vw, 34px);
+    letter-spacing: 2px;
+    line-height: 1.15;
+    text-shadow: 2px 2px 0 #433842;
+}
+
+#modeSelect .level-select-header .menu-description {
+    margin: 0;
+    color: #aaa5b1;
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+#modeSelect .mode-cards {
+    width: 100%;
+    max-width: 940px;
+    align-self: center;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin: 26px auto 0;
+}
+
+#modeSelect .mode-cards .campaign-card {
+    min-height: 342px;
+    border-color: #55505d;
+    background:
+        radial-gradient(circle, #f2c76d0d 1px, transparent 1.4px) 0 0 / 16px 16px,
+        linear-gradient(145deg, #292932, #1d1e25 78%);
+}
+
+#modeSelect .mode-cards .campaign-card:hover,
+#modeSelect .mode-cards .campaign-card:focus-visible {
+    transform: translateY(-4px);
+    border-color: #f2c76d;
+    box-shadow: inset 0 1px #ffffff1d, 0 8px 0 #0d0e12, 0 18px 30px #0007;
+    outline: 2px solid #f2c76d55;
+    outline-offset: 3px;
+}
+
+#modeSelect .mode-cards .underworld-campaign-card {
+    border-color: #9a6251;
+    background:
+        radial-gradient(circle, #f28b6d10 1px, transparent 1.4px) 0 0 / 16px 16px,
+        linear-gradient(145deg, #32272b, #211b20 78%);
+}
+
+#modeSelect .mode-cards .underworld-campaign-card:hover,
+#modeSelect .mode-cards .underworld-campaign-card:focus-visible {
+    border-color: #f28b6d;
+    outline-color: #f28b6d55;
+}
+
+@media (max-width: 700px) {
+    #modeSelect .mode-cards {
+        grid-template-columns: 1fr;
+    }
+
+    #modeSelect .mode-cards .campaign-card {
+        min-height: 300px;
+    }
+}
+
+@media (max-width: 560px) {
+    #modeSelect.mode-select {
+        min-height: 0;
+        margin: 10px auto 20px;
+        padding: 18px;
+    }
+
+    #modeSelect .level-select-header {
+        min-height: 0;
+        align-items: stretch;
+        flex-direction: column;
+        gap: 20px;
+        padding: 62px 0 20px;
+    }
+
+    #modeSelect .level-select-header > .menu-button {
+        top: 0;
+        left: 0;
+        min-width: 148px !important;
+        min-height: 46px !important;
+    }
+
+    #modeSelect .level-select-header > div {
+        max-width: none;
+    }
+
+    #modeSelect .mode-cards {
+        gap: 14px;
+        margin-top: 18px;
     }
 }
 
@@ -14526,4 +16274,703 @@ img.survivor-portrait-placeholder,
         min-width: 148px !important;
         min-height: 46px !important;
     }
+}
+/* mode archive end override marker */
+
+/* Final mode archive polish: give the region picker a deliberate, spacious composition. */
+#modeSelect.mode-select.mode-select {
+    width: min(calc(100% - 32px), 1080px);
+    max-width: 1080px;
+    margin: 22px auto 38px;
+    padding: 30px clamp(22px, 3vw, 42px) 38px;
+    box-sizing: border-box;
+    border: 1px solid #514b58;
+    border-top: 3px solid #f2c76d;
+    border-radius: 8px;
+    background:
+        radial-gradient(circle, #f2c76d10 1px, transparent 1.5px) 0 0 / 18px 18px,
+        linear-gradient(145deg, #1d1e27f7, #12141af7 78%);
+    box-shadow: 0 28px 72px #000b, 0 0 0 1px #f2c76d0c, inset 0 1px #ffffff14;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr) 170px;
+    align-items: center;
+    gap: 24px;
+    min-height: 132px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid #ffffff1c;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header > .menu-button {
+    position: static;
+    justify-self: start;
+    min-width: 166px !important;
+    min-height: 52px !important;
+    border: 1px solid #806449 !important;
+    border-bottom: 3px solid #4e392b !important;
+    border-radius: 5px !important;
+    background: linear-gradient(180deg, #343039, #1d1c24) !important;
+    box-shadow: 0 4px 0 #090a0d, 0 12px 24px #0008, inset 0 1px #ffffff16 !important;
+    color: #f2e9dc !important;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header > .menu-button:hover,
+#modeSelect.mode-select.mode-select .level-select-header > .menu-button:focus-visible {
+    transform: translateY(-1px);
+    border-color: #f2c76d !important;
+    background: linear-gradient(180deg, #4a3c32, #29232a) !important;
+    box-shadow: 0 3px 0 #090a0d, 0 7px 14px #0006, inset 0 1px #ffffff1a !important;
+    color: #fff2d3 !important;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header > div {
+    grid-column: 2;
+    min-width: 0;
+    text-align: center;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header .menu-eyebrow {
+    margin: 0 0 10px;
+    color: #f2c76d;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header h2 {
+    margin: 0;
+    color: #f5eee4;
+    text-shadow: 3px 3px 0 #ad684f55;
+}
+
+#modeSelect.mode-select.mode-select .level-select-header .menu-description {
+    max-width: 520px;
+    margin: 12px auto 0;
+    color: #c7c2ca;
+}
+
+#modeSelect.mode-select.mode-select .mode-cards {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+    margin: 28px 0 0;
+}
+
+#modeSelect.mode-select.mode-select .mode-cards .campaign-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #514b58;
+    border-radius: 7px;
+    background:
+        radial-gradient(circle, #f2c76d0b 1px, transparent 1.4px) 0 0 / 16px 16px,
+        linear-gradient(145deg, #292932, #1d1e25 78%);
+    box-shadow: inset 0 1px #ffffff14, 0 5px 0 #0d0e12, 0 14px 28px #0007;
+    text-align: left;
+}
+
+#modeSelect.mode-select.mode-select .mode-cards .campaign-card:hover,
+#modeSelect.mode-select.mode-select .mode-cards .campaign-card:focus-visible {
+    transform: translateY(-4px);
+    border-color: #f2c76d;
+    box-shadow: inset 0 1px #ffffff1f, 0 8px 0 #0d0e12, 0 20px 34px #0009;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-art {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 8;
+    min-height: 150px;
+    overflow: hidden;
+    border: 1px solid #7a6d62;
+    border-radius: 4px;
+    background: #14161b;
+    box-shadow: inset 0 0 0 1px #ffffff12, inset 0 0 30px #0006;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-art .campaign-card-map {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+    filter: saturate(.9) contrast(1.05);
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 184px;
+    padding: 18px 4px 4px;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-copy h3 {
+    margin: 8px 0 8px;
+    color: #f5eee4;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-copy p {
+    max-width: 34ch;
+    margin: 0;
+    color: #cbc5cf;
+}
+
+#modeSelect.mode-select.mode-select .campaign-card-copy .campaign-card-action {
+    margin-top: auto;
+    padding-top: 20px;
+    color: #f2c76d;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+}
+
+#modeSelect.mode-select.mode-select .underworld-campaign-card {
+    border-color: #86524e;
+    background:
+        radial-gradient(circle, #f08b6510 1px, transparent 1.4px) 0 0 / 16px 16px,
+        linear-gradient(145deg, #32272b, #211b22 78%);
+}
+
+@media (max-width: 700px) {
+    #modeSelect.mode-select.mode-select .level-select-header {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        text-align: center;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header > .menu-button {
+        justify-self: center;
+        grid-row: 2;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header > div {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    #modeSelect.mode-select.mode-select .mode-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    #modeSelect.mode-select.mode-select {
+        width: calc(100% - 20px);
+        margin: 12px auto 24px;
+        padding: 20px 14px 26px;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header {
+        min-height: 0;
+        padding-bottom: 20px;
+    }
+
+    #modeSelect.mode-select.mode-select .level-select-header > .menu-button {
+        min-width: 148px !important;
+        min-height: 46px !important;
+    }
+
+    #modeSelect.mode-select.mode-select .mode-cards {
+        gap: 14px;
+        margin-top: 20px;
+    }
+
+    #modeSelect.mode-select.mode-select .mode-cards .campaign-card {
+        padding: 10px;
+    }
+
+    #modeSelect.mode-select.mode-select .campaign-card-art {
+        min-height: 0;
+        aspect-ratio: 16 / 9;
+    }
+
+    #modeSelect.mode-select.mode-select .campaign-card-copy {
+        min-height: 158px;
+        padding-top: 14px;
+    }
+}
+
+/* Keep the map archive collapsed on the home screen. JavaScript reveals it
+   by changing the inline display value when Endless or Sandbox is selected. */
+#modeSelect.mode-select[style*="display: none"] {
+    display: none !important;
+}
+
+/* Endless / sandbox map archive — match the campaign-select presentation. */
+#modeSelect.mode-select {
+    position: relative;
+    width: min(1340px, calc(100% - 2rem));
+    max-width: 1340px;
+    margin: 1.5rem auto 3rem;
+    padding: 2.35rem 2.4rem 2.55rem;
+    box-sizing: border-box;
+    border: 1px solid var(--line, rgba(224, 218, 234, .24));
+    border-top: 3px solid var(--gold, #f0bd57);
+    border-radius: 6px;
+    background:
+        radial-gradient(circle at 10% 8%, rgba(255, 196, 84, .08), transparent 34%),
+        radial-gradient(circle at 90% 16%, rgba(126, 212, 224, .06), transparent 32%),
+        radial-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px),
+        var(--panel, #1d1d27);
+    background-size: auto, auto, 18px 18px, auto;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .35);
+}
+
+#modeSelect.mode-select > * {
+    box-sizing: border-box;
+}
+
+#modeSelect .mode-select-header,
+#modeSelect .mode-archive-header,
+#modeSelect .mode-header {
+    position: relative;
+    min-height: 7rem;
+    padding: .15rem 8rem 1.7rem;
+    margin: 0 0 1.8rem;
+    text-align: center;
+    border-bottom: 1px solid var(--line, rgba(224, 218, 234, .24));
+}
+
+#modeSelect .mode-select-header h1,
+#modeSelect .mode-archive-header h1,
+#modeSelect .mode-header h1 {
+    margin: .45rem 0 .35rem;
+}
+
+#modeSelect .mode-select-header p,
+#modeSelect .mode-archive-header p,
+#modeSelect .mode-header p {
+    max-width: 42rem;
+    margin: 0 auto;
+}
+
+#modeSelect .mode-select-header .back-button,
+#modeSelect .mode-archive-header .back-button,
+#modeSelect .mode-header .back-button,
+#modeSelect > .back-button {
+    position: absolute;
+    top: 0;
+    left: 0;
+    min-width: 11rem;
+}
+
+#modeSelect .mode-region-grid,
+#modeSelect .mode-map-grid,
+#modeSelect .region-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
+    align-items: stretch;
+}
+
+#modeSelect .mode-region-card,
+#modeSelect .mode-map-card,
+#modeSelect .region-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: .65rem .65rem 1.05rem;
+    border: 1px solid var(--line, rgba(224, 218, 234, .24));
+    border-radius: 5px;
+    background:
+        radial-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+        linear-gradient(145deg, rgba(255, 255, 255, .025), transparent 55%),
+        rgba(29, 29, 39, .9);
+    background-size: 18px 18px, auto, auto;
+    box-shadow: 0 8px 0 rgba(0, 0, 0, .28), 0 18px 35px rgba(0, 0, 0, .18);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+#modeSelect .mode-region-card:hover,
+#modeSelect .mode-map-card:hover,
+#modeSelect .region-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--gold, #f0bd57);
+    box-shadow: 0 11px 0 rgba(0, 0, 0, .28), 0 22px 40px rgba(0, 0, 0, .25);
+}
+
+#modeSelect .mode-region-preview,
+#modeSelect .mode-map-preview,
+#modeSelect .region-preview,
+#modeSelect .mode-region-card img,
+#modeSelect .mode-map-card img,
+#modeSelect .region-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 7;
+    object-fit: cover;
+    object-position: center;
+    image-rendering: pixelated;
+    border: 1px solid rgba(224, 218, 234, .24);
+    border-radius: 2px;
+    background: #16161d;
+}
+
+#modeSelect .mode-region-card .mode-region-preview,
+#modeSelect .mode-map-card .mode-map-preview,
+#modeSelect .region-card .region-preview {
+    flex: 0 0 auto;
+}
+
+#modeSelect .mode-region-card > :not(.mode-region-preview):not(.mode-map-preview):not(.region-preview),
+#modeSelect .mode-map-card > :not(.mode-region-preview):not(.mode-map-preview):not(.region-preview),
+#modeSelect .region-card > :not(.mode-region-preview):not(.mode-map-preview):not(.region-preview) {
+    min-width: 0;
+}
+
+#modeSelect .mode-region-card h2,
+#modeSelect .mode-map-card h2,
+#modeSelect .region-card h2 {
+    margin: .7rem .1rem .35rem;
+}
+
+#modeSelect .mode-region-card p,
+#modeSelect .mode-map-card p,
+#modeSelect .region-card p {
+    margin: 0 .1rem .8rem;
+    min-height: 2.8em;
+}
+
+#modeSelect .mode-region-card .mode-region-footer,
+#modeSelect .mode-map-card .mode-map-footer,
+#modeSelect .region-card .region-footer,
+#modeSelect .mode-region-card > a:last-child,
+#modeSelect .mode-map-card > a:last-child,
+#modeSelect .region-card > a:last-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-top: auto;
+    padding-top: .8rem;
+    border-top: 1px solid var(--line, rgba(224, 218, 234, .2));
+}
+
+#modeSelect .mode-region-card .mode-region-footer::after,
+#modeSelect .mode-map-card .mode-map-footer::after,
+#modeSelect .region-card .region-footer::after {
+    content: "→";
+    color: var(--gold, #f0bd57);
+    font-size: 1.1em;
+}
+
+@media (max-width: 800px) {
+    #modeSelect.mode-select {
+        width: min(100% - 1rem, 42rem);
+        margin-top: .75rem;
+        padding: 1.35rem 1rem 1.5rem;
+    }
+
+    #modeSelect .mode-select-header,
+    #modeSelect .mode-archive-header,
+    #modeSelect .mode-header {
+        min-height: 0;
+        padding: 3.8rem 0 1.25rem;
+    }
+
+    #modeSelect .mode-select-header .back-button,
+    #modeSelect .mode-archive-header .back-button,
+    #modeSelect .mode-header .back-button,
+    #modeSelect > .back-button {
+        left: 0;
+        top: 0;
+        min-width: 9rem;
+    }
+
+    #modeSelect .mode-region-grid,
+    #modeSelect .mode-map-grid,
+    #modeSelect .region-grid {
+        grid-template-columns: 1fr;
+    }
+}
+/* Archive pages use the same presentation as campaign select. */
+#modeSelect.mode-select {
+  width: min(1340px, calc(100% - 2rem));
+  margin: 1.5rem auto 3rem;
+  padding: clamp(1.4rem, 3vw, 3rem);
+  border: 1px solid var(--line, #4b4855);
+  border-top: 3px solid var(--gold, #efbd58);
+  border-radius: 6px;
+  background-color: rgba(23, 23, 31, .94);
+  background-image: radial-gradient(rgba(255,255,255,.055) 1px, transparent 1px);
+  background-size: 18px 18px;
+  box-shadow: 0 22px 55px rgba(0,0,0,.3), inset 0 1px rgba(255,255,255,.035);
+}
+
+#modeSelect .mode-select-header,
+#modeSelect .mode-archive-header,
+#modeSelect .mode-header {
+  position: relative;
+  text-align: center;
+  padding: .5rem 0 2rem;
+  border-bottom: 1px solid var(--line, #4b4855);
+}
+
+#modeSelect .mode-select-header > button:first-child,
+#modeSelect .mode-archive-header > button:first-child,
+#modeSelect .mode-header > button:first-child {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+#modeSelect .mode-select-header h1,
+#modeSelect .mode-archive-header h1,
+#modeSelect .mode-header h1 {
+  margin: .45rem 0 .4rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+#modeSelect .mode-select-header p,
+#modeSelect .mode-archive-header p,
+#modeSelect .mode-header p { margin: 0 auto; max-width: 42rem; }
+
+#modeSelect .mode-region-grid,
+#modeSelect .mode-map-grid,
+#modeSelect .region-grid,
+#modeSelect .mode-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+
+#modeSelect .mode-region-card,
+#modeSelect .mode-map-card,
+#modeSelect .region-card,
+#modeSelect .mode-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line, #4b4855);
+  border-radius: 6px;
+  background: linear-gradient(160deg, rgba(39,38,48,.97), rgba(26,25,33,.97));
+  box-shadow: 0 8px 0 rgba(0,0,0,.24), 0 16px 28px rgba(0,0,0,.18);
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+#modeSelect .mode-region-card:hover,
+#modeSelect .mode-map-card:hover,
+#modeSelect .region-card:hover,
+#modeSelect .mode-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold, #efbd58);
+  box-shadow: 0 10px 0 rgba(0,0,0,.24), 0 20px 36px rgba(0,0,0,.28);
+}
+
+#modeSelect .mode-region-preview,
+#modeSelect .mode-map-preview,
+#modeSelect .region-preview,
+#modeSelect .mode-card-preview {
+  position: relative;
+  aspect-ratio: 16 / 7;
+  overflow: hidden;
+  margin: .7rem .7rem 0;
+  border: 1px solid rgba(255,255,255,.14);
+  background: #15151b;
+}
+
+#modeSelect .mode-region-preview img,
+#modeSelect .mode-map-preview img,
+#modeSelect .region-preview img,
+#modeSelect .mode-card-preview img,
+#modeSelect .mode-region-card > img,
+#modeSelect .mode-map-card > img,
+#modeSelect .region-card > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+#modeSelect .mode-region-card .mode-card-body,
+#modeSelect .mode-map-card .mode-card-body,
+#modeSelect .region-card .mode-card-body,
+#modeSelect .mode-card .mode-card-body,
+#modeSelect .mode-region-card > :not(.mode-region-preview):not(img),
+#modeSelect .mode-map-card > :not(.mode-map-preview):not(img),
+#modeSelect .region-card > :not(.region-preview):not(img) { padding-left: 1rem; padding-right: 1rem; }
+
+#modeSelect .mode-region-card .mode-card-footer,
+#modeSelect .mode-map-card .mode-card-footer,
+#modeSelect .region-card .mode-card-footer,
+#modeSelect .mode-card .mode-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding: 1rem;
+  border-top: 1px solid var(--line, #4b4855);
+  color: var(--gold, #efbd58);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 760px) {
+  #modeSelect.mode-select { width: min(100% - 1rem, 1340px); margin-top: .5rem; padding: 1rem; }
+  #modeSelect .mode-select-header,
+  #modeSelect .mode-archive-header,
+  #modeSelect .mode-header { padding-top: 3.2rem; }
+  #modeSelect .mode-select-header > button:first-child,
+  #modeSelect .mode-archive-header > button:first-child,
+  #modeSelect .mode-header > button:first-child { right: 0; left: 0; width: fit-content; }
+  #modeSelect .mode-region-grid,
+  #modeSelect .mode-map-grid,
+  #modeSelect .region-grid,
+  #modeSelect .mode-cards { grid-template-columns: 1fr; }
+}
+/* Archive pages use the same presentation language as campaign select. */
+#modeSelect.mode-select {
+    width: min(1340px, calc(100% - 2rem));
+    margin: 1.5rem auto 3rem;
+    padding: 2.4rem 3rem 3rem;
+    border: 1px solid var(--line, #454451);
+    border-top: 3px solid var(--gold, #e9b95b);
+    border-radius: 5px;
+    background:
+        radial-gradient(circle at 1px 1px, rgba(255,255,255,.055) 1px, transparent 1.5px) 0 0 / 16px 16px,
+        linear-gradient(145deg, rgba(34,33,43,.98), rgba(18,19,25,.98));
+    box-shadow: 0 22px 55px rgba(0,0,0,.3);
+}
+
+#modeSelect .mode-select-header,
+#modeSelect .mode-archive-header,
+#modeSelect .mode-header {
+    position: relative;
+    display: block;
+    max-width: 920px;
+    margin: 0 auto 2rem;
+    padding: .2rem 0 1.8rem;
+    text-align: center;
+    border-bottom: 1px solid var(--line, #454451);
+}
+
+#modeSelect .mode-select-header h1,
+#modeSelect .mode-archive-header h1,
+#modeSelect .mode-header h1 {
+    margin: .45rem 0 .55rem;
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+#modeSelect .mode-select-header p,
+#modeSelect .mode-archive-header p,
+#modeSelect .mode-header p { margin: 0; color: var(--muted, #b8b4c3); }
+
+#modeSelect .mode-select-header .eyebrow,
+#modeSelect .mode-archive-header .eyebrow,
+#modeSelect .mode-header .eyebrow {
+    color: var(--gold, #e9b95b);
+    font-size: .72rem;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+}
+
+#modeSelect .mode-region-grid,
+#modeSelect .mode-map-grid,
+#modeSelect .mode-archive-grid,
+#modeSelect .mode-cards,
+#modeSelect .mode-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    max-width: 1080px;
+    margin: 0 auto;
+}
+
+#modeSelect .mode-region-card,
+#modeSelect .mode-map-card,
+#modeSelect .mode-archive-card,
+#modeSelect .mode-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: .7rem;
+    border: 1px solid #4d4a57;
+    border-radius: 4px;
+    background: rgba(31,30,39,.9);
+    box-shadow: 0 7px 0 rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.035);
+    transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+#modeSelect .mode-region-card:hover,
+#modeSelect .mode-map-card:hover,
+#modeSelect .mode-archive-card:hover,
+#modeSelect .mode-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--gold, #e9b95b);
+    box-shadow: 0 10px 0 rgba(0,0,0,.24), 0 0 22px rgba(233,185,91,.1);
+}
+
+#modeSelect .mode-region-card img,
+#modeSelect .mode-map-card img,
+#modeSelect .mode-archive-card img,
+#modeSelect .mode-card img,
+#modeSelect .mode-region-card .map-preview,
+#modeSelect .mode-map-card .map-preview,
+#modeSelect .mode-card .map-preview {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 7;
+    object-fit: cover;
+    image-rendering: pixelated;
+    border: 1px solid #5a5661;
+    border-radius: 2px;
+    filter: saturate(.9) contrast(1.04);
+}
+
+#modeSelect .mode-region-card h2,
+#modeSelect .mode-map-card h2,
+#modeSelect .mode-archive-card h2,
+#modeSelect .mode-card h2 { margin: .8rem .25rem .35rem; letter-spacing: .05em; }
+
+#modeSelect .mode-region-card p,
+#modeSelect .mode-map-card p,
+#modeSelect .mode-archive-card p,
+#modeSelect .mode-card p { margin: 0 .25rem .7rem; color: var(--muted, #b8b4c3); }
+
+#modeSelect .mode-region-card .card-footer,
+#modeSelect .mode-map-card .card-footer,
+#modeSelect .mode-archive-card .card-footer,
+#modeSelect .mode-card .card-footer,
+#modeSelect .mode-region-card .mode-card-footer,
+#modeSelect .mode-map-card .mode-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+    margin-top: auto;
+    padding: .75rem .25rem .1rem;
+    border-top: 1px solid rgba(255,255,255,.12);
+    color: var(--gold, #e9b95b);
+    font-size: .72rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+#modeSelect .mode-region-card button,
+#modeSelect .mode-map-card button,
+#modeSelect .mode-archive-card button,
+#modeSelect .mode-card button { width: 100%; margin-top: .35rem; }
+
+@media (max-width: 760px) {
+    #modeSelect.mode-select { width: min(100% - 1rem, 640px); padding: 1.25rem .8rem 1.5rem; margin-top: .75rem; }
+    #modeSelect .mode-region-grid,
+    #modeSelect .mode-map-grid,
+    #modeSelect .mode-archive-grid,
+    #modeSelect .mode-cards,
+    #modeSelect .mode-options { grid-template-columns: 1fr; gap: .85rem; }
+    #modeSelect .mode-select-header,
+    #modeSelect .mode-archive-header,
+    #modeSelect .mode-header { margin-bottom: 1.2rem; padding-bottom: 1.2rem; }
 }

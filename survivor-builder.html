@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Survivor Builder // Wasteland Defense</title>
+    <link rel="stylesheet" href="style.css?v=20261026-09">
+    <style>
+        body { min-height: 100vh; padding: 24px; }
+        .survivor-builder-page { width: min(1120px, 100%); margin: 0 auto; }
+        .builder-topline { display: flex; justify-content: space-between; align-items: center; margin: 0 0 20px; }
+        .builder-topline a { color: #e5b95e; font: 700 10px Consolas, monospace; letter-spacing: 1px; text-decoration: none; }
+        .builder-hero { margin-bottom: 18px; padding: 22px; border: 1px solid #494650; border-top: 3px solid #e5b95e; background: linear-gradient(145deg, #24232a, #17181c 72%); }
+        .builder-hero p { margin: 0; color: #e5b95e; font: 700 9px Consolas, monospace; letter-spacing: 2px; }
+        .builder-hero h1 { margin: 8px 0; color: #f2edf3; font: 800 clamp(25px, 5vw, 38px) Consolas, monospace; letter-spacing: 2px; }
+        .builder-hero small { color: #b7b2be; font-size: 12px; line-height: 1.6; }
+        .builder-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, .8fr); gap: 16px; align-items: start; }
+        .builder-panel { min-width: 0; padding: 18px; border: 1px solid #494650; background: linear-gradient(145deg, #222129, #1b1c21); }
+        .builder-panel h2 { margin: 0 0 14px; color: #f0cf7b; font: 700 13px Consolas, monospace; letter-spacing: 1px; }
+        .builder-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .builder-field { display: flex; min-width: 0; flex-direction: column; gap: 5px; }
+        .builder-field.full { grid-column: 1 / -1; }
+        .builder-field label, .builder-upgrade-title { color: #c7c2ce; font: 700 9px Consolas, monospace; letter-spacing: .7px; }
+        .builder-field input, .builder-field select, .builder-field textarea { width: 100%; min-height: 38px; padding: 9px 10px; border: 1px solid #514d58; border-radius: 2px; background: #17181c; color: #f1edf3; font: 11px Consolas, monospace; }
+        .builder-field textarea { min-height: 58px; resize: vertical; line-height: 1.5; }
+        .builder-field input[type=file] { padding: 7px; }
+        .builder-check-field { padding: 10px 12px; border: 1px solid #514d58; background: #1b1c21; }
+        .builder-check-label { display: flex; align-items: center; gap: 8px; color: #f0cf7b !important; cursor: pointer; }
+        .builder-check-label input { width: 16px; min-height: 16px; accent-color: #e5b95e; }
+        .builder-help { color: #918d98; font-size: 9px; line-height: 1.5; }
+        .builder-upgrades { display: grid; gap: 11px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #44414b; }
+        .builder-upgrade { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 9px; align-items: start; }
+        .builder-upgrade-fields { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+        .builder-upgrade-fields input { width: 100%; min-width: 0; min-height: 34px; padding: 7px; border: 1px solid #514d58; background: #17181c; color: #f1edf3; font: 10px Consolas, monospace; }
+        .builder-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+        .builder-button { min-height: 40px; padding: 9px 13px; border: 1px solid #f4d297; border-bottom: 3px solid #805638; background: linear-gradient(180deg, #f0c579, #d99e55); color: #211a16; cursor: pointer; font: 800 9px Consolas, monospace; letter-spacing: .7px; }
+        .builder-button.secondary { border-color: #635a6b; border-bottom-color: #121316; background: linear-gradient(180deg, #302d33, #242329); color: #ece6f1; }
+        .builder-button.danger { border-color: #8a594e; border-bottom-color: #291b1c; background: linear-gradient(180deg, #54362f, #392725); color: #f0c4a1; }
+        .builder-button:disabled { opacity: .5; cursor: not-allowed; }
+        .builder-preview-card { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 12px; align-items: center; padding: 11px; border: 1px solid #514d58; background: #202126; }
+        .builder-preview-card img { width: 68px; height: 68px; object-fit: cover; image-rendering: pixelated; border: 2px solid #79a978; background: #141519; }
+        .builder-preview-card strong { display: block; color: #f1edf3; font: 700 12px Consolas, monospace; }
+        .builder-preview-card span { display: block; margin-top: 5px; color: #b7b2be; font: 9px Consolas, monospace; }
+        .builder-status { min-height: 18px; margin: 10px 0 0; color: #a6d0b2; font: 10px Consolas, monospace; }
+        .builder-status.error { color: #e99a8c; }
+        .builder-package-list { display: grid; gap: 8px; margin: 13px 0; }
+        .builder-package-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; border: 1px solid #45414b; background: #1b1c21; color: #e8e3ec; font: 10px Consolas, monospace; }
+        .builder-package-item button { border: 1px solid #69565a; background: #30262a; color: #f0c4a1; font: 700 8px Consolas, monospace; padding: 6px; cursor: pointer; }
+        .builder-note { margin: 14px 0 0; padding: 10px; border-left: 2px solid #8d76a5; background: #29252e; color: #bcb4c6; font-size: 9px; line-height: 1.6; }
+        .builder-import { display: none; }
+        @media (max-width: 760px) {
+            body { padding: 12px; }
+            .builder-layout { grid-template-columns: minmax(0, 1fr); }
+            .builder-upgrade { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+            .builder-upgrade-fields { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 440px) {
+            .builder-fields { grid-template-columns: minmax(0, 1fr); }
+            .builder-field.full { grid-column: auto; }
+            .builder-panel { padding: 13px; }
+            .builder-topline { margin-bottom: 12px; }
+        }
+    </style>
+</head>
+<body>
+<main class="survivor-builder-page">
+    <div class="builder-topline">
+        <a href="index.html">← BACK TO WASTELAND DEFENSE</a>
+        <span class="menu-eyebrow">DEVELOPER TOOL // LOCAL EXPORT</span>
+    </div>
+    <header class="builder-hero">
+        <p>ROSTER MANAGEMENT // STATIC BUILD</p>
+        <h1>SURVIVOR BUILDER</h1>
+        <small>Create a survivor, preview the portrait, then export the whole custom roster as one file for GitHub.</small>
+    </header>
+
+    <div class="builder-layout">
+        <form id="survivorBuilderForm" class="builder-panel">
+            <h2>NEW SURVIVOR</h2>
+            <div class="builder-fields">
+                <div class="builder-field">
+                    <label for="builderName">DISPLAY NAME</label>
+                    <input id="builderName" maxlength="28" required placeholder="e.g. Riley">
+                </div>
+                <div class="builder-field">
+                    <label for="builderId">SURVIVOR ID</label>
+                    <input id="builderId" maxlength="24" pattern="[a-z0-9_-]{2,24}" required placeholder="riley">
+                    <small class="builder-help">Lowercase letters, numbers, _ and -</small>
+                </div>
+                <div class="builder-field">
+                    <label for="builderRole">WEAPON / ROLE LABEL</label>
+                    <input id="builderRole" maxlength="30" required placeholder="e.g. BURST RIFLE">
+                </div>
+                <div class="builder-field">
+                    <label for="builderRarity">RARITY</label>
+                    <select id="builderRarity">
+                        <option value="common">Common</option>
+                        <option value="uncommon">Uncommon</option>
+                        <option value="rare">Rare</option>
+                        <option value="legendary">Legendary</option>
+                    </select>
+                </div>
+                <div class="builder-field">
+                    <label for="builderCost">DEPLOYMENT COST (SCRAP)</label>
+                    <input id="builderCost" type="number" min="50" max="420" value="100" required>
+                </div>
+                <div class="builder-field full builder-check-field">
+                    <label class="builder-check-label"><input id="builderMysteryBoxOnly" type="checkbox"> MYSTERY BOX UNLOCK ONLY</label>
+                    <small class="builder-help">Keep this survivor locked until the shop awards them through a future mystery box.</small>
+                </div>
+                <div class="builder-field">
+                    <label for="builderDamage">BASE DAMAGE / HIT</label>
+                    <input id="builderDamage" type="number" min="4" max="48" value="20" required>
+                </div>
+                <div class="builder-field">
+                    <label for="builderRange">ATTACK RANGE (GAME UNITS)</label>
+                    <input id="builderRange" type="number" min="60" max="280" value="140" required>
+                </div>
+                <div class="builder-field">
+                    <label for="builderFireRate">ATTACK INTERVAL (SECONDS)</label>
+                    <input id="builderFireRate" type="number" min="0.4" max="3.2" step="0.05" value="1.2" required>
+                    <small class="builder-help">Rarity sets a safe stat range so custom survivors stay fair beside the built-in roster.</small>
+                </div>
+                <div class="builder-field full">
+                    <label for="builderPortraitStyle">PORTRAIT STYLE</label>
+                    <select id="builderPortraitStyle">
+                        <option value="model">Shoulder-up model sprite (auto crop)</option>
+                        <option value="portrait">Square portrait artwork</option>
+                    </select>
+                    <small class="builder-help">Use the model option for a full-body pixel sprite. It keeps the face and shoulders in frame automatically.</small>
+                </div>
+                <div class="builder-field full">
+                    <label for="builderPortrait">PORTRAIT ART</label>
+                    <input id="builderPortrait" type="file" accept="image/png,image/jpeg,image/webp" required>
+                    <small class="builder-help">PNG, JPG, or WEBP under 8 MB. The builder exports a crisp 128 × 128 PNG portrait.</small>
+                </div>
+                <div class="builder-field full">
+                    <label for="builderDescription">SURVIVOR DESCRIPTION</label>
+                    <textarea id="builderDescription" maxlength="120" placeholder="A short line shown in the squad picker."></textarea>
+                </div>
+            </div>
+
+            <div class="builder-upgrades">
+                <h2>UPGRADE LABELS</h2>
+                <div class="builder-upgrade">
+                    <label class="builder-upgrade-title" for="builderUpgrade1">LEVEL 1</label>
+                    <div class="builder-upgrade-fields">
+                        <input id="builderUpgrade1" maxlength="28" placeholder="Optional label">
+                        <input id="builderUpgradeDesc1" maxlength="120" placeholder="Upgrade description">
+                    </div>
+                </div>
+                <div class="builder-upgrade">
+                    <label class="builder-upgrade-title" for="builderUpgrade2">LEVEL 2</label>
+                    <div class="builder-upgrade-fields">
+                        <input id="builderUpgrade2" maxlength="28" placeholder="Optional label">
+                        <input id="builderUpgradeDesc2" maxlength="120" placeholder="Upgrade description">
+                    </div>
+                </div>
+                <div class="builder-upgrade">
+                    <label class="builder-upgrade-title" for="builderUpgrade3">LEVEL 3</label>
+                    <div class="builder-upgrade-fields">
+                        <input id="builderUpgrade3" maxlength="28" placeholder="SIGNATURE UPGRADE">
+                        <input id="builderUpgradeDesc3" maxlength="120" placeholder="Upgrade description">
+                    </div>
+                </div>
+            </div>
+            <div class="builder-actions">
+                <button id="builderSubmitButton" class="builder-button" type="submit">ADD TO ROSTER PACKAGE</button>
+                <button id="builderResetButton" class="builder-button secondary" type="button">CLEAR FORM</button>
+            </div>
+            <p id="builderStatus" class="builder-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <aside class="builder-panel">
+            <h2>LIVE PORTRAIT PREVIEW</h2>
+            <div class="builder-preview-card">
+                <img id="builderPortraitPreview" alt="Portrait preview">
+                <div><strong id="builderPreviewName">NEW SURVIVOR</strong><span id="builderPreviewRole">WEAPON / ROLE</span><span id="builderPreviewRarity">COMMON</span></div>
+            </div>
+            <h2 style="margin-top:22px">CUSTOM ROSTER PACKAGE <span id="builderPackageCount">0</span></h2>
+            <p class="builder-help">The package is saved in this browser while you work.</p>
+            <div id="builderPackageList" class="builder-package-list"></div>
+            <div class="builder-actions">
+                <button id="builderExportButton" class="builder-button" type="button">DOWNLOAD custom-survivors.js</button>
+                <button id="builderImportButton" class="builder-button secondary" type="button">IMPORT PACKAGE</button>
+                <button id="builderClearPackageButton" class="builder-button danger" type="button">CLEAR PACKAGE</button>
+            </div>
+            <input id="builderImportFile" class="builder-import" type="file" accept=".js,text/javascript">
+            <p id="builderPackageStatus" class="builder-status" role="status" aria-live="polite"></p>
+            <p class="builder-note">Custom survivors use the standard projectile attack and the live <strong>rarity-v2 balance profile</strong>: rarity affects power, deployment cost, and upgrade ceiling at runtime. Choose the model-sprite option to automatically crop a full-body character into the same face-and-shoulders portrait style as the built-in roster. Unique effects such as explosions, burning, or multi-target attacks still need game code.</p>
+        </aside>
+    </div>
+</main>
+<script src="balance-profile.js?v=2"></script>
+<script src="survivor-builder.js?v=9"></script>
+</body>
+</html>

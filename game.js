@@ -1,6 +1,11 @@
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
+// Keep every pixel-art draw on the integer grid.  This is especially
+// important for enlarged mini-boss/boss sprites: the browser's default
+// bilinear sampling makes their edges look soft even when the source PNG is
+// crisp.
+ctx.imageSmoothingEnabled = false;
 let ignoreCanvasDropClick = null;
 
 canvas.addEventListener("click", event => {
@@ -88,21 +93,41 @@ const knoxAimImage = new Image();
 knoxAimImage.src = "Images/Knoxsurv_aim.png";
 const knoxShootImage = new Image();
 knoxShootImage.src = "Images/Knoxsurv_shoot.png";
+const williamAimImage = new Image();
+williamAimImage.src = "Images/Williamsurv_aim.png";
+const williamShootImage = new Image();
+williamShootImage.src = "Images/Williamsurv_shoot.png";
+const basAimImage = new Image();
+basAimImage.src = "Images/Bazsurv_aim.png";
+const basShootImage = new Image();
+basShootImage.src = "Images/Bazsurv_shoot.png";
+const selenaAimImage = new Image();
+selenaAimImage.src = "Images/Selenachar_aim.png";
+const selenaShootImage = new Image();
+selenaShootImage.src = "Images/Selenachar_shoot.png";
+const boomerAimImage = new Image();
+boomerAimImage.src = "Images/Boomersurv_aim.png";
+const boomerShootImage = new Image();
+boomerShootImage.src = "Images/Boomersurv_shoot.png";
 
 // A single pose contract keeps every weapon's visual behavior consistent.
 // The property names preserve the existing Britney/Mason/Zach state so saved
 // runs and older code continue to work unchanged.
 const survivorCombatPoseConfig = {
-    britney: { aimImage: britneyAimImage, shootImage: britneyShootImage, targetKey: "britneyTarget", facingKey: "britneyFacing", shootUntilKey: "britneyShootUntil" },
-    mason: { aimImage: masonAimImage, shootImage: masonShootImage, targetKey: "masonTarget", facingKey: "masonFacing", shootUntilKey: "masonShootUntil" },
-    zach: { aimImage: zachAimImage, shootImage: zachShootImage, targetKey: "zachTarget", facingKey: "zachFacing", shootUntilKey: "zachShootUntil" },
-    brady: { aimImage: bradyAimImage, shootImage: bradyShootImage, targetKey: "bradyTarget", facingKey: "bradyFacing", shootUntilKey: "bradyShootUntil" },
-    james: { aimImage: jamesAimImage, shootImage: jamesShootImage, targetKey: "jamesTarget", facingKey: "jamesFacing", shootUntilKey: "jamesShootUntil" },
-    rork: { aimImage: rorkAimImage, shootImage: rorkShootImage, targetKey: "rorkTarget", facingKey: "rorkFacing", shootUntilKey: "rorkShootUntil" },
-    nathan: { aimImage: nathanAimImage, shootImage: nathanShootImage, targetKey: "nathanTarget", facingKey: "nathanFacing", shootUntilKey: "nathanShootUntil" },
-    gregory: { aimImage: gregoryAimImage, shootImage: gregoryShootImage, targetKey: "gregoryTarget", facingKey: "gregoryFacing", shootUntilKey: "gregoryShootUntil" },
-    cody: { aimImage: codyAimImage, shootImage: codyShootImage, targetKey: "codyTarget", facingKey: "codyFacing", shootUntilKey: "codyShootUntil" },
-    knox: { aimImage: knoxAimImage, shootImage: knoxShootImage, targetKey: "knoxTarget", facingKey: "knoxFacing", shootUntilKey: "knoxShootUntil" }
+    britney: { aimImage: britneyAimImage, shootImage: britneyShootImage, targetKey: "britneyTarget", facingKey: "britneyFacing" },
+    mason: { aimImage: masonAimImage, shootImage: masonShootImage, targetKey: "masonTarget", facingKey: "masonFacing" },
+    zach: { aimImage: zachAimImage, shootImage: zachShootImage, targetKey: "zachTarget", facingKey: "zachFacing" },
+    brady: { aimImage: bradyAimImage, shootImage: bradyShootImage, targetKey: "bradyTarget", facingKey: "bradyFacing" },
+    james: { aimImage: jamesAimImage, shootImage: jamesShootImage, targetKey: "jamesTarget", facingKey: "jamesFacing" },
+    rork: { aimImage: rorkAimImage, shootImage: rorkShootImage, targetKey: "rorkTarget", facingKey: "rorkFacing" },
+    nathan: { aimImage: nathanAimImage, shootImage: nathanShootImage, targetKey: "nathanTarget", facingKey: "nathanFacing" },
+    gregory: { aimImage: gregoryAimImage, shootImage: gregoryShootImage, targetKey: "gregoryTarget", facingKey: "gregoryFacing" },
+    cody: { aimImage: codyAimImage, shootImage: codyShootImage, targetKey: "codyTarget", facingKey: "codyFacing" },
+    knox: { aimImage: knoxAimImage, shootImage: knoxShootImage, targetKey: "knoxTarget", facingKey: "knoxFacing" },
+    william: { aimImage: williamAimImage, shootImage: williamShootImage, targetKey: "williamTarget", facingKey: "williamFacing" },
+    bas: { aimImage: basAimImage, shootImage: basShootImage, targetKey: "basTarget", facingKey: "basFacing" },
+    selena: { aimImage: selenaAimImage, shootImage: selenaShootImage, targetKey: "selenaTarget", facingKey: "selenaFacing" },
+    boomer: { aimImage: boomerAimImage, shootImage: boomerShootImage, targetKey: "boomerTarget", facingKey: "boomerFacing" }
 };
 
 const builtinSurvivorIds = new Set(["mason", "james", "cody", "britney", "zach", "brady"]);
@@ -209,13 +234,47 @@ mutantManImage.src = "Images/Mutantman.png";
 const mutantSnakeImage = new Image();
 mutantSnakeImage.src = "Images/MutantSnake.png";
 
+// Underworld campaign sprites are kept in their own pool.  The campaign
+// wave builder references the profiles below directly, so Endless and the
+// original campaign continue using the above-world artwork unchanged.
+const underworldSpiderImage = new Image();
+underworldSpiderImage.src = "Images/UnderworldEnemies/spiderUW.png";
+
+const underworldBatImage = new Image();
+underworldBatImage.src = "Images/UnderworldEnemies/batUW.png";
+
+const underworldSkitterImage = new Image();
+underworldSkitterImage.src = "Images/UnderworldEnemies/SkitterIW.png";
+
+// Dedicated crisp sprite for skitters created by a splitter.  Keeping this
+// separate from the normal ember skitter lets the child read immediately as a
+// spawned unit without changing the standard Underworld enemy art.
+const underworldSkitterSplitterImage = new Image();
+underworldSkitterSplitterImage.src = "Images/UnderworldEnemies/SkitterUW_splitter.png";
+
+const underworldHollowImage = new Image();
+underworldHollowImage.src = "Images/UnderworldEnemies/HollowUW.png";
+
+const underworldFogkeeperImage = new Image();
+underworldFogkeeperImage.src = "Images/UnderworldEnemies/FogkeeperUW.png";
+
+const underworldHeavyMutantImage = new Image();
+underworldHeavyMutantImage.src = "Images/UnderworldEnemies/HeavymutantUW.png";
+
+const underworldCowImage = new Image();
+underworldCowImage.src = "Images/UnderworldEnemies/WastelandcowUW.png";
+
+const underworldMutantManImage = new Image();
+underworldMutantManImage.src = "Images/UnderworldEnemies/MutantmanUW.png";
+
 canvas.addEventListener("contextmenu", function(event) {
     event.preventDefault();
 });
 canvas.addEventListener("mousedown", function(event) {
     if (event.button !== 2) return;
-    if (!selectedSurvivor) return;
-
+    if (!selectedSurvivor && !inspectedSurvivor) return;
+    moveMode = false;
+    inspectedSurvivor = null;
     event.preventDefault();
 
     selectedSurvivor = null;
@@ -265,7 +324,20 @@ const survivorPlacementRoadBuffer = roadWidth / 2 + 2;
 const horizontalEnemyLaneVisualOffset = 0;
 
 let currentLevel = 1;
+// Endless and Sandbox expose the full twelve-map campaign catalog.  The
+// active campaign route still uses a local 1-6 index, while this preserves
+// the global card id for records and telemetry.
+let selectedMapId = 1;
 let gameMode = "campaign";
+// Campaign routes share the same deployment and battle flow, but keep their
+// maps, story cards, and completion progress separate.
+let campaignSeries = "outskirts";
+
+function getSelectedMapId() {
+    return (gameMode === "endless" || gameMode === "sandbox")
+        ? selectedMapId
+        : currentLevel;
+}
 
 // The first campaign operations are guided introductions with intentionally
 // fixed squads. Campaign uses the starter roster only; shop recruits remain
@@ -282,19 +354,9 @@ const campaignStarterSurvivorIds = ["mason", "james", "cody", "britney", "zach",
 // Campaign operations after the two fixed-squad introductions use the same
 // six starter survivors.  Shop recruits are intentionally excluded so the
 // campaign remains a fair, readable progression for every new account.
-const campaignStartingScrap = {
-    // The tutorial squads cost 325 (level 1) and 485 (level 2), so each
-    // opening operation still supports its intended roster without giving
-    // the player a large bank to snowball from.
-    1: 350,
-    2: 500,
-    3: 375,
-    4: 400,
-    5: 425,
-    6: 450
-};
 function getCampaignSquadIds(level = currentLevel) {
-    return (campaignTutorialSquads[level] || []).filter(id =>
+    const guidedSquad = campaignSeries === "outskirts" ? campaignTutorialSquads[level] : null;
+    return (guidedSquad || campaignStarterSurvivorIds).filter(id =>
         typeof survivorDetails === "undefined" || survivorDetails[id]
     );
 }
@@ -305,13 +367,13 @@ function getCampaignLevelTwoSquadIds() {
     return getCampaignSquadIds(2);
 }
 function isOpeningCampaignOperation() {
-    return gameMode === "campaign" && currentLevel === 1;
+    return gameMode === "campaign" && campaignSeries === "outskirts" && currentLevel === 1;
 }
 function isSecondCampaignOperation() {
-    return gameMode === "campaign" && currentLevel === 2;
+    return gameMode === "campaign" && campaignSeries === "outskirts" && currentLevel === 2;
 }
 function isGuidedCampaignOperation() {
-    return gameMode === "campaign" && Boolean(campaignTutorialSquads[currentLevel]);
+    return gameMode === "campaign" && campaignSeries === "outskirts" && Boolean(campaignTutorialSquads[currentLevel]);
 }
 
 // Sandbox deliberately shares Endless's wave, enemy, and economy rules, but
@@ -423,7 +485,20 @@ const campaignRoads = {
     ]
 };
 
-let roadPoints = campaignRoads[currentLevel];
+const underworldCampaignRoads = {
+    1: [{ x: 0, y: 110 }, { x: 220, y: 110 }, { x: 220, y: 360 }, { x: 520, y: 360 }, { x: 520, y: 180 }, { x: 960, y: 180 }],
+    2: [{ x: 0, y: 430 }, { x: 180, y: 430 }, { x: 180, y: 140 }, { x: 400, y: 140 }, { x: 400, y: 460 }, { x: 700, y: 460 }, { x: 700, y: 260 }, { x: 960, y: 260 }],
+    3: [{ x: 0, y: 260 }, { x: 300, y: 260 }, { x: 300, y: 80 }, { x: 600, y: 80 }, { x: 600, y: 420 }, { x: 960, y: 420 }],
+    4: [{ x: 0, y: 500 }, { x: 260, y: 500 }, { x: 260, y: 300 }, { x: 460, y: 300 }, { x: 460, y: 120 }, { x: 760, y: 120 }, { x: 760, y: 360 }, { x: 960, y: 360 }],
+    5: [{ x: 0, y: 90 }, { x: 160, y: 90 }, { x: 160, y: 460 }, { x: 420, y: 460 }, { x: 420, y: 220 }, { x: 680, y: 220 }, { x: 680, y: 500 }, { x: 960, y: 500 }],
+    6: [{ x: 0, y: 350 }, { x: 220, y: 350 }, { x: 220, y: 160 }, { x: 500, y: 160 }, { x: 500, y: 440 }, { x: 780, y: 440 }, { x: 780, y: 90 }, { x: 960, y: 90 }]
+};
+
+function getActiveCampaignRoads() {
+    return campaignSeries === "underworld" ? underworldCampaignRoads : campaignRoads;
+}
+
+let roadPoints = getActiveCampaignRoads()[currentLevel];
 
 // Check whether a position is close to the road
 function isOnRoad(x, y) {
@@ -574,6 +649,99 @@ const mapLandmarks = {
         { type: "barrier", x: 712, y: 116, w: 68, h: 22, angle: 0 }, { type: "wreck", x: 902, y: 474, w: 56, h: 30, angle: Math.PI / 2 }
     ]
 };
+
+// The second campaign route uses a hotter, more infernal palette while
+// reusing the same lightweight pixel landmark renderer as the original route.
+const underworldMapThemes = {
+    1: {
+        ground: ["#332027", "#21171b"], grain: ["#6b3430", "#8b4431", "#4a2929", "#b85b35"],
+        roadEdge: "#1b1117", roadShoulder: "#542b2e", road: "#8f4d3a", roadWear: "#d27042",
+        structure: "#2b1c22", roof: "#5b272c", accent: "#f0b34e", foliage: ["#40252b", "#5b2d2d", "#71362d"],
+        propTypes: ["debris", "hazard", "barrier"]
+    },
+    2: {
+        ground: ["#3a3a2b", "#24251e"], grain: ["#80733a", "#b18b39", "#4c4930", "#d0a34b"],
+        roadEdge: "#1b1a16", roadShoulder: "#605330", road: "#a77c3b", roadWear: "#e1b34e",
+        structure: "#343426", roof: "#6c572e", accent: "#f4c657", foliage: ["#3f4028", "#5c572e", "#766332"],
+        propTypes: ["hazard", "debris", "wreck", "barrier"]
+    },
+    3: {
+        ground: ["#2e2538", "#1d1828"], grain: ["#4c3b61", "#68466c", "#30253f", "#9b4d74"],
+        roadEdge: "#17121f", roadShoulder: "#43304d", road: "#5b3e66", roadWear: "#9b5b82",
+        structure: "#282033", roof: "#51335b", accent: "#d56a9c", foliage: ["#30253d", "#493050", "#603b5d"],
+        propTypes: ["building", "hazard", "debris", "tank"]
+    },
+    4: {
+        ground: ["#3e2421", "#261719"], grain: ["#8c3b2c", "#b94a2f", "#572728", "#e0743b"],
+        roadEdge: "#1c1114", roadShoulder: "#672a26", road: "#a44a32", roadWear: "#ed8a3e",
+        structure: "#342020", roof: "#672729", accent: "#ffb649", foliage: ["#472427", "#652b27", "#87372a"],
+        propTypes: ["building", "hazard", "wreck", "debris"]
+    },
+    5: {
+        ground: ["#35233a", "#211827"], grain: ["#71334f", "#983c55", "#45283e", "#c05a5a"],
+        roadEdge: "#19131e", roadShoulder: "#55283f", road: "#76405a", roadWear: "#b75d5d",
+        structure: "#302035", roof: "#5f2b48", accent: "#e1845f", foliage: ["#3d253d", "#5d2c46", "#78384a"],
+        propTypes: ["building", "barrier", "hazard", "debris"]
+    },
+    6: {
+        ground: ["#30282a", "#191416"], grain: ["#6d4a32", "#9c6336", "#3e3030", "#d49345"],
+        roadEdge: "#120e12", roadShoulder: "#4b3030", road: "#684239", roadWear: "#b86a3e",
+        structure: "#24191e", roof: "#4d2828", accent: "#f2bd51", foliage: ["#332323", "#4e2c29", "#6b382b"],
+        propTypes: ["building", "hazard", "barrier", "debris"]
+    }
+};
+
+const underworldMapLandmarks = {
+    1: [{ type: "hazard", x: 700, y: 70, size: 50 }, { type: "debris", x: 108, y: 450, size: 44 }, { type: "barrier", x: 790, y: 360, w: 56, h: 24 }, { type: "hazard", x: 870, y: 450, size: 38 }],
+    2: [{ type: "hazard", x: 90, y: 72, size: 44 }, { type: "debris", x: 320, y: 360, size: 46 }, { type: "wreck", x: 820, y: 120, w: 60, h: 30, angle: 0 }, { type: "barrier", x: 570, y: 80, w: 68, h: 24 }],
+    3: [{ type: "building", x: 110, y: 430, w: 86, h: 54 }, { type: "hazard", x: 760, y: 100, size: 52 }, { type: "tank", x: 860, y: 330, size: 44 }, { type: "debris", x: 450, y: 500, size: 42 }],
+    4: [{ type: "building", x: 100, y: 90, w: 88, h: 56 }, { type: "hazard", x: 350, y: 470, size: 48 }, { type: "wreck", x: 850, y: 470, w: 62, h: 30, angle: 0 }, { type: "barrier", x: 650, y: 300, w: 64, h: 24 }],
+    5: [{ type: "hazard", x: 90, y: 300, size: 46 }, { type: "building", x: 300, y: 100, w: 86, h: 50 }, { type: "debris", x: 590, y: 420, size: 44 }, { type: "tank", x: 860, y: 80, size: 42 }],
+    6: [{ type: "building", x: 90, y: 500, w: 90, h: 56 }, { type: "hazard", x: 350, y: 70, size: 52 }, { type: "barrier", x: 610, y: 300, w: 72, h: 26 }, { type: "debris", x: 880, y: 390, size: 46 }]
+};
+
+function getActiveMapThemes() {
+    return campaignSeries === "underworld" ? underworldMapThemes : mapThemes;
+}
+
+function getActiveMapLandmarks() {
+    return campaignSeries === "underworld" ? underworldMapLandmarks : mapLandmarks;
+}
+
+const campaignPreviewImages = { outskirts: {}, underworld: {} };
+
+function applyCampaignPreviewImages() {
+    const images = campaignPreviewImages[campaignSeries] || {};
+    for (let level = 1; level <= 6; level++) {
+        const preview = document.getElementById(`level${level}MapPreview`);
+        if (preview && images[level]) preview.src = images[level];
+    }
+    const outskirtsRoutePreview = document.getElementById("campaignRoutePreview");
+    if (outskirtsRoutePreview && campaignPreviewImages.outskirts[1]) outskirtsRoutePreview.src = campaignPreviewImages.outskirts[1];
+    const underworldRoutePreview = document.getElementById("underworldRoutePreview");
+    if (underworldRoutePreview && campaignPreviewImages.underworld[1]) underworldRoutePreview.src = campaignPreviewImages.underworld[1];
+}
+
+function applyModePreviewImages() {
+    const outskirtsPreview = document.getElementById("outskirtsModePreview");
+    const underworldPreview = document.getElementById("underworldModePreview");
+    if (outskirtsPreview && campaignPreviewImages.outskirts[1]) {
+        outskirtsPreview.src = campaignPreviewImages.outskirts[1];
+    }
+    if (underworldPreview && campaignPreviewImages.underworld[1]) {
+        underworldPreview.src = campaignPreviewImages.underworld[1];
+    }
+}
+
+function applyAllMapPreviewImages() {
+    for (let mapId = 1; mapId <= 12; mapId++) {
+        const series = mapId <= 6 ? "outskirts" : "underworld";
+        const level = mapId <= 6 ? mapId : mapId - 6;
+        const preview = document.getElementById(`level${mapId}MapPreview`);
+        const image = campaignPreviewImages[series]?.[level];
+        if (preview && image) preview.src = image;
+    }
+}
 
 function traceMapRoad() {
     ctx.beginPath();
@@ -964,7 +1132,7 @@ function drawMapDebris(item, theme) {
 }
 
 function drawMapLandmarks(theme) {
-    for (const item of mapLandmarks[currentLevel] || []) {
+    for (const item of (getActiveMapLandmarks()[currentLevel] || [])) {
         const width = item.w || item.size || 36;
         const height = item.h || item.size || 36;
         if (!isMapAreaClearOfRoad(item.x, item.y, width, height)) continue;
@@ -981,29 +1149,33 @@ function drawMapLandmarks(theme) {
 
 // Draw visual scenery only. The campaign road points and movement rules stay unchanged.
 function drawMap() {
-    randomSeed = 12345 + currentLevel * 7919;
-    const theme = mapThemes[currentLevel] || mapThemes[1];
+    const usesCampaignMapSet = ["campaign", "endless", "sandbox"].includes(gameMode);
+    const underworldOffset = usesCampaignMapSet && campaignSeries === "underworld" ? 100000 : 0;
+    randomSeed = 12345 + currentLevel * 7919 + underworldOffset;
+    const activeThemes = usesCampaignMapSet ? getActiveMapThemes() : mapThemes;
+    const theme = activeThemes[currentLevel] || activeThemes[1];
 
     drawMapGround(theme);
     drawMapGroundDepth(theme);
     drawMapRoad(theme);
+    paintTerrainDetails(theme);
     drawMapLandmarks(theme);
 
     mapCtx.clearRect(0, 0, mapCanvas.width, mapCanvas.height);
     mapCtx.drawImage(canvas, 0, 0);
 
-    const levelPreview = document.getElementById("level" + currentLevel + "MapPreview");
-    if (levelPreview) {
-        try {
-            const previewImage = mapCanvas.toDataURL("image/png");
-            levelPreview.src = previewImage;
-            if (currentLevel === 1) {
-                const campaignPreview = document.getElementById("campaignRoutePreview");
-                if (campaignPreview) campaignPreview.src = previewImage;
-            }
-        } catch (error) {
-            console.error("Could not export level map preview:", error);
+    try {
+        const previewImage = mapCanvas.toDataURL("image/png");
+        if (usesCampaignMapSet) {
+            campaignPreviewImages[campaignSeries][currentLevel] = previewImage;
+            if (gameMode === "campaign") applyCampaignPreviewImages();
+            else applyAllMapPreviewImages();
+        } else {
+            const levelPreview = document.getElementById("level" + currentLevel + "MapPreview");
+            if (levelPreview) levelPreview.src = previewImage;
         }
+    } catch (error) {
+        console.warn("Could not export level map preview:", error);
     }
 }
 
@@ -1013,6 +1185,7 @@ mapCanvas.width = canvas.width;
 mapCanvas.height = canvas.height;
 
 const mapCtx = mapCanvas.getContext("2d");
+mapCtx.imageSmoothingEnabled = false;
 
 // Draw the first map
 drawMap();
@@ -1020,16 +1193,23 @@ function generateLevelPreviews() {
     const savedLevel = currentLevel;
     const savedRoadPoints = roadPoints;
     const savedRandomSeed = randomSeed;
+    const savedCampaignSeries = campaignSeries;
+    const savedMapId = selectedMapId;
 
-    for (let level = 1; level <= 6; level++) {
-        currentLevel = level;
-        roadPoints = campaignRoads[level];
-        randomSeed = 12345;
+    for (const series of ["outskirts", "underworld"]) {
+        campaignSeries = series;
+        for (let level = 1; level <= 6; level++) {
+            currentLevel = level;
+            roadPoints = getActiveCampaignRoads()[level];
+            randomSeed = 12345;
 
-        drawMap();
+            drawMap();
+        }
     }
 
+    campaignSeries = savedCampaignSeries;
     currentLevel = savedLevel;
+    selectedMapId = savedMapId;
     roadPoints = savedRoadPoints;
     randomSeed = savedRandomSeed;
 
@@ -1063,6 +1243,7 @@ const enemyProfiles = {
         spriteHeight: 44,
         // The PNGs have transparent padding.  Keep the lowest opaque pixel
         // on the road centerline instead of centering the full canvas.
+        spriteTopRatio: 10 / 32,
         spriteBottomRatio: 24 / 32,
         leakDamage: enemyDamage
     },
@@ -1076,6 +1257,7 @@ const enemyProfiles = {
         size: 17,
         spriteWidth: 36,
         spriteHeight: 36,
+        spriteTopRatio: 10 / 32,
         spriteBottomRatio: 24 / 32,
         leakDamage: 6,
         variantRole: "runner",
@@ -1088,6 +1270,7 @@ const enemyProfiles = {
         size: 28,
         spriteWidth: 54,
         spriteHeight: 54,
+        spriteTopRatio: 10 / 32,
         spriteBottomRatio: 24 / 32,
         leakDamage: 9,
         variantRole: "brute",
@@ -1098,8 +1281,9 @@ const enemyProfiles = {
         baseHealth: 20,
         speed: 110,
         size: 22,
-        spriteWidth: 44,
-        spriteHeight: 44,
+        spriteWidth: 64,
+        spriteHeight: 64,
+        spriteTopRatio: 13 / 32,
         spriteBottomRatio: 27 / 32,
         leakDamage: 5,
         weaknesses: { shotgun: 1.2 }
@@ -1111,6 +1295,7 @@ const enemyProfiles = {
         size: 32,
         spriteWidth: 32,
         spriteHeight: 64,
+        spriteTopRatio: 8 / 64,
         spriteBottomRatio: 58 / 64,
         leakDamage: 16,
         isMedic: true,
@@ -1125,6 +1310,7 @@ const enemyProfiles = {
         size: 28,
         spriteWidth: 32,
         spriteHeight: 64,
+        spriteTopRatio: 4 / 64,
         spriteBottomRatio: 62 / 64,
         leakDamage: 12,
         isHeavy: true,
@@ -1137,6 +1323,7 @@ const enemyProfiles = {
         size: 28,
         spriteWidth: 32,
         spriteHeight: 64,
+        spriteTopRatio: 9 / 64,
         spriteBottomRatio: 62 / 64,
         leakDamage: 14,
         isHeavy: true,
@@ -1152,6 +1339,7 @@ const enemyProfiles = {
         size: 22,
         spriteWidth: 44,
         spriteHeight: 44,
+        spriteTopRatio: 5 / 32,
         spriteBottomRatio: 30 / 32,
         leakDamage: enemyDamage,
         isArmored: true,
@@ -1182,6 +1370,7 @@ const enemyProfiles = {
         size: 22,
         spriteWidth: 44,
         spriteHeight: 44,
+        spriteTopRatio: 0 / 32,
         spriteBottomRatio: 32 / 32,
         leakDamage: enemyDamage
     },
@@ -1192,6 +1381,7 @@ const enemyProfiles = {
         size: 23,
         spriteWidth: 44,
         spriteHeight: 44,
+        spriteTopRatio: 5 / 32,
         spriteBottomRatio: 27 / 32,
         leakDamage: 6,
         isSplitter: true,
@@ -1207,6 +1397,7 @@ const enemyProfiles = {
         size: 26,
         spriteWidth: 48,
         spriteHeight: 48,
+        spriteTopRatio: 5 / 32,
         spriteBottomRatio: 27 / 32,
         leakDamage: 8,
         isSplitter: true,
@@ -1215,6 +1406,134 @@ const enemyProfiles = {
         // A zero multiplier is intentional: both James's direct hit and his
         // burn ticks are fire damage, so this late-game variant ignores both.
         resistances: { fire: 0, ballistic: 0.9 }
+    },
+    // Underworld counterparts deliberately mirror the established roles and
+    // balance values, but use only the sprites from Images/underworldenemies.
+    underworldSpider: {
+        image: underworldSpiderImage,
+        baseHealth: 32,
+        speed: 69,
+        size: 22,
+        spriteWidth: 44,
+        spriteHeight: 44,
+        spriteTopRatio: 10 / 32,
+        spriteBottomRatio: 24 / 32,
+        leakDamage: enemyDamage
+    },
+    underworldSkitter: {
+        image: underworldSkitterImage,
+        baseHealth: 20,
+        speed: 110,
+        size: 22,
+        spriteWidth: 44,
+        spriteHeight: 44,
+        spriteTopRatio: 7 / 32,
+        spriteBottomRatio: 27 / 32,
+        leakDamage: 5,
+        isSplitter: true,
+        splitChildType: "underworldSkitterSplitter",
+        weaknesses: { shotgun: 1.2 }
+    },
+    underworldSkitterSplitter: {
+        image: underworldSkitterSplitterImage,
+        baseHealth: 20,
+        speed: 110,
+        size: 22,
+        spriteWidth: 44,
+        spriteHeight: 44,
+        spriteTopRatio: 3 / 32,
+        spriteBottomRatio: 27 / 32,
+        leakDamage: 5,
+        variantRole: "splitter spawn",
+        weaknesses: { shotgun: 1.2 }
+    },
+    underworldHollow: {
+        image: underworldHollowImage,
+        baseHealth: 140,
+        speed: 75,
+        size: 32,
+        spriteWidth: 32,
+        spriteHeight: 64,
+        spriteTopRatio: 7 / 64,
+        spriteBottomRatio: 58 / 64,
+        leakDamage: 16,
+        isMedic: true,
+        healRadius: 132,
+        healAmount: 10,
+        weaknesses: { precision: 1.2 }
+    },
+    underworldFogkeeper: {
+        image: underworldFogkeeperImage,
+        baseHealth: 300,
+        speed: 40,
+        size: 28,
+        spriteWidth: 32,
+        spriteHeight: 64,
+        spriteTopRatio: 0 / 64,
+        spriteBottomRatio: 62 / 64,
+        leakDamage: 12,
+        isHeavy: true,
+        weaknesses: { explosive: 1.15 }
+    },
+    underworldHeavymutant: {
+        image: underworldHeavyMutantImage,
+        baseHealth: 380,
+        speed: 35,
+        size: 28,
+        spriteWidth: 32,
+        spriteHeight: 64,
+        spriteTopRatio: 11 / 64,
+        spriteBottomRatio: 62 / 64,
+        leakDamage: 14,
+        isHeavy: true,
+        weaknesses: { explosive: 1.15 }
+    },
+    underworldCow: {
+        image: underworldCowImage,
+        baseHealth: 140,
+        speed: 40,
+        size: 22,
+        spriteWidth: 44,
+        spriteHeight: 44,
+        spriteTopRatio: 5 / 32,
+        spriteBottomRatio: 30 / 32,
+        leakDamage: enemyDamage,
+        isArmored: true,
+        armorMultiplier: 0.72,
+        weaknesses: { explosive: 1.65 },
+        resistances: {
+            ballistic: 0.45,
+            shotgun: 0.55,
+            fire: 0.55,
+            precision: 0.5,
+            melee: 0.6,
+            blunt: 0.6,
+            piercing: 0.6
+        }
+    },
+    underworldMutantman: {
+        image: underworldMutantManImage,
+        baseHealth: 110,
+        speed: 60,
+        size: 22,
+        spriteWidth: 44,
+        spriteHeight: 44,
+        spriteTopRatio: 0 / 32,
+        spriteBottomRatio: 32 / 32,
+        leakDamage: enemyDamage
+    },
+    underworldBat: {
+        image: underworldBatImage,
+        baseHealth: 125,
+        speed: 100,
+        size: 23,
+        spriteWidth: 44,
+        spriteHeight: 44,
+        spriteTopRatio: 0 / 32,
+        spriteBottomRatio: 27 / 32,
+        leakDamage: 6,
+        weaknesses: { fire: 2.7 },
+        resistances: { ballistic: 0.9 }
     }
 };
 
@@ -1229,7 +1548,16 @@ const enemyLabels = {
     wastelandcow: "WASTELAND COW",
     mutantman: "MUTANT MAN",
     mutantsnake: "MUTANT SNAKE",
-    mutantsnakered: "RED MUTANT SNAKE"
+    mutantsnakered: "RED MUTANT SNAKE",
+    underworldSpider: "INFERNO SPIDER",
+    underworldSkitter: "EMBER SKITTER",
+    underworldSkitterSplitter: "SPLITTER SKITTER",
+    underworldHollow: "ASH HOLLOW",
+    underworldFogkeeper: "DOOM FOGKEEPER",
+    underworldHeavymutant: "LAVA MUTANT",
+    underworldCow: "INFERNAL COW",
+    underworldMutantman: "CINDER MUTANT",
+    underworldBat: "HELL BAT"
 };
 
 const enemyDescriptions = {
@@ -1243,8 +1571,27 @@ const enemyDescriptions = {
     wastelandcow: "Armored contact: resists every ordinary attack and is vulnerable only to explosives.",
     mutantman: "A standard hostile with steady speed and health.",
     mutantsnake: "A fire-vulnerable splitter that releases two skitters when defeated.",
-    mutantsnakered: "A hardened splitter that ignores fire and releases two skitters when defeated."
+    mutantsnakered: "A hardened splitter that ignores fire and releases two skitters when defeated.",
+    underworldSpider: "An infernal baseline hostile with balanced speed and health.",
+    underworldSkitter: "A fast ember runner that is especially vulnerable to shotgun damage.",
+    underworldHollow: "An ash medic that periodically heals nearby underworld hostiles.",
+    underworldFogkeeper: "A slow doom heavy with high health and an explosive weakness.",
+    underworldHeavymutant: "A lava-forged heavy hostile with an explosive weakness.",
+    underworldCow: "An infernal armored contact that is vulnerable to explosives.",
+    underworldMutantman: "A cinder mutant with steady speed and health.",
+    underworldBat: "A fire-vulnerable hell bat that dives through the road.",
+    underworldSkitterSplitter: "A newly split ember skitter that rushes for the exit."
 };
+
+// Anchor the bar to the visible model, ignoring transparent sprite padding
+// and transient hit reactions. Leave room for the highest point of a stride.
+function getEnemyBarY(enemy) {
+    const profile = getEnemyProfile(enemy.type);
+    const height = profile.spriteHeight * (enemy.sizeScale || 1);
+    const bodyHeight = height * (profile.spriteBottomRatio - profile.spriteTopRatio);
+    const clearance = enemy.isWaveBoss ? 19 : enemy.isMiniBoss ? 16 : 13;
+    return Math.max(2, Math.round(enemy.y + (enemy.visualLaneOffsetY || 0) - bodyHeight - clearance));
+}
 
 function getEnemyProfile(type) {
     return enemyProfiles[type] || enemyProfiles.spider;
@@ -1336,7 +1683,7 @@ function updatePlayerHealthDisplay() {
         ? "#d95343"
         : health <= 55
             ? "#d8a15d"
-            : "#b8bac1";
+            : "#75d6ad";
 }
 
 // Endless difficulty is intentionally centralized here so the late-game
@@ -1392,7 +1739,7 @@ function getEnemyHealthForWave(type, specialRole = "normal", wave = currentWave,
     } else if (gameMode === "daily") {
         waveHealthScale = 1 + waveIndex * 0.012;
     } else {
-        waveHealthScale = 1 + waveIndex * 0.035;
+        waveHealthScale = (1 + waveIndex * 0.035) * campaignStrength(wave);
     }
     const bossMilestone = isEndlessStyleMode()
         ? Math.max(0, Math.floor(wave / 10) - 1)
@@ -1409,7 +1756,7 @@ function getEnemyHealthForWave(type, specialRole = "normal", wave = currentWave,
     const campaignFinaleBossMultiplier = gameMode === "campaign"
         && wave === 15
         && specialRole === "boss"
-        ? 2
+        ? (profile.baseHealth < 200 ? (currentLevel === 1 ? 2.2 : 2.85) : 1.65)
         : 1;
     const lateQualityTier = isEndlessStyleMode()
         ? Math.max(0, Math.floor((wave - 50) / 10))
@@ -1453,18 +1800,31 @@ function spawnEnemy(type = "spider", specialRole = "normal", spawnOptions = {}) 
     } else if (gameMode === "daily") {
         waveSpeedScale = 1 + Math.min(0.08, waveIndex * 0.002);
     } else {
-        waveSpeedScale = 1;
+        waveSpeedScale = (campaignDifficulty === "veteran" ? 1.03 : 1)
+            * (profile.speed <= 45 ? 1.2 : 1);
     }
-    const specialSpeedScale = specialRole === "boss"
+    const specialSpeedScale = gameMode === "campaign" && specialRole === "boss"
+        ? 0.82
+        : specialRole === "boss"
         ? 0.58
         : specialRole === "miniBoss"
             ? 0.8
             : 1;
-    const sizeScale = specialRole === "boss"
-        ? 1.5
-        : specialRole === "miniBoss"
-            ? 1.25
-            : 1;
+    // Keep ordinary Underworld heavies close to survivor scale, while making
+    // their milestone versions read unmistakably as bosses. The larger
+    // nearest-neighbour draw stays crisp and gives the player a clear visual
+    // warning before a boss reaches the exit.
+    const isUnderworldHeavy = type === "underworldHeavymutant" || type === "underworldFogkeeper";
+    const isUnderworldLavaMutant = type === "underworldHeavymutant";
+    const sizeScale = isUnderworldLavaMutant
+        ? (specialRole === "boss" ? 1.75 : specialRole === "miniBoss" ? 1.45 : 1.25)
+        : isUnderworldHeavy
+            ? (specialRole === "boss" ? 1.5 : specialRole === "miniBoss" ? 1.25 : 1)
+        : specialRole === "boss"
+            ? 1.6
+            : specialRole === "miniBoss"
+                ? 1.3
+                : 1;
     const healthScale = Number.isFinite(Number(spawnOptions.healthScale))
         ? Math.max(0.1, Number(spawnOptions.healthScale))
         : 1;
@@ -1563,13 +1923,16 @@ function spawnEnemy(type = "spider", specialRole = "normal", spawnOptions = {}) 
 function spawnSplitterChildren(parent) {
     if (!parent || parent.isSplitChild || !getEnemyProfile(parent.type).isSplitter) return;
 
+    const parentProfile = getEnemyProfile(parent.type);
+    const splitChildType = parentProfile.splitChildType
+        || (parent.type.startsWith("underworld") ? "underworldSkitterSplitter" : "skitter");
     const inheritedBurnTimer = Number(parent.burnTimer) > 0
         && Number(parent.burnDamage) > 0
         ? Number(parent.burnTimer)
         : 0;
     const childOffsets = [-12, 12];
     childOffsets.forEach(offset => {
-        spawnEnemy("skitter", "normal", {
+        spawnEnemy(splitChildType, "normal", {
             x: parent.x,
             y: parent.y + offset,
             targetPoint: parent.targetPoint,
@@ -1801,219 +2164,7 @@ function getWaveGroups(wave) {
 
     if (isEndlessStyleMode()) return getEndlessWaveGroups(wave);
 
-    // Operation 01 is a deliberately readable tutorial arc. The first four
-    // waves teach the player the basic spider/skitter rhythm, then introduce
-    // armored cows after James explains their explosive weakness. Cows are
-    // always the final group on their mini-boss/boss waves so the player can
-    // read the threat before it reaches the safe zone.
-    if (isOpeningCampaignOperation()) {
-        const openingWaves = {
-            1: [{ type: "spider", count: 6 }],
-            2: [{ type: "spider", count: 6 }, { type: "skitter", count: 2 }],
-            3: [{ type: "spider", count: 7 }, { type: "skitter", count: 3 }],
-            4: [{ type: "spider", count: 8 }, { type: "skitter", count: 4 }],
-            5: [{ type: "spider", count: 8 }, { type: "skitter", count: 4 }, { type: "wastelandcow", count: 1 }],
-            6: [{ type: "spider", count: 8 }, { type: "skitter", count: 5 }, { type: "wastelandcow", count: 2 }],
-            7: [{ type: "spider", count: 9 }, { type: "skitter", count: 5 }, { type: "wastelandcow", count: 2 }],
-            8: [{ type: "spider", count: 9 }, { type: "skitter", count: 6 }, { type: "wastelandcow", count: 2 }],
-            9: [{ type: "spider", count: 10 }, { type: "skitter", count: 6 }, { type: "wastelandcow", count: 2 }],
-            10: [
-                { type: "spider", count: 10 },
-                { type: "skitter", count: 6 },
-                { type: "wastelandcow", count: 2 },
-                { type: "wastelandcow", count: 1, specialRole: "miniBoss" }
-            ],
-            11: [{ type: "spider", count: 11 }, { type: "skitter", count: 6 }, { type: "wastelandcow", count: 3 }],
-            12: [{ type: "spider", count: 12 }, { type: "skitter", count: 7 }, { type: "wastelandcow", count: 3 }],
-            13: [{ type: "spider", count: 12 }, { type: "skitter", count: 7 }, { type: "wastelandcow", count: 4 }],
-            14: [{ type: "spider", count: 13 }, { type: "skitter", count: 8 }, { type: "wastelandcow", count: 4 }],
-            15: [
-                { type: "spider", count: 13 },
-                { type: "skitter", count: 8 },
-                { type: "wastelandcow", count: 4 },
-                { type: "wastelandcow", count: 1, specialRole: "boss" }
-            ]
-        };
-        return openingWaves[wave] || openingWaves[15];
-    }
-
-    // Operation 02 introduces mutant snakes in small, readable batches. The
-    // first three waves remain familiar, then the splitter appears alone
-    // before joining the later cow and medic pressure.
-    if (isSecondCampaignOperation()) {
-        const snakeIntroWaves = {
-            1: [{ type: "spider", count: 6 }],
-            2: [{ type: "spider", count: 6 }, { type: "skitter", count: 2 }],
-            3: [{ type: "spider", count: 7 }, { type: "skitter", count: 3 }],
-            4: [{ type: "spider", count: 7 }, { type: "skitter", count: 3 }, { type: "mutantsnake", count: 1 }],
-            5: [{ type: "spider", count: 8 }, { type: "skitter", count: 4 }, { type: "mutantsnake", count: 1 }],
-            6: [{ type: "spider", count: 8 }, { type: "skitter", count: 4 }, { type: "mutantsnake", count: 2 }, { type: "wastelandcow", count: 1 }],
-            7: [{ type: "spider", count: 9 }, { type: "skitter", count: 5 }, { type: "mutantsnake", count: 2 }, { type: "wastelandcow", count: 1 }],
-            8: [{ type: "spider", count: 9 }, { type: "skitter", count: 5 }, { type: "mutantsnake", count: 2 }, { type: "wastelandcow", count: 1 }, { type: "hollow", count: 1 }],
-            9: [{ type: "spider", count: 10 }, { type: "skitter", count: 6 }, { type: "mutantsnake", count: 3 }, { type: "wastelandcow", count: 2 }],
-            10: [
-                { type: "spider", count: 10 },
-                { type: "skitter", count: 6 },
-                { type: "mutantsnake", count: 2 },
-                { type: "wastelandcow", count: 2 },
-                { type: "mutantsnake", count: 1, specialRole: "miniBoss" }
-            ],
-            11: [{ type: "spider", count: 11 }, { type: "skitter", count: 6 }, { type: "mutantsnake", count: 3 }, { type: "wastelandcow", count: 2 }, { type: "hollow", count: 1 }],
-            12: [{ type: "spider", count: 12 }, { type: "skitter", count: 7 }, { type: "mutantsnake", count: 4 }, { type: "wastelandcow", count: 3 }],
-            13: [{ type: "spider", count: 12 }, { type: "skitter", count: 7 }, { type: "mutantsnake", count: 4 }, { type: "wastelandcow", count: 3 }, { type: "mutantman", count: 1 }],
-            14: [{ type: "spider", count: 13 }, { type: "skitter", count: 8 }, { type: "mutantsnake", count: 5 }, { type: "wastelandcow", count: 3 }, { type: "hollow", count: 1 }],
-            15: [
-                { type: "spider", count: 13 },
-                { type: "skitter", count: 8 },
-                { type: "mutantsnake", count: 4 },
-                { type: "wastelandcow", count: 4 },
-                { type: "mutantsnake", count: 1, specialRole: "boss" }
-            ]
-        };
-        return snakeIntroWaves[wave] || snakeIntroWaves[15];
-    }
-
-    // Operations 03–06 continue the campaign tutorial with the starter
-    // roster only. Each chapter adds one readable threat or system before
-    // combining it with earlier lessons; counts stay intentionally modest so
-    // players have time to reposition and buy upgrades between waves.
-    const campaignWaveSets = {
-        3: {
-            1: [{ type: "spider", count: 6 }],
-            2: [{ type: "spider", count: 6 }, { type: "skitter", count: 2 }],
-            3: [{ type: "spider", count: 7 }, { type: "skitter", count: 2 }],
-            4: [{ type: "spider", count: 7 }, { type: "skitter", count: 3 }, { type: "mutantman", count: 1 }],
-            5: [{ type: "spider", count: 7 }, { type: "skitter", count: 3 }, { type: "mutantman", count: 1 }],
-            6: [{ type: "spider", count: 8 }, { type: "skitter", count: 3 }, { type: "mutantman", count: 1 }],
-            7: [{ type: "spider", count: 8 }, { type: "skitter", count: 4 }, { type: "mutantman", count: 1 }, { type: "hollow", count: 1 }],
-            8: [{ type: "spider", count: 8 }, { type: "skitter", count: 4 }, { type: "mutantman", count: 2 }, { type: "hollow", count: 1 }],
-            9: [{ type: "spider", count: 9 }, { type: "skitter", count: 4 }, { type: "mutantman", count: 2 }, { type: "hollow", count: 1 }],
-            10: [{ type: "spider", count: 9 }, { type: "skitter", count: 4 }, { type: "mutantman", count: 2 }, { type: "hollow", count: 1 }, { type: "mutantman", count: 1, specialRole: "miniBoss" }],
-            11: [{ type: "spider", count: 10 }, { type: "skitter", count: 5 }, { type: "mutantman", count: 2 }, { type: "hollow", count: 1 }],
-            12: [{ type: "spider", count: 10 }, { type: "skitter", count: 5 }, { type: "mutantman", count: 3 }, { type: "hollow", count: 1 }],
-            13: [{ type: "spider", count: 10 }, { type: "skitter", count: 5 }, { type: "mutantman", count: 3 }, { type: "hollow", count: 2 }],
-            14: [{ type: "spider", count: 11 }, { type: "skitter", count: 5 }, { type: "mutantman", count: 3 }, { type: "hollow", count: 2 }],
-            15: [{ type: "spider", count: 11 }, { type: "skitter", count: 6 }, { type: "mutantman", count: 3 }, { type: "hollow", count: 2 }, { type: "mutantman", count: 1, specialRole: "boss" }]
-        },
-        4: {
-            1: [{ type: "spider", count: 6 }],
-            2: [{ type: "spider", count: 6 }, { type: "skitter", count: 2 }],
-            3: [{ type: "spider", count: 7 }, { type: "skitter", count: 2 }],
-            4: [{ type: "spider", count: 7 }, { type: "skitter", count: 3 }, { type: "spiderRunner", count: 1 }],
-            5: [{ type: "spider", count: 7 }, { type: "skitter", count: 3 }, { type: "spiderRunner", count: 1 }, { type: "wastelandcow", count: 1 }],
-            6: [{ type: "spider", count: 8 }, { type: "skitter", count: 3 }, { type: "spiderRunner", count: 1 }, { type: "wastelandcow", count: 1 }, { type: "mutantsnake", count: 1 }],
-            7: [{ type: "spider", count: 8 }, { type: "skitter", count: 4 }, { type: "spiderRunner", count: 1 }, { type: "wastelandcow", count: 1 }, { type: "mutantsnake", count: 1 }],
-            8: [{ type: "spider", count: 8 }, { type: "skitter", count: 4 }, { type: "wastelandcow", count: 2 }, { type: "mutantsnake", count: 1 }, { type: "mutantman", count: 1 }],
-            9: [{ type: "spider", count: 9 }, { type: "skitter", count: 4 }, { type: "wastelandcow", count: 2 }, { type: "mutantsnake", count: 2 }],
-            10: [{ type: "spider", count: 9 }, { type: "skitter", count: 5 }, { type: "wastelandcow", count: 2 }, { type: "mutantsnake", count: 2 }, { type: "spiderBrute", count: 1 }, { type: "wastelandcow", count: 1, specialRole: "miniBoss" }],
-            11: [{ type: "spider", count: 10 }, { type: "skitter", count: 5 }, { type: "wastelandcow", count: 2 }, { type: "mutantsnake", count: 2 }, { type: "mutantman", count: 1 }],
-            12: [{ type: "spider", count: 10 }, { type: "skitter", count: 6 }, { type: "wastelandcow", count: 3 }, { type: "mutantsnake", count: 2 }, { type: "hollow", count: 1 }],
-            13: [{ type: "spider", count: 10 }, { type: "skitter", count: 6 }, { type: "wastelandcow", count: 3 }, { type: "mutantsnake", count: 3 }, { type: "mutantman", count: 1 }],
-            14: [{ type: "spider", count: 11 }, { type: "skitter", count: 6 }, { type: "wastelandcow", count: 3 }, { type: "mutantsnake", count: 3 }, { type: "hollow", count: 1 }],
-            15: [{ type: "spider", count: 11 }, { type: "skitter", count: 7 }, { type: "wastelandcow", count: 3 }, { type: "mutantsnake", count: 3 }, { type: "spiderBrute", count: 1 }, { type: "wastelandcow", count: 1, specialRole: "boss" }]
-        },
-        5: {
-            1: [{ type: "spider", count: 7 }],
-            2: [{ type: "spider", count: 7 }, { type: "skitter", count: 2 }],
-            3: [{ type: "spider", count: 8 }, { type: "skitter", count: 3 }, { type: "mutantman", count: 1 }],
-            4: [{ type: "spider", count: 8 }, { type: "skitter", count: 3 }, { type: "wastelandcow", count: 1 }, { type: "mutantsnake", count: 1 }],
-            5: [{ type: "spider", count: 8 }, { type: "skitter", count: 3 }, { type: "wastelandcow", count: 1 }, { type: "mutantsnake", count: 1 }, { type: "hollow", count: 1 }],
-            6: [{ type: "spider", count: 8 }, { type: "skitter", count: 4 }, { type: "wastelandcow", count: 2 }, { type: "mutantsnake", count: 1 }, { type: "mutantman", count: 1 }],
-            7: [{ type: "spider", count: 9 }, { type: "skitter", count: 4 }, { type: "wastelandcow", count: 2 }, { type: "mutantsnake", count: 2 }, { type: "mutantman", count: 1 }],
-            8: [{ type: "spider", count: 9 }, { type: "skitter", count: 5 }, { type: "wastelandcow", count: 2 }, { type: "mutantsnake", count: 2 }, { type: "hollow", count: 1 }],
-            9: [{ type: "spider", count: 9 }, { type: "skitter", count: 5 }, { type: "wastelandcow", count: 2 }, { type: "mutantsnake", count: 2 }, { type: "fogkeeper", count: 1 }],
-            10: [{ type: "spider", count: 10 }, { type: "skitter", count: 5 }, { type: "wastelandcow", count: 2 }, { type: "mutantsnake", count: 2 }, { type: "hollow", count: 1 }, { type: "fogkeeper", count: 1, specialRole: "miniBoss" }],
-            11: [{ type: "spider", count: 10 }, { type: "skitter", count: 6 }, { type: "wastelandcow", count: 3 }, { type: "mutantsnake", count: 2 }, { type: "mutantsnakered", count: 1 }, { type: "mutantman", count: 1 }],
-            12: [{ type: "spider", count: 10 }, { type: "skitter", count: 6 }, { type: "wastelandcow", count: 3 }, { type: "mutantsnake", count: 3 }, { type: "fogkeeper", count: 1 }],
-            13: [{ type: "spider", count: 11 }, { type: "skitter", count: 6 }, { type: "wastelandcow", count: 3 }, { type: "mutantsnake", count: 3 }, { type: "mutantsnakered", count: 1 }, { type: "hollow", count: 1 }],
-            14: [{ type: "spider", count: 11 }, { type: "skitter", count: 7 }, { type: "wastelandcow", count: 3 }, { type: "mutantsnake", count: 3 }, { type: "fogkeeper", count: 1 }, { type: "heavymutant", count: 1 }],
-            15: [{ type: "spider", count: 12 }, { type: "skitter", count: 7 }, { type: "wastelandcow", count: 3 }, { type: "mutantsnake", count: 3 }, { type: "mutantsnakered", count: 1 }, { type: "hollow", count: 1 }, { type: "heavymutant", count: 1, specialRole: "boss" }]
-        },
-        6: {
-            1: [{ type: "spider", count: 7 }, { type: "skitter", count: 2 }],
-            2: [{ type: "spider", count: 8 }, { type: "skitter", count: 3 }, { type: "mutantman", count: 1 }],
-            3: [{ type: "spider", count: 8 }, { type: "skitter", count: 3 }, { type: "mutantsnake", count: 1 }, { type: "wastelandcow", count: 1 }],
-            4: [{ type: "spider", count: 9 }, { type: "skitter", count: 4 }, { type: "mutantsnake", count: 1 }, { type: "wastelandcow", count: 1 }, { type: "hollow", count: 1 }],
-            5: [{ type: "spider", count: 9 }, { type: "skitter", count: 4 }, { type: "mutantsnake", count: 2 }, { type: "wastelandcow", count: 2 }, { type: "mutantman", count: 1 }],
-            6: [{ type: "spider", count: 9 }, { type: "skitter", count: 4 }, { type: "mutantsnake", count: 2 }, { type: "wastelandcow", count: 2 }, { type: "mutantman", count: 1 }],
-            7: [{ type: "spider", count: 9 }, { type: "skitter", count: 5 }, { type: "mutantsnake", count: 2 }, { type: "wastelandcow", count: 2 }, { type: "hollow", count: 1 }],
-            8: [{ type: "spider", count: 10 }, { type: "skitter", count: 5 }, { type: "mutantsnake", count: 2 }, { type: "mutantsnakered", count: 1 }, { type: "wastelandcow", count: 2 }, { type: "fogkeeper", count: 1 }],
-            9: [{ type: "spider", count: 10 }, { type: "skitter", count: 6 }, { type: "mutantsnake", count: 3 }, { type: "mutantsnakered", count: 1 }, { type: "wastelandcow", count: 2 }, { type: "mutantman", count: 1 }],
-            10: [{ type: "spider", count: 10 }, { type: "skitter", count: 6 }, { type: "mutantsnake", count: 3 }, { type: "mutantsnakered", count: 1 }, { type: "wastelandcow", count: 3 }, { type: "hollow", count: 1 }, { type: "fogkeeper", count: 1, specialRole: "miniBoss" }],
-            11: [{ type: "spider", count: 11 }, { type: "skitter", count: 6 }, { type: "mutantsnake", count: 3 }, { type: "mutantsnakered", count: 1 }, { type: "wastelandcow", count: 3 }, { type: "mutantman", count: 2 }],
-            12: [{ type: "spider", count: 11 }, { type: "skitter", count: 7 }, { type: "mutantsnake", count: 4 }, { type: "mutantsnakered", count: 1 }, { type: "wastelandcow", count: 3 }, { type: "hollow", count: 1 }, { type: "fogkeeper", count: 1 }],
-            13: [{ type: "spider", count: 12 }, { type: "skitter", count: 7 }, { type: "mutantsnake", count: 4 }, { type: "mutantsnakered", count: 2 }, { type: "wastelandcow", count: 3 }, { type: "mutantman", count: 2 }],
-            14: [{ type: "spider", count: 12 }, { type: "skitter", count: 8 }, { type: "mutantsnake", count: 4 }, { type: "mutantsnakered", count: 2 }, { type: "wastelandcow", count: 4 }, { type: "hollow", count: 2 }, { type: "heavymutant", count: 1 }],
-            15: [{ type: "spider", count: 13 }, { type: "skitter", count: 8 }, { type: "mutantsnake", count: 4 }, { type: "mutantsnakered", count: 2 }, { type: "wastelandcow", count: 4 }, { type: "hollow", count: 2 }, { type: "heavymutant", count: 1 }, { type: "heavymutant", count: 1, specialRole: "boss" }]
-        }
-    };
-    if (gameMode === "campaign" && campaignWaveSets[currentLevel]) {
-        const campaignWaves = campaignWaveSets[currentLevel];
-        return campaignWaves[wave] || campaignWaves[15];
-    }
-
-    const waveGroups = {
-        1: [{ type: "spider", count: 8 }],
-        2: [
-            { type: "skitter", count: 4 },
-            { type: "spider", count: 6 }
-        ],
-        3: [
-            { type: "skitter", count: 6 },
-            { type: "spider", count: 8 }
-        ],
-        4: [
-            { type: "skitter", count: 7 },
-            { type: "spider", count: 9 }
-        ],
-        5: [
-            { type: "skitter", count: 9 },
-            { type: "hollow", count: 1 }
-        ]
-    };
-
-    if (waveGroups[wave]) return waveGroups[wave];
-
-    const totalEnemies = 6 + (wave - 1) * 2;
-    const skitterCount = Math.floor(totalEnemies * Math.min(0.38, 0.24 + Math.max(0, wave - 6) * 0.012));
-    const regularCowWave = wave >= 6 && (wave - 6) % 4 === 0;
-    const regularSnakeWave = wave >= 8 && (wave - 8) % 5 === 0;
-    const snakeCount = regularSnakeWave ? Math.max(1, Math.floor(totalEnemies * 0.06)) : 0;
-    const redSnakeWave = regularSnakeWave && wave >= 28 && (wave - 28) % 10 === 0;
-    const redSnakeCount = redSnakeWave ? 1 : 0;
-    const standardCount = Math.max(0, totalEnemies - skitterCount - snakeCount - redSnakeCount);
-    const cowCount = regularCowWave ? Math.floor(standardCount * 0.1) : 0;
-    const mutantManCount = wave >= 6 ? Math.floor(standardCount * 0.1) : 0;
-    const spiderCount = Math.max(0, standardCount - cowCount - mutantManCount);
-    const runnerSpiderWave = wave >= 4 && wave % 3 === 1;
-    const bruteSpiderWave = wave >= 8 && wave % 5 === 0;
-    const runnerSpiderCount = runnerSpiderWave
-        ? Math.max(1, Math.floor(spiderCount * 0.22))
-        : 0;
-    const bruteSpiderCount = bruteSpiderWave
-        ? Math.max(1, Math.floor(spiderCount * 0.16))
-        : 0;
-    const baselineSpiderCount = Math.max(0, spiderCount - runnerSpiderCount - bruteSpiderCount);
-    const groups = [
-        { type: "spider", count: baselineSpiderCount },
-        { type: "spiderRunner", count: runnerSpiderCount },
-        { type: "spiderBrute", count: bruteSpiderCount },
-        { type: "wastelandcow", count: cowCount },
-        { type: "mutantman", count: mutantManCount },
-        { type: "skitter", count: skitterCount },
-        { type: "mutantsnake", count: snakeCount },
-        { type: "mutantsnakered", count: redSnakeCount }
-    ].filter(group => group.count > 0);
-
-    const hollowCount = wave === 9 || wave === 12
-        ? 1
-        : wave === 15
-            ? 2
-            : wave > 15 && wave % 5 === 0
-                ? Math.min(3, Math.floor(wave / 8))
-                : 0;
-    if (hollowCount > 0) groups.push({ type: "hollow", count: hollowCount });
-    return groups;
+    return campaignWaves[campaignSeries][currentLevel-1][wave-1];
 }
 
 function sanitizeEndlessTelemetryGroups(groups) {
@@ -2240,33 +2391,19 @@ function getEndlessTelemetrySnapshot(finalWave, outcome = "defeat") {
 }
 
 function startWave() {
-    if (!gameRunning || waveRunning) return;
+    if (!gameRunning || waveRunning || document.getElementById("storyDialogue").style.display === "flex") return;
 
-    if (isOpeningCampaignOperation() && currentWave === 5 && !campaignCowWarningShown) {
+    if (gameMode === "campaign" && currentWave === currentOperation().wave && !campaignDialogueShown.has(currentWave)) {
+        campaignDialogueShown.add(currentWave);
         cancelAutoStartWave();
-        showCampaignCowWarningDialogue();
+        showStoryDialogue(currentOperation().warning, startWave, currentOperation().speaker);
         return;
-    }
-
-    // Campaign chapters pause once before their first new threat, giving the
-    // player a clear explanation without consuming a wave. Upgrades remain
-    // available before and after every briefing.
-    const campaignBriefing = campaignBriefings[currentLevel];
-    const briefingWave = campaignBriefing?.wave || 5;
-    const briefingKind = `wave${briefingWave}`;
-    if (gameMode === "campaign" && currentLevel >= 2 && currentWave === briefingWave) {
-        const briefingKey = `${currentLevel}:${briefingWave}`;
-        if (!campaignDialogueShown.has(briefingKey) && campaignBriefing?.[briefingKind]) {
-            campaignDialogueShown.add(briefingKey);
-            cancelAutoStartWave();
-            showCampaignBriefing(currentLevel, briefingKind, () => startWave());
-            return;
-        }
     }
 
     cancelAutoStartWave();
     awaitingNextWave = false;
 
+    campaignTime = 0;
     waveRunning = true;
     gamePaused = false;
     leakedEnemiesThisWave = 0;
@@ -2343,6 +2480,7 @@ const campaignKillScrapChance = 0.4;
 
 function updateScrapDisplay() {
     document.getElementById("scrapDisplay").textContent = scrap;
+    if (gameRunning && gameMode === "campaign") missionLog.refresh();
     updateSurvivorUpgradeButton(inspectedSurvivor);
     updateInGameRosterAffordability();
 }
@@ -2364,6 +2502,10 @@ function updateInGameRosterAffordability() {
 }
 
 function updateDeploymentMessage(message) {
+    if (gameRunning) {
+        document.getElementById("fieldNote").textContent = message;
+        return;
+    }
     const messageElement = document.getElementById("deploymentMessage");
     if (messageElement) {
         messageElement.textContent = message;
@@ -2482,8 +2624,9 @@ canvas.addEventListener("click", function(event) {
             }
         }
 
-        if (nearestSurvivor) {
+        if (nearestSurvivor && !selectedSurvivor) {
             inspectedSurvivor = nearestSurvivor;
+            updateDeploymentMessage("Inspecting " + nearestSurvivor.name + ". Select open ground to close.");
             triggerSurvivorSelectionFeedback(nearestSurvivor);
             showSurvivorDetails(nearestSurvivor.type);
             renderGame();
@@ -2491,7 +2634,10 @@ canvas.addEventListener("click", function(event) {
         }
 
         inspectedSurvivor = null;
-        hideSurvivorDetails();
+        if (!selectedSurvivor) {
+            hideSurvivorDetails();
+            updateDeploymentMessage("Choose a survivor, then place them off the road.");
+        }
     }
     if (!gameRunning || !selectedSurvivor) return;
 
@@ -2510,6 +2656,7 @@ canvas.addEventListener("click", function(event) {
         isSurvivorFootprintOnRoad(x, y) ||
         isOutsideSurvivorPlacementBounds(x, y)
     ) {
+        updateDeploymentMessage("Choose open ground away from the road and map edges.");
         return;
     }
 
@@ -2520,6 +2667,7 @@ canvas.addEventListener("click", function(event) {
         const dy = survivor.y - y;
 
         if (Math.sqrt(dx * dx + dy * dy) < minimumDistance) {
+            updateDeploymentMessage("Leave a little more space between survivors.");
             return;
         }
     }
@@ -2681,13 +2829,13 @@ const survivorPlacementFeedbackDuration = 420;
 const survivorUpgradeFeedbackDuration = 820;
 
 function triggerSurvivorSelectionFeedback(survivor) {
-    if (!survivor || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    survivor.selectionPulseUntil = performance.now() + survivorSelectionPulseDuration;
+    if (!survivor || fieldUI.options.quietFx) return;
+    survivor.selectionPulseUntil = battleMotion.time + survivorSelectionPulseDuration;
 }
 
-function getSurvivorSelectionPulse(survivor, now = performance.now()) {
+function getSurvivorSelectionPulse(survivor, now = battleMotion.time) {
     const until = Number(survivor?.selectionPulseUntil) || 0;
-    if (!until || until <= now) {
+    if (fieldUI.options.quietFx || !until || until <= now) {
         if (survivor && until) survivor.selectionPulseUntil = 0;
         return 0;
     }
@@ -2700,34 +2848,37 @@ function getSurvivorSelectionPulse(survivor, now = performance.now()) {
 // is deliberately separate from selection feedback so clicking a unit does
 // not make it jump every time the dossier is inspected.
 function triggerSurvivorPlacementFeedback(survivor, kind = "deploy") {
-    if (!survivor || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    survivor.placementFeedbackUntil = performance.now() + survivorPlacementFeedbackDuration;
+    if (!survivor || fieldUI.options.quietFx) return;
+    survivor.placementFeedbackUntil = battleMotion.time + survivorPlacementFeedbackDuration;
     survivor.placementFeedbackKind = kind;
 }
 
-function getSurvivorPlacementPulse(survivor, now = performance.now()) {
+function getSurvivorPlacementPulse(survivor, now = battleMotion.time) {
     const until = Number(survivor?.placementFeedbackUntil) || 0;
-    if (!until || until <= now) {
+    if (fieldUI.options.quietFx || !until || until <= now) {
         if (survivor && until) survivor.placementFeedbackUntil = 0;
         return 0;
     }
 
     const progress = 1 - (until - now) / survivorPlacementFeedbackDuration;
-    return Math.sin(Math.max(0, Math.min(1, progress)) * Math.PI);
+    // Drop, settle on contact, then make one small recovery hop.
+    return progress < 0.45
+        ? 2 * (1 - (progress / 0.45) ** 2)
+        : 0.45 * Math.sin(Math.PI * (progress - 0.45) / 0.55);
 }
 
 function triggerSurvivorUpgradeFeedback(survivor, level) {
-    if (!survivor) return;
+    if (!survivor || fieldUI.options.quietFx) return;
 
-    const now = performance.now();
+    const now = battleMotion.time;
     survivor.upgradeFeedbackStartedAt = now;
     survivor.upgradeFeedbackUntil = now + survivorUpgradeFeedbackDuration;
     survivor.upgradeFeedbackLevel = Math.max(1, Math.min(3, Number(level) || 1));
 }
 
-function getSurvivorUpgradePulse(survivor, now = performance.now()) {
+function getSurvivorUpgradePulse(survivor, now = battleMotion.time) {
     const until = Number(survivor?.upgradeFeedbackUntil) || 0;
-    if (!until || until <= now) {
+    if (fieldUI.options.quietFx || !until || until <= now) {
         if (survivor && until) survivor.upgradeFeedbackUntil = 0;
         return 0;
     }
@@ -2759,9 +2910,8 @@ function getSurvivorRenderImage(survivor) {
     const idleImage = getSurvivorImage(survivor.type);
     if (!pose) return idleImage;
 
-    const now = performance.now();
     if (
-        Number(survivor[pose.shootUntilKey]) > now &&
+        survivor.attackMotion && battleMotion.time - survivor.attackMotion.start < 180 &&
         pose.shootImage.complete &&
         pose.shootImage.naturalWidth > 0
     ) {
@@ -2793,6 +2943,7 @@ function getSurvivorSpriteMetrics(image) {
         sample.width = 64;
         sample.height = 64;
         const sampleCtx = sample.getContext("2d", { willReadFrequently: true });
+        sampleCtx.imageSmoothingEnabled = false;
         sampleCtx.clearRect(0, 0, 64, 64);
         sampleCtx.drawImage(image, 0, 0, 64, 64);
         const pixels = sampleCtx.getImageData(0, 0, 64, 64).data;
@@ -2800,11 +2951,15 @@ function getSurvivorSpriteMetrics(image) {
 
         for (let y = 0; y < 64; y += 1) {
             for (let x = 0; x < 64; x += 1) {
-                if (pixels[(y * 64 + x) * 4 + 3] > 12) maxY = y;
+                if (pixels[(y * 64 + x) * 4 + 3] > 12) {
+                    maxY = y;
+                }
             }
         }
 
-        if (maxY >= 0) metrics = { bottomInset: Math.max(0, 63 - maxY) };
+        if (maxY >= 0) {
+            metrics = { bottomInset: Math.max(0, 63 - maxY) };
+        }
     } catch (error) {
         // If a package image cannot be sampled, leave its existing placement.
         metrics = { bottomInset: 0 };
@@ -2814,11 +2969,12 @@ function getSurvivorSpriteMetrics(image) {
     return metrics;
 }
 
-function getSurvivorVisualTop(survivor, bounce = 0, selectionNudge = 0, placementNudge = 0, upgradeNudge = 0) {
-    const image = getSurvivorImage(survivor.type);
-    const bottomInset = getSurvivorSpriteMetrics(image).bottomInset;
-    return survivor.y + (survivor.recoilY || 0) - 32 + bottomInset
-        + bounce - selectionNudge - placementNudge - upgradeNudge;
+function getSurvivorVisualTop(survivor) {
+    const bottomInset = getSurvivorSpriteMetrics(getSurvivorImage(survivor.type)).bottomInset;
+    const restingTop = survivor.y - 32 + bottomInset;
+    if (fieldUI.options.quietFx) return restingTop;
+    return restingTop - getSurvivorSelectionPulse(survivor) * 3
+        - getSurvivorPlacementPulse(survivor) * 7 - getSurvivorUpgradePulse(survivor) * 8;
 }
 
 function drawSurvivors(onlySurvivor = null) {
@@ -2840,36 +2996,11 @@ function drawSurvivors(onlySurvivor = null) {
         if (!image || !image.complete || image.naturalWidth === 0) {
             continue;
         }
-if (survivor.recoilX === undefined) survivor.recoilX = 0;
-if (survivor.recoilY === undefined) survivor.recoilY = 0;
-        const width = 64;
-        const height = 64;
-       
-        const bounce = gamePaused || !waveRunning
-    ? 0
-    : Math.sin(
-        performance.now() / 250 * gameSpeed + survivor.x * 0.1
-    ) * 2;
-const selectionPulse = getSurvivorSelectionPulse(survivor);
-const selectionNudge = selectionPulse * 3;
-const placementPulse = getSurvivorPlacementPulse(survivor);
-const placementNudge = placementPulse * 7;
-const upgradePulse = getSurvivorUpgradePulse(survivor);
-// A short celebratory hop makes a successful upgrade feel physical without
-// obscuring the model or changing its actual battlefield position.
-const upgradeNudge = upgradePulse * 8;
-
-// Animate recoil back toward the survivor's normal position.
-const recoilReturn = Math.min(1, 12 * (1 / 60) * gameSpeed);
-survivor.recoilX *= 1 - recoilReturn;
-survivor.recoilY *= 1 - recoilReturn;
+        const placementPulse = getSurvivorPlacementPulse(survivor);
+        const upgradePulse = getSurvivorUpgradePulse(survivor);
         ctx.save();
-        // Layered contact shadows make the models feel planted on the map.
-        // The soft outer pass gives depth; the small inner pass keeps a crisp
-        // pixel-art contact point beneath the feet.
-        const shadowX = survivor.x + survivor.recoilX;
-        const shadowY = survivor.y + survivor.recoilY + 35
-            + bounce - selectionNudge * 0.35 - placementNudge * 0.22 - upgradeNudge * 0.28;
+        const shadowX = survivor.x;
+        const shadowY = survivor.y + 35;
         const shadowSquash = 1 - placementPulse * 0.18 - upgradePulse * 0.12;
         if (mobileViewport) {
             // A crisp two-pass ellipse is considerably cheaper than creating
@@ -2903,45 +3034,25 @@ survivor.recoilY *= 1 - recoilReturn;
 
         ctx.fillStyle = "rgba(250, 220, 150, 0.09)";
         ctx.fillRect(Math.round(shadowX - 6), Math.round(shadowY - 1), 12, 1);
+        if (survivor.type === "noah") {
+            // Match the gold plus on allies receiving Noah's damage buff.
+            const shimmer = fieldUI.options.quietFx ? 0 : Math.sin(battleMotion.time / 380);
+            ctx.strokeStyle = "#ffc964";
+            ctx.globalAlpha = 0.68 + 0.18 * shimmer;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(shadowX, shadowY, 21 + shimmer * 2, 7, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+        }
         ctx.imageSmoothingEnabled = false;
 
-        const visualTop = getSurvivorVisualTop(
-            survivor,
-            bounce,
-            selectionNudge,
-            placementNudge,
-            upgradeNudge
-        );
-        const visualX = survivor.x + survivor.recoilX;
         const pose = survivorCombatPoseConfig[survivor.type];
-        const facing = pose && survivor[pose.facingKey] === -1 ? -1 : 1;
-
-        // Flip only the pose-enabled survivors around their feet anchor. This
-        // keeps every other survivor's art and existing depth behavior intact.
-        if (facing < 0) {
-            ctx.save();
-            ctx.translate(visualX, 0);
-            ctx.scale(-1, 1);
-            ctx.drawImage(
-                image,
-                -width / 2,
-                // A small arrival bounce gives deployment and repositioning a
-                // tactile response while preserving the crisp pixel-art silhouette.
-                visualTop,
-                width,
-                height
-            );
-            ctx.restore();
-        } else {
-            ctx.drawImage(
-                image,
-                visualX - width / 2,
-                visualTop,
-                width,
-                height
-            );
-        }
-
+        const attack = survivor.attackMotion;
+        const facing = attack && battleMotion.time - attack.start < 180
+            ? attack.facing : pose && survivor[pose.facingKey] === -1 ? -1 : 1;
+        battleMotion.drawUnit(survivor, image, Math.round(survivor.x),
+            Math.round(getSurvivorVisualTop(survivor)), facing);
         ctx.restore();
     }
 }
@@ -2952,7 +3063,7 @@ function drawSurvivorSelectionFeedback() {
     // a tactile selection response without another animated stroke repaint.
     if (isMobileGameplayViewport()) return;
 
-    const now = performance.now();
+    const now = battleMotion.time;
 
     for (const survivor of survivors) {
         const pulse = getSurvivorSelectionPulse(survivor, now);
@@ -2976,35 +3087,39 @@ function drawSurvivorSelectionFeedback() {
 }
 
 function drawSurvivorPlacementFeedback() {
-    const now = performance.now();
+    const now = battleMotion.time;
 
     for (const survivor of survivors) {
         const until = Number(survivor?.placementFeedbackUntil) || 0;
-        const pulse = getSurvivorPlacementPulse(survivor, now);
-        if (pulse <= 0 || !until) continue;
-
-        const progress = 1 - Math.max(0, until - now) / survivorPlacementFeedbackDuration;
-        const x = survivor.x + (survivor.recoilX || 0);
-        const y = survivor.y + (survivor.recoilY || 0) + 29;
-        const radius = 13 + Math.max(0, Math.min(1, progress)) * 14;
+        if (fieldUI.options.quietFx || until <= now) continue;
+        const progress = 1 - (until - now) / (survivorPlacementFeedbackDuration * 0.55);
+        if (progress < 0) continue;
+        const x = survivor.x;
+        const y = survivor.y + 33;
+        const radius = 12 + progress * 21;
 
         ctx.save();
-        ctx.globalAlpha = (1 - Math.max(0, Math.min(1, progress))) * 0.42;
+        ctx.globalAlpha = (1 - progress) * 0.85;
         ctx.strokeStyle = survivor.placementFeedbackKind === "move"
             ? "#8ed7ff"
             : "#f3c86e";
         ctx.lineWidth = 1.5;
-        ctx.setLineDash([2, 3]);
         ctx.beginPath();
-        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.ellipse(x, y, radius, radius * 0.33, 0, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.setLineDash([]);
+        for (let i = 0; i < 8; i++) {
+            const side = i % 2 ? -1 : 1;
+            const px = x + side * (10 + progress * (10 + i * 2));
+            const py = y - Math.sin(Math.PI * progress) * (4 + i) + (i % 3) * 2;
+            ctx.fillStyle = i % 3 ? "#c3996b" : "#f6d99a";
+            ctx.fillRect(Math.round(px), Math.round(py), 5, 3);
+        }
         ctx.restore();
     }
 }
 
 function drawSurvivorUpgradeFeedback() {
-    const now = performance.now();
+    const now = battleMotion.time;
 
     for (const survivor of survivors) {
         const until = Number(survivor?.upgradeFeedbackUntil) || 0;
@@ -3024,6 +3139,23 @@ function drawSurvivorUpgradeFeedback() {
             : "#f3c45d";
 
         ctx.save();
+        // The rank chevrons lift off on both sides of the character.
+        for (let i = 0; i < survivor.upgradeFeedbackLevel; i++) {
+            const t = (progress - i * 0.1) / 0.8;
+            if (t < 0 || t > 1) continue;
+            ctx.globalAlpha = Math.sin(Math.PI * t);
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = 3;
+            for (const side of [-1, 1]) {
+                const cx = x + side * 23;
+                const cy = Math.round(survivor.y + 21 - t * 56);
+                ctx.beginPath();
+                ctx.moveTo(cx - 5, cy);
+                ctx.lineTo(cx, cy - 4);
+                ctx.lineTo(cx + 5, cy);
+                ctx.stroke();
+            }
+        }
         ctx.globalAlpha = (1 - progress) * 0.75;
         ctx.strokeStyle = accent;
         ctx.lineWidth = 1.5;
@@ -3061,21 +3193,7 @@ function drawSurvivorLevelMarkers() {
         const upgradeLevel = getSurvivorUpgradeLevel(survivor);
         if (upgradeLevel <= 0) continue;
 
-        const bounce = gamePaused || !waveRunning
-            ? 0
-            : Math.sin(
-                performance.now() / 250 * gameSpeed + survivor.x * 0.1
-            ) * 2;
-        const selectionNudge = getSurvivorSelectionPulse(survivor) * 3;
-        const placementNudge = getSurvivorPlacementPulse(survivor) * 7;
-        const upgradeNudge = getSurvivorUpgradePulse(survivor) * 8;
-        const modelTop = getSurvivorVisualTop(
-            survivor,
-            bounce,
-            selectionNudge,
-            placementNudge,
-            upgradeNudge
-        );
+        const modelTop = getSurvivorVisualTop(survivor) + (survivor.recoilY || 0);
         const upgradePipsY = Math.max(4, modelTop - 6);
 
         drawSurvivorLevelPips(
@@ -3090,31 +3208,15 @@ function drawSurvivorLevelMarkers() {
 // large status panel over the battlefield. It is drawn after all sprites so
 // the buff state remains visible when survivors overlap.
 function drawNoahBuffIndicators() {
-    const now = performance.now();
+    const now = battleMotion.time;
     for (const survivor of survivors) {
         if (!(Number(survivor.noahDamageMultiplier) > 1)) continue;
 
-        // Keep the badge locked to the same animated model origin as the
-        // sprite itself. This prevents it from floating when the survivor
-        // bounces, recoils, is selected, is moved, or finishes an upgrade.
-        const bounce = gamePaused || !waveRunning
-            ? 0
-            : Math.sin(
-                now / 250 * gameSpeed + survivor.x * 0.1
-            ) * 2;
-        const selectionNudge = getSurvivorSelectionPulse(survivor) * 3;
-        const placementNudge = getSurvivorPlacementPulse(survivor) * 7;
-        const upgradeNudge = getSurvivorUpgradePulse(survivor) * 8;
-        const modelTop = getSurvivorVisualTop(
-            survivor,
-            bounce,
-            selectionNudge,
-            placementNudge,
-            upgradeNudge
-        );
+        const modelTop = getSurvivorVisualTop(survivor) + (survivor.recoilY || 0);
         const x = Math.round(survivor.x + (survivor.recoilX || 0) + 11);
         const y = Math.round(modelTop - 4);
-        const pulse = 0.78 + Math.sin(now / 260 + survivor.x * 0.02) * 0.14;
+        const pulse = fieldUI.options.quietFx
+            ? 0.9 : 0.78 + Math.sin(now / 260 + survivor.x * 0.02) * 0.14;
 
         ctx.save();
         ctx.globalAlpha = pulse;
@@ -3505,6 +3607,7 @@ function updateSurvivorUpgradeButton(survivor) {
     control.style.display = "block";
     const level = getSurvivorUpgradeLevel(survivor);
     button.classList.toggle("level-three-upgrade", level >= 2);
+    button.classList.toggle("is-maxed", level >= maxSurvivorUpgradeLevel);
     levelLabel.textContent = `LEVEL ${level} / ${maxSurvivorUpgradeLevel}`;
 
     if (level >= maxSurvivorUpgradeLevel) {
@@ -3877,7 +3980,7 @@ function showSurvivorDetails(id) {
 const portraitFiles = {
     mason: "model-portraits/Mason.png",
     james: "model-portraits/James.png",
-    cody: "model-portraits/Cody.png",
+    cody: "model-portraits/Cody-model.png",
     britney: "model-portraits/Britney.png",
     zach: "model-portraits/Zach.png",
     brady: "model-portraits/Brady.png"
@@ -4061,7 +4164,7 @@ function drawSurvivorPreview() {
 
     if (!previewType || !mouseOnCanvas || !gameRunning) return;
 
-    const range = getSurvivorStats(previewType).range;
+    const range = getSurvivorStats(movingSurvivor || previewType).range;
 
     // Check whether the preview location is valid.
     let validPlacement =
@@ -4299,110 +4402,91 @@ function playSurvivorUpgradeSound(level = 1) {
     });
 }
 
-function addShotVisual(survivor, enemy, dx, dy, distance, type, shotIndex = 0, shotCount = 1) {
-    const upgradeLevel = getSurvivorUpgradeLevel(survivor);
-    const unitX = dx / distance;
-    const unitY = dy / distance;
-    const volleyOffset = (type === "selena" || type === "knox")
-        ? (shotIndex % 2 === 0 ? -4 : 4)
-        : 0;
-    const startX = survivor.x + unitX * 18 - unitY * volleyOffset;
-    const startY = survivor.y + unitY * 18 + unitX * volleyOffset;
+// Flight and impact are presentation only. Combat resolves every hit immediately.
+// Reuse the same palette for the muzzle, projectile and contact sparks.
+const shotStyles = {
+    mason:   { trail: "#ff992f", core: "#fff4b3", flight: 0.075, tail: 30 },
+    james:   { trail: "#ff5228", core: "#fff595", flight: 0.085, tail: 0 },
+    cody:    { trail: "#ffa934", core: "#fff1a8", flight: 0.15,  tail: 0 },
+    britney: { trail: "#66dfff", core: "#f1ffff", flight: 0.05,  tail: 95 },
+    zach:    { trail: "#ffe25a", core: "#fffee0", flight: 0.055, tail: 16 },
+    brady:   { trail: "#ff7743", core: "#ffebad", flight: 0.065, tail: 22 },
+    selena:  { trail: "#76eaff", core: "#ffffff", flight: 0.045, tail: 0 },
+    radhesh: { trail: "#e69852", core: "#fff0b4", flight: 0.06,  tail: 0 },
+    bas:     { trail: "#23e5bc", core: "#e1fff6", flight: 0.09,  tail: 19 },
+    rork:    { trail: "#a9ee64", core: "#f2ffcd", flight: 0.065, tail: 36 },
+    knox:    { trail: "#ffb648", core: "#fff7ce", flight: 0.085, tail: 21 },
+    nathan:  { trail: "#ff8644", core: "#fff5c4", flight: 0.095, tail: 40 },
+    gregory: { trail: "#cd9964", core: "#ffdfad", flight: 0.13,  tail: 0 },
+    william: { trail: "#ff3925", core: "#ffce56", flight: 0.055, tail: 0 },
+    boomer:  { trail: "#ff592b", core: "#fff296", flight: 0.16,  tail: 35 }
+};
 
-    if (type === "brady") {
-        // Three close pellet traces read as a shotgun spread, but damage is
-        // still applied only once to the selected enemy in the combat loop.
-        const angle = Math.atan2(dy, dx);
-        const spreadX = -Math.sin(angle);
-        const spreadY = Math.cos(angle);
-        for (const offset of [-6, 0, 6]) {
-            const endX = enemy.x + spreadX * offset;
-            const endY = enemy.y + spreadY * offset;
-            bullets.push({
-                startX, startY, endX, endY,
-                life: 0.105, maxLife: 0.105, type
-            });
-        }
-        return;
-    }
+function addShotVisual(survivor, enemy, shotIndex, targetIndex, blastRadius) {
+    const type = survivor.type;
+    const style = shotStyles[type] || shotStyles.mason;
+    const upgraded = getSurvivorUpgradeLevel(survivor) >= 3;
+    const quiet = fieldUI.options.quietFx;
+    // Aim at the sprite rather than the road point under its feet.
+    const profile = getEnemyProfile(enemy.type);
+    const height = profile.spriteHeight * (enemy.sizeScale || 1);
+    const endX = enemy.x;
+    const endY = enemy.y + (enemy.visualLaneOffsetY || 0)
+        - height * (profile.spriteBottomRatio - profile.spriteTopRatio) / 2;
+    const angle = Math.atan2(endY - survivor.y, endX - survivor.x);
+    const side = type === "zach" && upgraded ? (targetIndex ? 6 : -6) : 0;
+    const muzzle = Math.min(20, Math.hypot(endX - survivor.x, endY - survivor.y) * 0.45);
+    const startX = survivor.x + Math.cos(angle) * muzzle - Math.sin(angle) * side;
+    const startY = survivor.y + Math.sin(angle) * muzzle + Math.cos(angle) * side;
+    const delay = quiet ? 0 : shotIndex * 0.055;
+    const flight = quiet ? 0 : style.flight;
+    const linger = type === "james" || type === "william" ? 0.17 : 0.105;
 
-    if (type === "radhesh") {
-        blastEffects.push({
-            kind: "bat",
-            x: survivor.x,
-            y: survivor.y,
-            targetX: enemy.x,
-            targetY: enemy.y,
-            radius: 24,
-            life: 0.2,
-            maxLife: 0.2
-        });
-        return;
-    }
-
-    bullets.push({
-        startX, startY,
-        endX: enemy.x,
-        endY: enemy.y,
-        life: type === "boomer" ? 0.22 : type === "james" ? 0.13 : 0.105,
-        maxLife: type === "boomer" ? 0.22 : type === "james" ? 0.13 : 0.105,
-        type,
-        shotIndex,
-        shotCount,
-        projectileScale: type === "boomer" ? 1.35
-            : type === "nathan"
-            ? (upgradeLevel >= 3 ? 1.65 : 1.15)
-            : type === "gregory" ? 1.1 : 1
-    });
+    // Queue direct and splash readouts together until the visual hits.
+    const shot = {
+        type, style, upgraded, startX, startY, endX, endY, shotIndex, blastRadius,
+        groundY: enemy.y, age: -delay, flight, linger, readouts: [], impacted: false
+    };
+    bullets.push(shot);
+    return shot;
 }
 
-function addImpactPixels(enemy, type, dx, dy) {
-    const palettes = {
-        mason: ["#fff0bf", "#d99b55", "#f3c875"],
-        james: ["#ffe27a", "#f18a3e", "#e85b32"],
-        cody: ["#ead19b", "#c99a5c", "#fff0c8"],
-        britney: ["#fff8df", "#e3d2b0", "#d9aa61"],
-        zach: ["#fff0bd", "#d6a552", "#e9bd68"],
-        brady: ["#ffe7a0", "#e9a34c", "#f3c875"],
-        selena: ["#d8f4ff", "#81d8ed", "#ffffff"],
-        radhesh: ["#f4d08d", "#c0844d", "#fff0b4"],
-        bas: ["#b9f3ff", "#5fc6d8", "#e8ffff"],
-        rork: ["#d9e7b5", "#9ab36e", "#f4ffd7"],
-        knox: ["#fff0bd", "#d3b35a", "#fff8d0"],
-        nathan: ["#fff0b5", "#d5a65b", "#f4ca73"],
-        gregory: ["#ffe2ad", "#a97c57", "#d6b28a"],
-        boomer: ["#ef633d", "#ef9c48", "#ffe0a0"]
-    };
-    const colors = palettes[type] || palettes.mason;
-    const angleToTarget = Math.atan2(dy, dx);
-    const phase = ((Math.round(enemy.x + enemy.y) % 11) / 11) * Math.PI * 2;
-    const isLauncher = type === "cody" || type === "boomer";
-    const count = type === "boomer" ? 8 : isLauncher ? 2 : 4;
-
-    for (let i = 0; i < count; i++) {
-        // Cody's launcher gets a tiny, forward-flying contact fleck rather
-        // than a radial burst, keeping its direct-hit behavior clear.
-        const angle = type === "boomer"
-            ? angleToTarget + (i - (count - 1) / 2) * 0.22
-            : isLauncher
-            ? angleToTarget + (i === 0 ? -0.35 : 0.35)
-            : phase + i * Math.PI / 2;
-        const speed = type === "boomer"
-            ? 28 + i * 5
-            : isLauncher ? 18 + i * 4 : 34 + (i % 2) * 15;
-        const life = type === "boomer"
-            ? 0.18
-            : isLauncher ? 0.075 : 0.12 + (i % 2) * 0.035;
-
+function showShotImpact(shot) {
+    const { type, style, endX, endY, blastRadius } = shot;
+    for (const readout of shot.readouts) {
+        const enemy = readout.target;
+        readout.target = null;
+        if (enemy.health <= 0 || enemy.finished) continue;
+        const dx = readout.isSplash ? enemy.x - endX : endX - shot.startX;
+        const dy = readout.isSplash ? enemy.y - shot.groundY : endY - shot.startY;
+        const strength = enemy.isWaveBoss ? 1 : blastRadius || type === "nathan" ? 5 : 3;
+        const scale = strength / (Math.hypot(dx, dy) || 1);
+        enemy.hitFlash = 0.12;
+        enemy.hitOffsetX = dx * scale;
+        enemy.hitOffsetY = dy * scale;
+    }
+    floatingDamageNumbers.push(...shot.readouts);
+    if (blastRadius) {
+        const life = type === "boomer" ? 0.38 : 0.32;
+        blastEffects.push({
+            kind: type === "boomer" ? "rpg" : "grenade",
+            x: endX, y: shot.groundY, radius: blastRadius, life, maxLife: life
+        });
+    }
+    if (fieldUI.options.quietFx) return;
+    const fire = type === "james" || type === "william";
+    const count = blastRadius ? 13 : type === "brady" || type === "nathan" ? 7 : 4;
+    const phase = Math.atan2(endY - shot.startY, endX - shot.startX);
+    for (let i = 0; i < count && impactPixels.length < 240; i++) {
+        const angle = phase + i * Math.PI * 2 / count;
+        const speed = (blastRadius ? 94 : 49) + (i % 3) * 27;
+        const life = (blastRadius ? 0.26 : 0.13) + (i % 3) * 0.025;
         impactPixels.push({
-            x: enemy.x,
-            y: enemy.y,
+            x: endX, y: endY,
             vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            life,
-            maxLife: life,
-            size: type === "boomer" ? 3 + (i % 2) : isLauncher ? 2 : 2 + (i % 2),
-            color: colors[i % colors.length]
+            vy: Math.sin(angle) * speed - (fire ? 75 : 18),
+            life, maxLife: life, size: (blastRadius ? 3 : 2) + i % 2,
+            color: i % 2 ? style.core : style.trail
         });
     }
 }
@@ -4411,7 +4495,7 @@ function addBlastEffect(x, y, radius) {
     blastEffects.push({ x, y, radius, life: 0.28, maxLife: 0.28 });
 }
 
-function applySurvivorDamage(survivor, enemy, damage, isSplash = false, hitIndex = 0) {
+function applySurvivorDamage(survivor, enemy, damage, isSplash = false, hitIndex = 0, shot = null) {
     enemy.healthTrail = Math.max(
         Number.isFinite(enemy.healthTrail) ? enemy.healthTrail : enemy.health,
         enemy.health
@@ -4433,12 +4517,13 @@ function applySurvivorDamage(survivor, enemy, damage, isSplash = false, hitIndex
     enemy.health -= actualDamage;
     enemy.lastHitBy = survivor;
     survivor.telemetryHits = (survivor.telemetryHits || 0) + 1;
-    enemy.hitFlash = 0.15;
     survivor.damageDealt += actualDamage;
 
-    floatingDamageNumbers.push({
+    if (enemy.health <= 0) enemy.defeatShot = shot;
+    (shot?.readouts ?? floatingDamageNumbers).push({
+        target: enemy,
         x: enemy.x + (hitIndex % 2 === 0 ? -5 : 5),
-        y: enemy.y - 25 - hitIndex * 4,
+        y: getEnemyBarY(enemy) - 15 - hitIndex * 5,
         driftX: hitIndex % 2 === 0 ? -2.5 : 2.5,
         amount: Math.round(actualDamage),
         life: 0.8,
@@ -4697,6 +4782,7 @@ function updateSurvivorTargetingControl(survivor) {
 }
 
 function updateSurvivorCombat(deltaTime) {
+    const scrapBeforeCombat = scrap;
     // Recompute support ownership every frame so moving, placing, or selling
     // Noah immediately updates the one-aura-per-survivor rule.
     updateNoahSupportBuffs();
@@ -4768,35 +4854,22 @@ function updateSurvivorCombat(deltaTime) {
             const shotTarget = attackTargets[0].enemy;
             survivor[pose.targetKey] = shotTarget;
             survivor[pose.facingKey] = shotTarget.x < survivor.x ? -1 : 1;
-            survivor[pose.shootUntilKey] = performance.now() + 180;
         }
 
         survivor.telemetryAttacks = (survivor.telemetryAttacks || 0) + 1;
 
-        for (const { enemy, dx, dy, distance } of attackTargets) {
+        for (const [targetIndex, { enemy }] of attackTargets.entries()) {
             const repeatCount = customAttack?.repeat
                 ? customAttack.repeat(getSurvivorUpgradeLevel(survivor))
                 : 1;
             for (let hitIndex = 0; hitIndex < repeatCount; hitIndex++) {
                 if (enemy.health <= 0) break;
 
-                if (survivor.type === "cody" || survivor.type === "boomer") {
-                    const blastRadius = survivor.type === "boomer"
-                        ? getBoomerBlastRadius(survivor)
-                        : getCodyBlastRadius(survivor);
+                const blastRadius = survivor.type === "boomer" ? getBoomerBlastRadius(survivor)
+                    : survivor.type === "cody" ? getCodyBlastRadius(survivor) : 0;
+                const shot = addShotVisual(survivor, enemy, hitIndex, targetIndex, blastRadius);
+                if (blastRadius) {
                     const blastRadiusSquared = blastRadius * blastRadius;
-                    if (survivor.type === "boomer") {
-                        blastEffects.push({
-                            kind: "rpg",
-                            x: enemy.x,
-                            y: enemy.y,
-                            radius: blastRadius,
-                            life: 0.34,
-                            maxLife: 0.34
-                        });
-                    } else {
-                        addBlastEffect(enemy.x, enemy.y, blastRadius);
-                    }
 
                     for (const affectedEnemy of enemies) {
                         if (affectedEnemy.finished || affectedEnemy.health <= 0) continue;
@@ -4814,11 +4887,11 @@ function updateSurvivorCombat(deltaTime) {
                         const damage = isDirectTarget
                             ? stats.damage * supportMultiplier
                             : Math.max(1, Math.round(stats.damage * supportMultiplier * splashMultiplier));
-                        applySurvivorDamage(survivor, affectedEnemy, damage, !isDirectTarget, hitIndex);
+                        applySurvivorDamage(survivor, affectedEnemy, damage, !isDirectTarget, hitIndex, shot);
                     }
                 } else {
                     const supportMultiplier = Number(survivor.noahDamageMultiplier) || 1;
-                    applySurvivorDamage(survivor, enemy, stats.damage * supportMultiplier, false, hitIndex);
+                    applySurvivorDamage(survivor, enemy, stats.damage * supportMultiplier, false, hitIndex, shot);
                 }
 
                 // Flame weapons ignite every target hit by the volley. William
@@ -4865,17 +4938,7 @@ function updateSurvivorCombat(deltaTime) {
                     }
                 }
 
-                // Survivors recoil from each target. Brady's shotgun also pushes
-                // the target back along the road without knocking it off course.
-                const recoilStrength = 7;
-                survivor.recoilX -= (dx / distance) * recoilStrength;
-                survivor.recoilY -= (dy / distance) * recoilStrength;
-                enemy.hitOffsetX = Math.max(-5, Math.min(5,
-                    (enemy.hitOffsetX || 0) + (dx / distance) * 3));
-                enemy.hitOffsetY = Math.max(-5, Math.min(5,
-                    (enemy.hitOffsetY || 0) + (dy / distance) * 3));
-                addShotVisual(survivor, enemy, dx, dy, distance, survivor.type, hitIndex, repeatCount);
-                addImpactPixels(enemy, survivor.type, dx, dy);
+                if (!targetIndex && !hitIndex) battleMotion.fire(survivor, enemy, repeatCount);
                 if (survivor.type === "brady") {
                     // Shotgun knockback has diminishing returns per target.
                     // The opening blast creates space, but repeated hits cannot
@@ -4907,6 +4970,7 @@ function updateSurvivorCombat(deltaTime) {
                 enemies[i].lastHitBy.kills++;
             }
             const defeatedEnemy = enemies[i];
+            battleMotion.defeat(defeatedEnemy);
             recordEndlessTelemetryDefeat(defeatedEnemy);
             if (getEnemyProfile(defeatedEnemy.type).isSplitter) {
                 spawnSplitterChildren(defeatedEnemy);
@@ -4933,7 +4997,7 @@ function updateSurvivorCombat(deltaTime) {
         }
     }
 
-    updateScrapDisplay();
+    if(scrap !== scrapBeforeCombat) updateScrapDisplay();
 }
 
 function updateDamageNumbers(deltaTime) {
@@ -4952,11 +5016,14 @@ function updateDamageNumbers(deltaTime) {
 
 function updateBullets(deltaTime) {
     for (let i = bullets.length - 1; i >= 0; i--) {
-        bullets[i].life -= deltaTime;
-
-        if (bullets[i].life <= 0) {
-            bullets.splice(i, 1);
+        const shot = bullets[i];
+        shot.age += deltaTime;
+        if (shot.age < shot.flight) continue;
+        if (!shot.impacted) {
+            shot.impacted = true;
+            showShotImpact(shot);
         }
+        if (shot.age >= shot.flight + shot.linger) bullets.splice(i, 1);
     }
 }
 
@@ -4981,8 +5048,6 @@ function updateBlastEffects(deltaTime) {
     }
 }
 
-  
-
 function drawDamageNumbers() {
     ctx.save();
 
@@ -5001,7 +5066,7 @@ function drawDamageNumbers() {
 
         // Keep the text on whole pixels so the bold outline stays sharp.
         const x = Math.round(number.x);
-        const y = Math.round(number.y);
+        const y = Math.max(13, Math.round(number.y));
 
         ctx.font = `bold ${fontSize}px monospace`;
         ctx.globalAlpha = fade;
@@ -5046,185 +5111,185 @@ function drawDamageNumbers() {
 }
 
  
-function drawBullets() {
-    const styles = {
-        mason:   { trail: "#d99b55", core: "#fff0bf", width: 3, length: 16 },
-        james:   { trail: "#e85b32", core: "#ffd06a", width: 6, length: 25 },
-        cody:    { trail: "#9b7450", core: "#ead19b", width: 3, length: 13 },
-        britney: { trail: "#e3d2b0", core: "#fff8df", width: 2, length: 48 },
-        zach:    { trail: "#d6a552", core: "#fff0bd", width: 2, length: 13 },
-        brady:   { trail: "#e9a34c", core: "#ffe7a0", width: 2, length: 10 },
-        selena:  { trail: "#8fe4ef", core: "#f1ffff", width: 2, length: 9 },
-        bas:     { trail: "#63d6e5", core: "#eaffff", width: 3, length: 13 },
-        rork:    { trail: "#a9c86e", core: "#efffc8", width: 2, length: 20 },
-        knox:    { trail: "#d4b759", core: "#fff5c2", width: 2, length: 16 },
-        nathan:  { trail: "#d3a34f", core: "#fff3bb", width: 3, length: 26 },
-        gregory: { trail: "#9b704d", core: "#ffe0a5", width: 2, length: 15 },
-        boomer:  { trail: "#ef633d", core: "#ffe09a", width: 4, length: 30 }
-    };
+// Draw in local weapon coordinates. Positive X always points at the target.
+function drawShotGlint(x, y, size, style) {
+    ctx.fillStyle = style.trail;
+    ctx.fillRect(x - size, y - 1.5, size * 2, 3);
+    ctx.fillRect(x - 1.5, y - size * 0.7, 3, size * 1.4);
+    ctx.fillStyle = style.core;
+    ctx.fillRect(x - size * 0.65, y - 1, size * 1.3, 2);
+    ctx.fillRect(x - 1, y - size * 0.5, 2, size);
+}
 
-    ctx.save();
-    ctx.imageSmoothingEnabled = false;
-    ctx.lineCap = "square";
-    ctx.lineJoin = "miter";
-
-    for (const bullet of bullets) {
-        const style = styles[bullet.type] || styles.mason;
-        const dx = bullet.endX - bullet.startX;
-        const dy = bullet.endY - bullet.startY;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-
-        if (distance === 0) continue;
-
-        const fade = Math.max(0, Math.min(1, bullet.life / bullet.maxLife));
-        const ux = dx / distance;
-        const uy = dy / distance;
-        const tailLength = Math.min(style.length, distance);
-        const tailX = Math.round(bullet.endX - ux * tailLength);
-        const tailY = Math.round(bullet.endY - uy * tailLength);
-        const endX = Math.round(bullet.endX);
-        const endY = Math.round(bullet.endY);
-
-        ctx.globalAlpha = fade;
-        // A colored blocky trail with a small highlight keeps the effects
-        // readable at game scale without losing the pixel-art look.
-        ctx.strokeStyle = style.trail;
-        ctx.lineWidth = style.width;
-        ctx.beginPath();
-        ctx.moveTo(tailX, tailY);
-        ctx.lineTo(endX, endY);
-        ctx.stroke();
-
-        ctx.strokeStyle = style.core;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(Math.round(bullet.endX - ux * tailLength * 0.62),
-            Math.round(bullet.endY - uy * tailLength * 0.62));
-        ctx.lineTo(endX, endY);
-        ctx.stroke();
-
-        if (bullet.type === "boomer") {
-            // Boomer's RPG is deliberately chunky: a dark rocket body,
-            // hot exhaust, and a bright warhead make it distinct from Cody's
-            // compact grenade projectile.
-            const rocketX = Math.round(endX - ux * 7);
-            const rocketY = Math.round(endY - uy * 7);
-            const px = -uy;
-            const py = ux;
-            ctx.fillStyle = "#6d2c22";
-            ctx.fillRect(rocketX - 3, rocketY - 3, 7, 6);
-            ctx.fillStyle = style.trail;
-            ctx.fillRect(Math.round(endX - ux * 18) - 2, Math.round(endY - uy * 18) - 2, 5, 5);
-            ctx.fillStyle = style.core;
-            ctx.fillRect(endX - 3, endY - 3, 6, 6);
-            ctx.fillStyle = "#fff7cf";
-            ctx.fillRect(endX - 1, endY - 1, 2, 2);
-            ctx.strokeStyle = "#f6b24d";
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(rocketX + px * 3, rocketY + py * 3);
-            ctx.lineTo(rocketX - px * 3, rocketY - py * 3);
-            ctx.stroke();
-        } else if (bullet.type === "cody") {
-            // The brass-cased shell vanishes on impact; the blast ring marks
-            // the splash radius around the hit target.
-            const px = -uy;
-            const py = ux;
-            const noseX = endX + ux * 4;
-            const noseY = endY + uy * 4;
-            const tailX2 = endX - ux * 6;
-            const tailY2 = endY - uy * 6;
-            ctx.fillStyle = "#786044";
-            ctx.beginPath();
-            ctx.moveTo(noseX, noseY);
-            ctx.lineTo(tailX2 + px * 3, tailY2 + py * 3);
-            ctx.lineTo(tailX2 - px * 3, tailY2 - py * 3);
-            ctx.closePath();
-            ctx.fill();
-            ctx.fillStyle = style.core;
-            ctx.fillRect(Math.round(endX + ux * 1.5) - 1,
-                Math.round(endY + uy * 1.5) - 1, 2, 2);
-        } else if (bullet.type === "james") {
-            // Ember blocks sit along a short flame jet instead of reading as
-            // a conventional bullet.
-            const px = -uy;
-            const py = ux;
-            for (let i = 0; i < 3; i++) {
-                const along = 0.28 + i * 0.25;
-                const side = ((i + Math.floor(bullet.life * 70)) % 2 ? 1 : -1) * 2;
-                const emberX = Math.round(bullet.endX - ux * tailLength * along + px * side);
-                const emberY = Math.round(bullet.endY - uy * tailLength * along + py * side);
-                ctx.fillStyle = i === 1 ? "#ffe39a" : "#f18a3e";
-                ctx.fillRect(emberX - 1, emberY - 1, 3, 3);
+function drawLobbedShot(shot, distance, travel, fade) {
+    const grenade = shot.type === "cody";
+    const arc = Math.min(distance * 0.28, grenade ? 33 : 17);
+    // Arc upward in world space even when firing left or down the screen.
+    for (let i = 6; i >= 0; i--) {
+        const t = travel - i * 0.09;
+        if (t < 0) continue;
+        const x = Math.round(shot.startX + (shot.endX - shot.startX) * t);
+        const y = Math.round(shot.startY + (shot.endY - shot.startY) * t - 4 * arc * t * (1 - t));
+        ctx.globalAlpha = fade * (1 - i / 7);
+        if (i) {
+            ctx.fillStyle = i < 3 ? shot.style.core : shot.style.trail;
+            ctx.fillRect(x - 1, y - 1, i < 3 ? 4 : 2, i < 3 ? 4 : 2);
+        } else if (travel < 1) {
+            ctx.translate(x, y);
+            ctx.rotate(t * Math.PI * 2);
+            ctx.fillStyle = "#261f1e";
+            ctx.fillRect(-5, -4, 10, 8);
+            ctx.fillStyle = grenade ? "#738140" : "#9e816b";
+            ctx.fillRect(-4, -3, 8, 6);
+            ctx.fillStyle = shot.style.core;
+            ctx.fillRect(-3, -3, grenade ? 2 : 4, grenade ? 6 : 2);
+            if (grenade) {
+                ctx.fillStyle = "#ff6a25";
+                ctx.fillRect(4, -2, 3, 4);
             }
-            ctx.fillStyle = style.core;
-            ctx.fillRect(endX - 1, endY - 1, 3, 3);
-        } else if (bullet.type === "britney") {
-            // The sniper gets a long, hairline tracer and a precise glint.
-            ctx.fillStyle = style.core;
-            ctx.fillRect(endX - 1, endY - 1, 2, 2);
-        } else if (bullet.type === "selena") {
-            // Twin dagger flashes are short, bright slashes at the target.
-            const px = -uy;
-            const py = ux;
-            const slashOffset = bullet.shotIndex % 2 === 0 ? 2 : -2;
-            ctx.strokeStyle = style.core;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(endX - ux * 5 + px * slashOffset, endY - uy * 5 + py * slashOffset);
-            ctx.lineTo(endX + ux * 3 - px * slashOffset, endY + uy * 3 - py * slashOffset);
-            ctx.stroke();
-        } else if (bullet.type === "bas") {
-            // A syringe jab reads as a thin cyan needle with a tiny glint.
-            ctx.fillStyle = style.core;
-            ctx.fillRect(endX - 1, endY - 1, 3, 3);
-            ctx.fillStyle = "#7de7f3";
-            ctx.fillRect(Math.round(endX - ux * 5) - 1, Math.round(endY - uy * 5) - 1, 2, 2);
-        } else if (bullet.type === "knox") {
-            // Three separated muzzle flashes make the burst cadence readable.
-            ctx.fillStyle = style.core;
-            const flash = 2 + (bullet.shotIndex % 2);
-            ctx.fillRect(endX - flash / 2, endY - flash / 2, flash, flash);
-        } else if (bullet.type === "rork") {
-            ctx.fillStyle = style.core;
-            ctx.fillRect(endX - 1, endY - 1, 3, 2);
-        } else if (bullet.type === "brady") {
-            // Individual pellets stay small so the tight spread remains clear.
-            ctx.fillStyle = style.core;
-            ctx.fillRect(endX - 1, endY - 1, 2, 2);
-        } else if (bullet.type === "nathan") {
-            // Nathan's .50 caliber hand cannon gets a heavy, oversized round.
-            const scale = bullet.projectileScale || 1;
-            const size = Math.max(2, Math.round(3 * scale));
-            ctx.fillStyle = "#8f663c";
-            ctx.fillRect(
-                endX - Math.round(size * 1.5),
-                endY - Math.round(size * 0.5),
-                Math.round(size * 2),
-                Math.max(2, size)
-            );
-            ctx.fillStyle = style.core;
-            ctx.fillRect(
-                endX - Math.max(1, Math.round(size * 0.5)),
-                endY - Math.max(1, Math.round(size * 0.5)),
-                size,
-                size
-            );
-        } else if (bullet.type === "gregory") {
-            // Gregory's slingshot stone is small, earthy, and easy to read.
-            const size = Math.max(2, Math.round(2 * (bullet.projectileScale || 1)));
-            ctx.fillStyle = "#6d4c36";
-            ctx.fillRect(endX - size, endY - size, size * 2, size * 2);
-            ctx.fillStyle = style.core;
-            ctx.fillRect(endX - 1, endY - 1, 2, 2);
-        } else {
-            // Compact, squared-off bullet tips for the handgun and SMG.
-            ctx.fillStyle = style.core;
-            ctx.fillRect(endX - 1, endY - 1, 3, 2);
         }
     }
+}
 
-    ctx.restore();
+function drawFireShot(shot, distance, travel, fade) {
+    const swarm = shot.type === "william";
+    const length = distance * travel;
+    const phase = shot.age * 29;
+    // William ignites many enemies at once. Keep his flames local to each hit.
+    if (!swarm) {
+        ctx.globalAlpha = fade * 0.54;
+        ctx.fillStyle = "#ff481b";
+        ctx.beginPath();
+        ctx.moveTo(0, -2);
+        ctx.lineTo(length, -10);
+        ctx.lineTo(length, 10);
+        ctx.lineTo(0, 2);
+        ctx.fill();
+    }
+    for (let i = 0; i < 12; i++) {
+        const t = (i / 12 + shot.age * 2.8) % 1;
+        const x = swarm ? distance + Math.cos(phase + i * 2) * 12 * travel : t * length;
+        const y = swarm ? 5 - t * 25 * travel : Math.sin(phase + i * 4) * (2 + 7 * t);
+        const size = Math.round((swarm ? 10 - t * 6 : 4 + t * 8) * (shot.upgraded ? 1.2 : 1));
+        ctx.globalAlpha = fade * 0.82;
+        ctx.fillStyle = i % 2 ? shot.style.trail : "#ff8d1e";
+        ctx.fillRect(Math.round(x - size / 2), Math.round(y - size / 2), size, size);
+        ctx.fillStyle = shot.style.core;
+        ctx.fillRect(Math.round(x - 1), Math.round(y - 1), Math.ceil(size / 2), Math.ceil(size / 2));
+    }
+}
+
+function drawTracer(shot, distance, travel, fade) {
+    const { type, style, upgraded } = shot;
+    const head = distance * travel;
+    const tail = Math.min(head, style.tail);
+    const heavy = type === "nathan" || (type === "mason" && upgraded);
+    const width = heavy ? 5 : type === "britney" ? 2 : 3;
+    const flash = Math.max(0, 1 - shot.age / 0.085);
+    if (flash && type !== "bas") {
+        ctx.globalAlpha = flash;
+        drawShotGlint(0, 0, heavy || type === "brady" ? 14 : 8, style);
+    }
+    ctx.globalAlpha = fade * 0.24;
+    ctx.fillStyle = style.trail;
+    ctx.fillRect(0, -width / 2, head, width);
+    ctx.fillRect(head - tail, -width, tail, 2 * width);
+    ctx.globalAlpha = fade;
+    ctx.fillRect(head - tail, -width / 2, tail, width);
+    ctx.fillStyle = style.core;
+    ctx.fillRect(head - tail * 0.68, -1, tail * 0.68, 2);
+
+    if (type === "britney") {
+        ctx.fillRect(0, -0.5, head, 1);
+        drawShotGlint(head, 0, 10, style);
+    } else if (type === "brady") {
+        for (const lane of [-2, -1, 1, 2]) {
+            const y = lane * 5 * travel;
+            const x = head - Math.abs(lane) * 2;
+            ctx.fillStyle = style.trail;
+            ctx.fillRect(x - tail * 0.7, y - 1, tail * 0.7, 2);
+            ctx.fillStyle = style.core;
+            ctx.fillRect(x - 4, y - 1, 5, 2);
+        }
+    } else if (type === "boomer" && travel < 1) {
+        for (let i = 1; i <= 6 && i * 8 < head; i++) {
+            ctx.globalAlpha = 0.48 - i * 0.06;
+            ctx.fillStyle = i < 3 ? "#ffb24a" : "#e3d0b9";
+            ctx.fillRect(head - 13 - i * 8, (i % 2) * 4 - 5, 6 + i, 6 + i);
+        }
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = "#342928";
+        ctx.fillRect(head - 15, -4, 16, 8);
+        ctx.fillRect(head - 16, -6, 4, 12);
+        ctx.fillStyle = "#aba583";
+        ctx.fillRect(head - 12, -3, 9, 6);
+        ctx.fillStyle = "#ff5024";
+        ctx.fillRect(head - 5, -3, 6, 6);
+        ctx.fillStyle = style.core;
+        ctx.fillRect(head, -1, 3, 2);
+    } else if (type === "bas") {
+        ctx.fillRect(head - 12, -3, 2, 6);
+        ctx.fillRect(head - 10, -2, 6, 4);
+        ctx.fillStyle = style.trail;
+        ctx.fillRect(head - 9, -1, 4, 2);
+    } else if (heavy) {
+        const size = type === "nathan" && upgraded ? 8 : 6;
+        ctx.fillRect(head - size, -size / 2, size + 1, size);
+        ctx.fillStyle = "#c66d33";
+        ctx.fillRect(head - size - 4, -size / 2, 4, size);
+    } else if (type === "zach" || type === "rork") {
+        // Short paired streaks for the SMG, longer split fins for the rifle.
+        const gap = type === "zach" ? 8 : 14;
+        if (head > gap + 6) {
+            ctx.fillStyle = style.trail;
+            ctx.fillRect(head - gap - 6, -4, 6, 2);
+            if (type === "rork") ctx.fillRect(head - gap - 6, 2, 6, 2);
+        }
+    }
+}
+
+function drawBullets() {
+    for (const shot of bullets) {
+        if (shot.age < 0) continue;
+        const { type, style, startX, startY, endX, endY, flight } = shot;
+        const travel = flight ? Math.min(1, shot.age / flight) : 1;
+        const fade = Math.min(1, 1 - (shot.age - flight) / shot.linger);
+        const dx = endX - startX;
+        const dy = endY - startY;
+        const distance = Math.hypot(dx, dy);
+        ctx.save();
+        ctx.globalAlpha = fade;
+        if (fieldUI.options.quietFx || !flight) {
+            ctx.fillStyle = style.core;
+            ctx.fillRect(Math.round(endX) - 2, Math.round(endY) - 2, 5, 5);
+        } else if (type === "cody" || type === "gregory") {
+            drawLobbedShot(shot, distance, travel, fade);
+        } else if (type === "william") {
+            ctx.translate(endX, endY);
+            drawFireShot(shot, 0, travel, fade);
+        } else {
+            ctx.translate(startX, startY);
+            ctx.rotate(Math.atan2(dy, dx));
+            if (type === "selena" || type === "radhesh") {
+                const bat = type === "radhesh";
+                ctx.translate(distance, 0);
+                ctx.rotate(bat ? 0 : [0.78, -0.78, 1.57][shot.shotIndex]);
+                ctx.strokeStyle = style.trail;
+                ctx.lineWidth = bat ? 6 : 3;
+                ctx.beginPath();
+                ctx.arc(-24, 0, 24, -0.85, -0.84 + travel * 1.7);
+                ctx.stroke();
+                ctx.strokeStyle = style.core;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            } else if (type === "james") {
+                drawFireShot(shot, distance, travel, fade);
+            } else {
+                drawTracer(shot, distance, travel, fade);
+            }
+        }
+        ctx.restore();
+    }
 }
 
 function drawImpactPixels() {
@@ -5269,27 +5334,6 @@ function drawBlastEffects() {
             ctx.fillRect(Math.round(effect.x) - 7, Math.round(effect.y) - 2, 14, 4);
             continue;
         }
-        if (effect.kind === "bat") {
-            const dx = effect.targetX - effect.x;
-            const dy = effect.targetY - effect.y;
-            const angle = Math.atan2(dy, dx);
-            ctx.globalAlpha = Math.max(0, effect.life / effect.maxLife) * 0.9;
-            ctx.strokeStyle = "#f8d58c";
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.arc(
-                Math.round(effect.x),
-                Math.round(effect.y),
-                Math.round(effect.radius + progress * 8),
-                angle - 0.85,
-                angle + 0.85
-            );
-            ctx.stroke();
-            ctx.strokeStyle = "#fff3c1";
-            ctx.lineWidth = 1;
-            ctx.stroke();
-            continue;
-        }
         if (effect.kind === "stun") {
             ctx.globalAlpha = Math.max(0, effect.life / effect.maxLife) * 0.9;
             ctx.strokeStyle = "#b7efff";
@@ -5308,22 +5352,40 @@ function drawBlastEffects() {
             ctx.fillRect(Math.round(effect.x) - 5, Math.round(effect.y) - 1, 10, 2);
             continue;
         }
-        if (effect.kind === "rpg") {
-            const fade = Math.max(0, effect.life / effect.maxLife);
-            const radius = Math.max(6, effect.radius * Math.min(1, progress * 1.25));
-            ctx.globalAlpha = fade * 0.35;
-            ctx.fillStyle = "#ef633d";
+        if (effect.kind === "rpg" || effect.kind === "grenade") {
+            const rocket = effect.kind === "rpg";
+            const quiet = fieldUI.options.quietFx;
+            const radius = effect.radius * (quiet ? 1 : 1 - (1 - progress) ** 3);
+            const fade = 1 - progress;
+            const x = Math.round(effect.x);
+            const y = Math.round(effect.y);
+            ctx.globalAlpha = fade * (quiet ? 0.3 : 0.87);
+            ctx.strokeStyle = rocket ? "#ff8750" : "#ffd678";
+            ctx.lineWidth = rocket ? 3 : 2;
             ctx.beginPath();
-            ctx.arc(Math.round(effect.x), Math.round(effect.y), Math.round(radius), 0, Math.PI * 2);
-            ctx.fill();
-            ctx.globalAlpha = fade;
-            ctx.strokeStyle = "#ffe09a";
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.arc(Math.round(effect.x), Math.round(effect.y), Math.round(radius), 0, Math.PI * 2);
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
             ctx.stroke();
-            ctx.fillStyle = "#fff7cf";
-            ctx.fillRect(Math.round(effect.x) - 2, Math.round(effect.y) - 2, 4, 4);
+            if (quiet) continue;
+
+            // Ground ring marks the true splash radius. Keep the hot core
+            // compact and short-lived so it doesn't cover adjacent enemies.
+            ctx.globalAlpha = fade * 0.16;
+            ctx.fillStyle = rocket ? "#ff552c" : "#ffb533";
+            ctx.fill();
+            const core = Math.min(rocket ? 32 : 23, radius);
+            for (let i = 0; i < 9; i++) {
+                const angle = i * Math.PI * 2 / 9;
+                const r = core * (0.6 + (i % 3) * 0.22);
+                const size = Math.round((rocket ? 16 : 12) * fade);
+                const px = Math.round(x + Math.cos(angle) * r);
+                const py = Math.round(y + Math.sin(angle) * r - 16 * progress);
+                ctx.globalAlpha = fade * 0.78;
+                ctx.fillStyle = progress > 0.43 ? "#786354" : i % 2 ? "#ff6224" : "#ffc442";
+                ctx.fillRect(px - size / 2, py - size / 2, size, size);
+                ctx.fillStyle = "#fff6be";
+                ctx.globalAlpha = fade * fade;
+                ctx.fillRect(px - 2, py - 2, 5, 5);
+            }
             continue;
         }
         const radius = Math.max(4, effect.radius * progress);
@@ -5392,7 +5454,7 @@ if (enemy.burnTimer > 0 && enemy.health > 0) {
         if (damage > 0) {
             floatingDamageNumbers.push({
                 x: enemy.x,
-                y: enemy.y - 35,
+                y: getEnemyBarY(enemy) - 15,
                 driftX: 0,
                 amount: Math.round(damage),
                 life: 0.65,
@@ -5413,10 +5475,6 @@ if (enemy.burnTimer > 0 && enemy.health > 0) {
     }
 }
 
-        enemy.hitFlash = Math.max(0, (enemy.hitFlash || 0) - deltaTime);
-        const hitOffsetFade = Math.max(0, 1 - deltaTime * 18);
-        enemy.hitOffsetX = (enemy.hitOffsetX || 0) * hitOffsetFade;
-        enemy.hitOffsetY = (enemy.hitOffsetY || 0) * hitOffsetFade;
         enemy.burnFlash = Math.max(
     0,
     (enemy.burnFlash || 0) - deltaTime
@@ -5439,6 +5497,7 @@ if (enemy.burnTimer > 0 && enemy.health > 0) {
                 ? 0
                 : enemy.speed * (enemy.slowTimer > 0 ? (enemy.slowMultiplier || 0.5) : 1) * deltaTime;
 
+        enemy.stride = (enemy.stride || 0) + Math.min(distance, movement);
         if (distance <= movement) {
             enemy.x = target.x;
             enemy.y = target.y;
@@ -5539,14 +5598,15 @@ function drawAnimatedHealthBar(x, y, width, height, healthRatio, trailRatio, fil
 }
 
 function drawEnemies() {
-    let hollowAlive = false;
+    const still = gamePaused || fieldUI.options.quietFx;
+    if (!gamePaused) battleMotion.drawDefeats();
 
     // Draw ground shadows first so they sit beneath every enemy sprite.
     for (const enemy of enemies) {
         const profile = getEnemyProfile(enemy.type);
         const sizeScale = enemy.sizeScale || 1;
-        const hitOffsetX = enemy.hitOffsetX || 0;
-        const hitOffsetY = enemy.hitOffsetY || 0;
+        const hitOffsetX = still ? 0 : (enemy.hitOffsetX || 0);
+        const hitOffsetY = still ? 0 : (enemy.hitOffsetY || 0);
         const laneOffsetY = enemy.visualLaneOffsetY || 0;
 
         ctx.save();
@@ -5554,18 +5614,20 @@ function drawEnemies() {
         // enemy.x/y is the road anchor. The shadow stays at that anchor,
         // which is also where the sprite's lowest opaque pixel lands.
         const shadowY = enemy.y + hitOffsetY + laneOffsetY + 2;
+        const shadowRenderX = Math.round(shadowX);
+        const shadowRenderY = Math.round(shadowY);
         const shadowWidth = (profile.isHeavy || profile.isBoss ? 16 : 14) * sizeScale;
         // Keep this pass deliberately gradient-free: late Endless waves can
         // contain dozens of enemies, and crisp layered shapes are cheaper
         // while still reading as a soft contact shadow at game scale.
         ctx.fillStyle = "rgba(0, 0, 0, 0.24)";
         ctx.beginPath();
-        ctx.ellipse(shadowX, shadowY, shadowWidth, 6 * sizeScale, 0, 0, Math.PI * 2);
+        ctx.ellipse(shadowRenderX, shadowRenderY, shadowWidth, 6 * sizeScale, 0, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
         ctx.beginPath();
-        ctx.ellipse(shadowX, shadowY, shadowWidth * 0.66, 3 * sizeScale, 0, 0, Math.PI * 2);
+        ctx.ellipse(shadowRenderX, shadowRenderY, shadowWidth * 0.66, 3 * sizeScale, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
     }
@@ -5580,11 +5642,12 @@ function drawEnemies() {
 
     for (const enemy of renderList) {
         const profile = getEnemyProfile(enemy.type);
-        const isHollow = profile.isBoss === true && !enemy.isMiniBoss && !enemy.isWaveBoss;
-        const image = profile.image;
+
+        const pose = battleMotion.enemyPose(enemy, profile);
+        const image = pose.image;
         const sizeScale = enemy.sizeScale || 1;
-        const spriteWidth = profile.spriteWidth * sizeScale;
-        const spriteHeight = profile.spriteHeight * sizeScale;
+        const spriteWidth = Math.max(1, Math.round(profile.spriteWidth * sizeScale));
+        const spriteHeight = Math.max(1, Math.round(profile.spriteHeight * sizeScale));
         const spriteBottomRatio = Number.isFinite(profile.spriteBottomRatio)
             ? profile.spriteBottomRatio
             : 1;
@@ -5593,23 +5656,27 @@ function drawEnemies() {
         // standing on the same road centerline.
         const spriteGroundOffsetY = spriteHeight * (0.5 - spriteBottomRatio);
 
-        if (isHollow && enemy.health > 0) {
-            hollowAlive = true;
-        }
-
-        const bounce = gameRunning && !gamePaused
-            ? Math.sin(performance.now() / 100 + enemy.x * 0.1) * 3
-            : 0;
-        const hitOffsetX = enemy.hitOffsetX || 0;
-        const hitOffsetY = enemy.hitOffsetY || 0;
+        const hitOffsetX = still ? 0 : (enemy.hitOffsetX || 0);
+        const hitOffsetY = still ? 0 : (enemy.hitOffsetY || 0);
         const spriteX = enemy.x + hitOffsetX;
-        const spriteY = enemy.y + hitOffsetY + bounce
+        const spriteY = enemy.y + hitOffsetY - pose.lift
             + (enemy.visualLaneOffsetY || 0)
             + spriteGroundOffsetY;
+        // Keep movement and animation sub-pixel smooth internally, but use a
+        // single logical-canvas pixel anchor for the final raster draw. This
+        // prevents pixel-art outlines from shifting independently of their
+        // status effects as enemies move.
+        const renderX = Math.round(spriteX);
+        const renderY = Math.round(spriteY);
 
-        if (image.complete && image.naturalWidth > 0) {
+        if (profile.image.complete && profile.image.naturalWidth > 0) {
             ctx.save();
+            ctx.imageSmoothingEnabled = false;
+            const drawX = Math.round(renderX - spriteWidth / 2);
+            const drawY = Math.round(renderY - spriteHeight / 2);
 
+            // Color effects apply only to the interior, never to the outline.
+            battleMotion.drawOutline(image, drawX, drawY, spriteWidth, spriteHeight);
             if (enemy.isFireImmune) {
                 // Red splitters are visually distinct without requiring a
                 // second sprite sheet. Their tint also communicates that
@@ -5617,49 +5684,39 @@ function drawEnemies() {
                 ctx.filter = "sepia(1) saturate(5) hue-rotate(300deg) brightness(0.9)";
             }
 
-            if (enemy.burnFlash > 0 && !enemy.isFireImmune) {
-                ctx.globalAlpha = 0.6;
-                ctx.filter = "sepia(1) saturate(7) hue-rotate(330deg) brightness(1.3)";
-            } else if (enemy.hitFlash > 0) {
-                ctx.globalAlpha = 0.55;
-                if (!enemy.isFireImmune) {
-                    ctx.filter = "sepia(1) saturate(6) hue-rotate(315deg) brightness(1.2)";
+            if (!gamePaused && !enemy.isFireImmune) {
+                if (enemy.burnFlash > 0) {
+                    ctx.filter = "sepia(0.6) saturate(3) hue-rotate(330deg) brightness(1.3)";
+                } else if (enemy.hitFlash > 0) {
+                    ctx.filter = "brightness(1.55) saturate(1.25)";
                 }
             }
-
-
-            ctx.drawImage(
-                image,
-                spriteX - spriteWidth / 2,
-                spriteY - spriteHeight / 2,
-                spriteWidth,
-                spriteHeight
-            );
+            ctx.drawImage(image, drawX, drawY, spriteWidth, spriteHeight);
 
             if (enemy.slowTimer > 0) {
                 // Draw a filtered copy of the transparent sprite so the slow
                 // effect colors the enemy itself instead of drawing a box.
                 ctx.save();
-                ctx.globalAlpha = 0.42 + Math.sin(performance.now() / 90) * 0.06;
+                ctx.globalAlpha = 0.42 + Math.sin(fieldUI.options.quietFx ? 0 : battleMotion.time / 90) * 0.06;
                 ctx.filter = "hue-rotate(145deg) saturate(2.4) brightness(1.3)";
                 ctx.drawImage(
                     image,
-                    spriteX - spriteWidth / 2,
-                    spriteY - spriteHeight / 2,
+                    drawX,
+                    drawY,
                     spriteWidth,
                     spriteHeight
                 );
                 ctx.restore();
             }
 
-            if (enemy.healFlash > 0) {
+            if (!gamePaused && enemy.healFlash > 0) {
                 ctx.save();
                 ctx.globalAlpha = Math.max(0, enemy.healFlash / 0.35) * 0.38;
                 ctx.filter = "hue-rotate(75deg) saturate(2.2) brightness(1.25)";
                 ctx.drawImage(
                     image,
-                    spriteX - spriteWidth / 2,
-                    spriteY - spriteHeight / 2,
+                    drawX,
+                    drawY,
                     spriteWidth,
                     spriteHeight
                 );
@@ -5670,19 +5727,22 @@ function drawEnemies() {
                 // Stunned enemies keep their sprite silhouette but flash with
                 // a cool electric tint so the status is readable at a glance.
                 ctx.save();
-                ctx.globalAlpha = 0.38 + Math.sin(performance.now() / 75 + enemy.x) * 0.06;
+                ctx.globalAlpha = 0.38 + Math.sin(fieldUI.options.quietFx ? 0 : battleMotion.time / 75 + enemy.x) * 0.06;
                 ctx.filter = "hue-rotate(165deg) saturate(2.8) brightness(1.35)";
                 ctx.drawImage(
                     image,
-                    spriteX - spriteWidth / 2,
-                    spriteY - spriteHeight / 2,
+                    drawX,
+                    drawY,
                     spriteWidth,
                     spriteHeight
                 );
                 ctx.restore();
             }
 
-                     ctx.restore();
+            ctx.restore();
+            if (!gamePaused && (enemy.burnTimer > 0 || enemy.healFlash > 0 || enemy.stunTimer > 0)) {
+                battleMotion.drawStatus(enemy, renderX, renderY, spriteWidth, spriteHeight);
+            }
         }
 
         if (enemy.isArmored && enemy.health > 0) {
@@ -5692,42 +5752,13 @@ function drawEnemies() {
             ctx.lineWidth = 1;
             ctx.setLineDash([3, 3]);
             ctx.beginPath();
-            ctx.arc(Math.round(spriteX), Math.round(spriteY), Math.max(13, spriteWidth * 0.52), 0, Math.PI * 2);
+            ctx.arc(renderX, renderY, Math.max(13, spriteWidth * 0.52), 0, Math.PI * 2);
             ctx.stroke();
-            ctx.restore();
-        }
-
-        if (enemy.isMedic && enemy.health > 0) {
-            ctx.save();
-            ctx.globalAlpha = 0.9;
-            ctx.fillStyle = "#9af0b8";
-            ctx.fillRect(Math.round(spriteX) - 2, Math.round(spriteY - spriteHeight / 2 - 13), 4, 10);
-            ctx.fillRect(Math.round(spriteX) - 5, Math.round(spriteY - spriteHeight / 2 - 10), 10, 4);
-            ctx.restore();
-        }
-
-        if (enemy.stunTimer > 0 && enemy.health > 0) {
-            const pulse = 1 + Math.sin(performance.now() / 80 + enemy.x) * 0.15;
-            ctx.save();
-            ctx.globalAlpha = 0.9;
-            ctx.strokeStyle = "#b7efff";
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.arc(
-                Math.round(spriteX),
-                Math.round(spriteY - spriteHeight / 2 - 7),
-                5 * pulse,
-                0,
-                Math.PI * 2
-            );
-            ctx.stroke();
-            ctx.fillStyle = "#e7fbff";
-            ctx.fillRect(Math.round(spriteX) - 1, Math.round(spriteY - spriteHeight / 2 - 10), 2, 2);
             ctx.restore();
         }
 
         // Larger, warmer health bars make mini-bosses and wave bosses easy to spot.
-        if (!isHollow) {
+        if (enemy.health > 0) {
             const baseBarWidth = profile.isHeavy ? 36 : 30;
             const barWidth = enemy.isWaveBoss
                 ? 52
@@ -5735,8 +5766,17 @@ function drawEnemies() {
                     ? Math.round(baseBarWidth * 1.25)
                     : baseBarWidth;
             const barHeight = enemy.isWaveBoss ? 7 : enemy.isMiniBoss ? 6 : 5;
-            const barX = Math.round(spriteX - barWidth / 2);
-            const barY = Math.round(spriteY - spriteHeight / 2 - (enemy.isWaveBoss ? 15 : 12));
+            const barX = Math.round(enemy.x - barWidth / 2);
+            const barY = getEnemyBarY(enemy);
+            if (enemy.isMedic) {
+                ctx.fillStyle = "#9af0b8";
+                ctx.fillRect(barX - 8, barY - 2, 3, 9);
+                ctx.fillRect(barX - 11, barY + 1, 9, 3);
+            }
+            if (gamePaused && enemy.burnTimer > 0 && !enemy.isFireImmune) {
+                ctx.fillStyle = "#ff8327";
+                ctx.fillRect(barX + barWidth + 3, barY, 4, 5);
+            }
             const healthPercent = Math.max(
                 0,
                 Math.min(1, enemy.health / enemy.maxHealth)
@@ -5745,7 +5785,7 @@ function drawEnemies() {
                 healthPercent,
                 Math.min(1, (enemy.healthTrail ?? enemy.health) / enemy.maxHealth)
             );
-            const healthBarColor = enemy.isWaveBoss
+            const healthBarColor = enemy.isWaveBoss || profile.isMedic
                 ? "#db83ff"
                 : enemy.isMiniBoss
                     ? "#ffc24e"
@@ -5772,78 +5812,23 @@ function drawEnemies() {
         }
     }
 
-    drawHollowBossBar(hollowAlive);
 }
-
-function drawHollowBossBar(hollowAlive) {
-    if (!hollowAlive) return;
-
-    const hollow = enemies.find(
-        enemy => enemy.type === "hollow" && enemy.health > 0
-    );
-
-    if (!hollow) return;
-
-    const barWidth = 360;
-    const barHeight = 18;
-    const x = (canvas.width - barWidth) / 2;
-    const y = 18;
-
-    // Dark panel.
-    ctx.fillStyle = "#20231f";
-    ctx.fillRect(x - 14, y - 12, barWidth + 28, 66);
-
-    // Boss name.
-    ctx.fillStyle = "#e8e0d0";
-    ctx.font = "bold 18px monospace";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("THE HOLLOW", canvas.width / 2, y);
-
-    const healthPercent = Math.max(
-        0,
-        Math.min(1, hollow.health / hollow.maxHealth)
-    );
-    const healthTrailPercent = Math.max(
-        healthPercent,
-        Math.min(1, (hollow.healthTrail ?? hollow.health) / hollow.maxHealth)
-    );
-    drawAnimatedHealthBar(
-        x,
-        y + 15,
-        barWidth,
-        barHeight,
-        healthPercent,
-        healthTrailPercent,
-        "#cf78f5",
-        "#f1c8ff"
-    );
-
-    // Live health numbers.
-    ctx.fillStyle = "#e8e0d0";
-    ctx.font = "14px monospace";
-    ctx.fillText(
-        Math.ceil(Math.max(0, hollow.health)) + " / " + hollow.maxHealth,
-        canvas.width / 2,
-        y + 44
-    );
-
-    ctx.textAlign = "start";
-    ctx.textBaseline = "alphabetic";
-}
-
-
 
 function renderGame() {
     updateNoahSupportBuffs();
+    ctx.imageSmoothingEnabled = false;
     ctx.drawImage(mapCanvas, 0, 0);
-    drawBattlefieldAtmosphere();
+    if (!fieldUI.options.quietFx) drawBattlefieldAtmosphere();
+    fieldUI.route();
     drawSurvivors();
     drawEnemies();
-    drawBullets();
-    drawBlastEffects();
-    drawImpactPixels();
-    drawDamageNumbers();
+    // Pause hides transient effects without advancing or discarding them.
+    if (!gamePaused) {
+        drawBullets();
+        drawBlastEffects();
+        if (!fieldUI.options.quietFx) drawImpactPixels();
+        if (fieldUI.options.damageReadout) drawDamageNumbers();
+    }
     drawSurvivorPreview();
     drawSelectedSurvivorRange();
     // Desktop repaints the inspected model after its range so it remains the
@@ -5858,6 +5843,8 @@ function renderGame() {
     drawSurvivorSelectionFeedback();
     drawSurvivorPlacementFeedback();
     drawSurvivorUpgradeFeedback();
+    fieldUI.warning();
+    fieldUI.update();
     if (inspectedSurvivor) {
         updateInspectedSurvivorCardStats();
     }
@@ -5869,7 +5856,7 @@ let battlefieldAtmosphereGradientCache = null;
 // depth without softening the pixel art. The moving road glint makes the lane
 // readable during busy waves, while the vignette keeps attention on combat.
 function drawBattlefieldAtmosphere() {
-    const time = performance.now();
+    const time = battleMotion.time;
     const mobileViewport = isMobileGameplayViewport();
 
     ctx.save();
@@ -5929,19 +5916,21 @@ function drawBattlefieldAtmosphere() {
     const particleSpanX = canvas.width + 48;
     const particleSpanY = canvas.height + 48;
     const particleCount = mobileViewport ? 14 : 28;
+    const embers = campaignSeries === "underworld";
     for (let i = 0; i < particleCount; i++) {
         const speedX = 0.0048 + (i % 5) * 0.00105;
-        const speedY = 0.00055 + (i % 4) * 0.00016;
+        const speedY = embers ? 0.016 + (i % 5) * 0.005 : 0.00055 + (i % 4) * 0.00016;
         const rawX = (i * 151 + currentLevel * 37 + time * speedX) % particleSpanX;
         const rawY = (i * 73 + currentLevel * 19 + time * speedY
             + Math.sin(time / (1800 + i * 90) + i) * 13) % particleSpanY;
         const x = rawX - 24;
-        const y = rawY - 24;
+        const y = embers ? canvas.height + 24 - rawY : rawY - 24;
         if (isOnRoad(x, y)) continue;
 
         const pulse = 0.25 + (Math.sin(time / (820 + i * 23) + i * 1.7) + 1) * 0.13;
         ctx.globalAlpha = pulse;
-        ctx.fillStyle = i % 6 === 0 ? "#bcd9bd" : "#f2d99a";
+        ctx.fillStyle = embers ? (i % 3 ? "#ff6731" : "#ffda65")
+            : i % 6 === 0 ? "#bcd9bd" : "#f2d99a";
         const size = i % 7 === 0 ? 3 : i % 3 === 0 ? 2 : 1;
         ctx.fillRect(x, y, size, size);
     }
@@ -5959,7 +5948,7 @@ function drawSelectedSurvivorRange() {
     if (!range) return;
 
     ctx.save();
-    const now = performance.now();
+    const now = fieldUI.options.quietFx ? 0 : battleMotion.time;
 
     ctx.beginPath();
     ctx.arc(
@@ -6047,8 +6036,8 @@ const waveScrapRewardIncrease = 8;
 // Campaign checkpoints are intentionally much leaner than the open-ended
 // economy. The curve still rises each wave, but leaves meaningful decisions
 // between deploying another unit and investing in an upgrade.
-const campaignStartingWaveScrapReward = 26;
-const campaignWaveScrapRewardIncrease = 4;
+const campaignStartingWaveScrapReward = 35;
+const campaignWaveScrapRewardIncrease = 3;
 let leakedEnemiesThisWave = 0;
 
 function cancelAutoStartWave() {
@@ -6093,7 +6082,23 @@ function scheduleAutoStartWave() {
         return;
     }
 
-    startWave();
+    if (document.hidden || document.getElementById("handbook").open) {
+        setAutoStartWaves(false);
+        return;
+    }
+    let remaining = 3;
+    const tick = () => {
+        autoStartWaveTimer = null;
+        if (!gameRunning || !awaitingNextWave || !autoStartWaves || waveRunning) return;
+        if (remaining === 0) {
+            startWave();
+            return;
+        }
+        document.getElementById("waveStatus").textContent = "Next wave in " + remaining + "s · Turn off Auto to wait.";
+        remaining--;
+        autoStartWaveTimer = setTimeout(tick,1000);
+    };
+    tick();
 }
 
 function hideWaveCompleteToast() {
@@ -6194,7 +6199,7 @@ function updateWaveSystem(deltaTime) {
             spawnEnemy(enemyType, group.specialRole || "normal");
             currentGroupSpawnIndex++;
             enemiesToSpawn--;
-            spawnTimer = enemyType === "skitter"
+            spawnTimer = gameMode === "campaign" ? packInterval(enemyType, currentWave) : enemyType === "skitter"
                 ? skitterSpawnDelay
                 : enemySpawnDelay;
         }
@@ -6206,7 +6211,7 @@ function updateWaveSystem(deltaTime) {
     if (currentGroupIndex < enemyGroups.length - 1) {
         if (!groupDelayStarted) {
             groupDelayStarted = true;
-            spawnTimer = groupSpawnDelay;
+            spawnTimer = gameMode === "campaign" ? 1.5 : groupSpawnDelay;
             return;
         }
 
@@ -6251,7 +6256,7 @@ function updateWaveSystem(deltaTime) {
         const cleanWaveBonus = isEndlessStyleMode() && leakedEnemiesThisWave === 0
             ? Math.min(8, 3 + Math.floor(completedWave / 25))
             : 0;
-        const leakPenalty = leakedEnemiesThisWave * (
+        const leakPenalty = gameMode === "campaign" ? Math.min(12,leakedEnemiesThisWave * 4) : leakedEnemiesThisWave * (
             isEndlessStyleMode() ? endlessLeakPenalty : scrapPenaltyPerLeak
         );
         const grossWaveReward = isEndlessStyleMode()
@@ -6260,7 +6265,7 @@ function updateWaveSystem(deltaTime) {
         // Give the player a modest economy checkpoint before the next
         // difficulty tier. This helps a run recover without flattening the
         // value of leaks, upgrades, or survivor placement decisions.
-        const checkpointBonus = gameMode === "endless"
+        const checkpointBonus = gameMode === "campaign" && (completedWave === 5 || completedWave === 10) ? 20 : gameMode === "endless"
             && (completedWave === 5 || completedWave === 10)
             ? 12
             : 0;
@@ -6269,6 +6274,7 @@ function updateWaveSystem(deltaTime) {
         // silently charging the player for every survivor on the field.
         const waveReward = Math.max(0, grossWaveReward + checkpointBonus);
         scrap += waveReward;
+        if(gameMode === "campaign") missionLog.clear(completedWave);
         updateScrapDisplay();
         // Keep the telemetry field for backwards-compatible dashboards; it is
         // always zero now that upkeep has been removed.
@@ -6286,22 +6292,18 @@ function updateWaveSystem(deltaTime) {
         document.getElementById("pauseButton").textContent = "PAUSE";
 
         if (gameMode === "campaign" && currentWave >= totalWaves) {
+            hideWaveCompleteToast();
             cancelAutoStartWave();
             awaitingNextWave = false;
             gameRunning = false;
             document.querySelector(".game-layout").style.display = "none";
-            recordCampaignLevelClear(currentLevel);
-            awardCampaignLevelCoins();
+            if(campaignSeries === "outskirts") recordCampaignLevelClear(currentLevel);
+
             document.querySelector("#victoryScreen .menu-eyebrow").textContent = "OPERATION SECURED // SAFE ZONE";
             document.getElementById("victoryTitle").textContent = "OPERATION COMPLETE";
             document.querySelector("#victoryScreen .victory-coin-copy small").textContent = "CAMPAIGN LEVEL CLEAR";
-            const missionTitle = document.querySelector(
-                `#level${currentLevel}Button strong`
-            )?.textContent || `LEVEL ${String(currentLevel).padStart(2, "0")}`;
-            document.getElementById("victoryMessage").textContent =
-                currentLevel === 6
-                    ? "The gates are open. The safe zone is real. You made it through the worst of the wasteland—but this is only the beginning."
-                    : `${missionTitle} is secure. Your squad cleared every wave.`;
+            missionLog.victory();
+            awardCampaignLevelCoins();
             updateRunRecap(totalWaves);
             setMuteButtonVisible(false);
             document.getElementById("victoryScreen").style.display = "flex";
@@ -6309,6 +6311,7 @@ function updateWaveSystem(deltaTime) {
         }
 
         if (gameMode === "daily" && currentWave >= 15) {
+            hideWaveCompleteToast();
             cancelAutoStartWave();
             awaitingNextWave = false;
             gameRunning = false;
@@ -6337,7 +6340,7 @@ function updateWaveSystem(deltaTime) {
         }
 
         if (gameMode === "endless") {
-            saveEndlessRecord(currentLevel, currentWave);
+            saveEndlessRecord(getSelectedMapId(), currentWave);
         }
 
         currentWave++;
@@ -6371,6 +6374,17 @@ function updateWaveSystem(deltaTime) {
 
 
 
+// Fixed campaign ticks keep fast-forward from skipping attack cooldowns or
+// spacing out enemy packs. Other modes retain their original timing.
+const campaignTick = 1 / 30;
+let campaignTime = 0;
+function stepCombat(dt) {
+    updateWaveSystem(dt);
+    if (!waveRunning || !gameRunning) return;
+    updateSurvivorCombat(dt);
+    updateEnemies(dt);
+}
+
 function gameLoop(timestamp) {
     if (gameRunning) {
         const deltaTime = previousTime === 0
@@ -6378,22 +6392,31 @@ function gameLoop(timestamp) {
             : Math.min((timestamp - previousTime) / 1000, 0.05) * gameSpeed;
 
         previousTime = timestamp;
-     if (waveRunning && !gamePaused) {
-    updateWaveSystem(deltaTime);
-    updateSurvivorCombat(deltaTime);
-    updateEnemies(deltaTime);
-    updateBullets(deltaTime);
-    updateDamageNumbers(deltaTime);
-}
-if (!gamePaused) {
-    updateImpactPixels(deltaTime);
-    updateBlastEffects(deltaTime);
-}
-
-renderGame();
+        if (!gamePaused) {
+            if (waveRunning && gameMode === "campaign") {
+                campaignTime += deltaTime;
+                while (campaignTime >= campaignTick && waveRunning && gameRunning) {
+                    campaignTime -= campaignTick;
+                    stepCombat(campaignTick);
+                }
+            } else if (waveRunning) {
+                stepCombat(deltaTime);
+            }
+            // Let the last shot and damage text fade between waves.
+            // Cap visual time independently so fast-forward still shows the shot.
+            const effectTime = Math.min(deltaTime, 0.05, deltaTime / gameSpeed * 1.5);
+            battleMotion.tick(effectTime);
+            updateDamageNumbers(deltaTime);
+            updateImpactPixels(effectTime);
+            updateBlastEffects(effectTime);
+            updateBullets(effectTime);
+        }
+        if (gameRunning) renderGame();
     } else if (survivors.some(survivor =>
-        Number(survivor.placementFeedbackUntil) > timestamp
+        Number(survivor.placementFeedbackUntil) > battleMotion.time
     )) {
+        battleMotion.tick(previousTime ? Math.min((timestamp - previousTime) / 1000, 0.05) : 0);
+        previousTime = timestamp;
         // Keep short placement feedback animated on the pre-wave deployment
         // screen, where combat is not yet running its normal render branch.
         renderGame();
@@ -6413,6 +6436,7 @@ const mainMenu = document.getElementById("mainMenu");
 const gameHeader = document.querySelector(".game-header");
 const profileScreen = document.getElementById("profileScreen");
 const campaignSelect = document.getElementById("campaignSelect");
+const modeSelect = document.getElementById("modeSelect");
 const levelSelect = document.getElementById("levelSelect");
 const leaderboardScreen = document.getElementById("leaderboardScreen");
 const deploymentScreen = document.getElementById("deploymentScreen");
@@ -6454,7 +6478,9 @@ const leaderboardMapNames = {
     3: "THE DEAD ZONE",
     4: "THE RUINS",
     5: "INDUSTRIAL DISTRICT",
-    6: "THE SAFE ZONE"
+    6: "THE SAFE ZONE",
+    7: "EMBER GATE", 8: "CINDER TRENCH", 9: "ASHEN CATHEDRAL",
+    10: "INFERNO FOUNDRY", 11: "BONE ORCHARD", 12: "THRONE OF FLAME"
 };
 let activeLeaderboardMap = 1;
 let activeLeaderboardScope = "global";
@@ -6473,7 +6499,7 @@ let loadoutReturnScreen = "menu";
 const profilePortraitSources = {
     mason: "Images/model-portraits/Mason.png",
     james: "Images/model-portraits/James.png",
-    cody: "Images/model-portraits/Cody.png",
+    cody: "Images/model-portraits/Cody-model.png",
     britney: "Images/model-portraits/Britney.png",
     zach: "Images/model-portraits/Zach.png",
     brady: "Images/model-portraits/Brady.png"
@@ -6481,6 +6507,9 @@ const profilePortraitSources = {
 customSurvivors.forEach(survivor => {
     profilePortraitSources[survivor.id] = survivor.portraitData;
 });
+// Keep story dialogue on its original illustrated portraits while the rest of
+// the UI follows the current in-game model artwork.
+const dialoguePortraitSources = { ...profilePortraitSources, cody: "Images/model-portraits/Cody.png" };
 const trophyPlaceNames = { 1: "GOLD", 2: "SILVER", 3: "BRONZE" };
 
 // Daily modifiers are generated from the UTC date, so every player sees the
@@ -6785,10 +6814,10 @@ function updateProfileStats() {
 
     document.getElementById("profileCoinStat").textContent = playerCoinBalance.toLocaleString();
     document.getElementById("profileCampaignStat").textContent =
-        `${playerProfile.campaignLevels.length} / 6`;
+        `${missionLog.counts("outskirts").clears+missionLog.counts("underworld").clears} / 12`;
     document.getElementById("profileEndlessStat").textContent = String(bestWave);
     document.getElementById("profileMapRecordsStat").textContent =
-        `${Math.min(6, mapRecordCount)} / 6`;
+        `${Math.min(12, mapRecordCount)} / 12`;
     renderProfileTrophyCounts();
 }
 
@@ -6858,13 +6887,16 @@ function recordCampaignLevelClear(level) {
 }
 
 function updateCampaignLevelCardStatuses() {
-    for (let level = 1; level <= 6; level++) {
+    for (let level = 1; level <= 12; level++) {
         const card = document.getElementById(`level${level}Button`);
         const status = card?.querySelector(".level-status");
         if (!card || !status) continue;
 
-        const completed = gameMode !== "endless" && playerProfile.campaignLevels.includes(level);
-        status.textContent = completed ? "COMPLETED" : "AVAILABLE";
+        const medal = gameMode === "campaign" && level <= 6 ? missionLog.best(campaignSeries,level) : null;
+        const completed = Boolean(medal?.stars);
+        status.textContent = medal ? (medal.veteran ? "VET " : "") + "★".repeat(medal.stars) + "☆".repeat(3-medal.stars) : "AVAILABLE";
+        if(medal)status.setAttribute("aria-label",medal.stars+" of 3 stars");
+        else status.removeAttribute("aria-label");
         status.classList.toggle("is-completed", completed);
         card.classList.toggle("is-completed", completed);
     }
@@ -7095,7 +7127,7 @@ function readEndlessRecords() {
 function updateEndlessRecordDisplays() {
     const records = readEndlessRecords();
 
-    for (let level = 1; level <= 6; level++) {
+    for (let level = 1; level <= 12; level++) {
         const label = document.getElementById(`endlessRecord${level}`);
         if (label) label.textContent = `BEST WAVE: ${Number(records[level]) || 0}`;
     }
@@ -7229,14 +7261,15 @@ function prepareReturnEndlessSubmission() {
         return;
     }
 
+    const mapId = getSelectedMapId();
     const bestWave = Math.max(0, currentWave - 1);
     if (
         !returnEndlessScoreSubmission ||
-        returnEndlessScoreSubmission.mapId !== currentLevel ||
+        returnEndlessScoreSubmission.mapId !== mapId ||
         returnEndlessScoreSubmission.bestWave !== bestWave
     ) {
         returnEndlessScoreSubmission = {
-            mapId: currentLevel,
+            mapId,
             bestWave,
             submitted: false,
             submitting: false,
@@ -7279,7 +7312,7 @@ async function persistEndlessRunTelemetry(client, score) {
     const { error } = await client.from("endless_run_logs").insert({
         user_id: supabaseUser.id,
         run_id: telemetry.runId,
-        map_id: Math.max(1, Math.min(6, Math.floor(Number(telemetry.mapId)))),
+        map_id: Math.max(1, Math.min(12, Math.floor(Number(telemetry.mapId)))),
         submitted_wave: Math.max(0, Math.floor(Number(score.bestWave) || 0)),
         outcome: String(telemetry.outcome || "defeat").slice(0, 16),
         game_version: String(telemetry.gameVersion || ENDLESS_TELEMETRY_VERSION).slice(0, 16),
@@ -8641,6 +8674,8 @@ function renderLeaderboard() {
 function showLeaderboard() {
     if (campaignSelect.style.display !== "none") {
         leaderboardReturnScreen = "campaign";
+    } else if (modeSelect && modeSelect.style.display !== "none") {
+        leaderboardReturnScreen = "mode";
     } else if (levelSelect.style.display !== "none") {
         leaderboardReturnScreen = "levels";
     } else if (deploymentScreen.style.display !== "none") {
@@ -8655,6 +8690,7 @@ function showLeaderboard() {
     mainMenu.style.display = "none";
     profileScreen.style.display = "none";
     campaignSelect.style.display = "none";
+    if (modeSelect) modeSelect.style.display = "none";
     levelSelect.style.display = "none";
     leaderboardScreen.style.display = "flex";
     deploymentScreen.style.display = "none";
@@ -8688,6 +8724,7 @@ function showProfile() {
     profileScreen.style.display = "flex";
     leaderboardScreen.style.display = "none";
     campaignSelect.style.display = "none";
+    if (modeSelect) modeSelect.style.display = "none";
     levelSelect.style.display = "none";
     deploymentScreen.style.display = "none";
     if (loadoutScreen) loadoutScreen.style.display = "none";
@@ -8774,10 +8811,12 @@ function closeLeaderboard() {
 
     if (leaderboardReturnScreen === "campaign") {
         showCampaignSelect();
+    } else if (leaderboardReturnScreen === "mode") {
+        showModeSelect(gameMode);
     } else if (leaderboardReturnScreen === "levels") {
         showLevelSelect();
     } else if (leaderboardReturnScreen === "deployment") {
-        showDeployment(currentLevel);
+        showDeployment((gameMode === "endless" || gameMode === "sandbox") ? selectedMapId : currentLevel);
     } else {
         showMenu();
     }
@@ -8809,10 +8848,11 @@ function endGame() {
 
     if (gameMode === "endless") {
         const bestWave = Math.max(0, currentWave - 1);
-        saveEndlessRecord(currentLevel, bestWave);
+        const mapId = getSelectedMapId();
+        saveEndlessRecord(mapId, bestWave);
         completedEndlessTelemetry = getEndlessTelemetrySnapshot(bestWave, "defeat");
         pendingEndlessScore = {
-            mapId: currentLevel,
+            mapId,
             bestWave,
             submitted: false,
             submitting: false,
@@ -8871,6 +8911,7 @@ function endGame() {
 }
 
 function showMenu() {
+    window.scrollTo(0,0);
     setMuteButtonVisible(false);
     gameRunning = false;
     waveRunning = false;
@@ -8880,16 +8921,6 @@ function showMenu() {
     autoStartWaves = false;
     updateAutoStartButton();
     updateCoinBalanceDisplay();
-    const dailyMenuSummary = document.getElementById("dailyChallengeMenuSummary");
-    if (dailyMenuSummary) {
-        const todayChallenge = getTodaysDailyChallenge();
-        const modifierLabels = getDailyModifiers(todayChallenge)
-            .map(modifier => modifier.label)
-            .join(" · ");
-        dailyMenuSummary.textContent = modifierLabels
-            ? `One shared map, three survivors, fifteen waves, and ${modifierLabels}.`
-            : "One shared map, three survivors, and fifteen waves.";
-    }
     hideWaveCompleteToast();
     previousTime = 0;
     clearInterval(dialogueTimer);
@@ -8934,6 +8965,7 @@ function showMenu() {
     profileScreen.style.display = "none";
     leaderboardScreen.style.display = "none";
     campaignSelect.style.display = "none";
+    if (modeSelect) modeSelect.style.display = "none";
     levelSelect.style.display = "none";
     deploymentScreen.style.display = "none";
     if (loadoutScreen) loadoutScreen.style.display = "none";
@@ -8947,6 +8979,8 @@ function showMenu() {
 }
 
 function showCampaignSelect() {
+    window.scrollTo(0,0);
+    missionLog.updateCards();
     setMuteButtonVisible(false);
     gameRunning = false;
     previousTime = 0;
@@ -8954,6 +8988,7 @@ function showCampaignSelect() {
     profileScreen.style.display = "none";
     leaderboardScreen.style.display = "none";
     campaignSelect.style.display = "flex";
+    if (modeSelect) modeSelect.style.display = "none";
     levelSelect.style.display = "none";
     deploymentScreen.style.display = "none";
     if (loadoutScreen) loadoutScreen.style.display = "none";
@@ -8964,11 +8999,97 @@ function showCampaignSelect() {
     document.getElementById("victoryScreen").style.display = "none";
 }
 
-function showLevelSelect() {
+function showModeSelect(mode = gameMode) {
+    gameMode = mode;
+    campaignSeries = "outskirts";
+    setMuteButtonVisible(false);
+    gameRunning = false;
+    previousTime = 0;
+    mainMenu.style.display = "none";
+    profileScreen.style.display = "none";
+    leaderboardScreen.style.display = "none";
+    campaignSelect.style.display = "none";
+    if (modeSelect) modeSelect.style.display = "flex";
+    levelSelect.style.display = "none";
+    deploymentScreen.style.display = "none";
+    if (loadoutScreen) loadoutScreen.style.display = "none";
+    document.getElementById("profileButton").style.visibility = "hidden";
+    document.getElementById("mainMenuButton").style.visibility = "visible";
+    gameLayout.style.display = "none";
+    document.getElementById("gameOverScreen").style.display = "none";
+    document.getElementById("victoryScreen").style.display = "none";
+
+    const eyebrow = document.getElementById("modeSelectEyebrow");
+    const title = document.getElementById("modeSelectTitle");
+    const description = document.getElementById("modeSelectDescription");
+    if (mode === "sandbox") {
+        eyebrow.textContent = "SANDBOX // TRAINING ARCHIVE";
+        title.textContent = "CHOOSE YOUR TEST RANGE";
+        description.textContent = "Pick a region to test every survivor with 50,000 scrap. Sandbox runs never affect leaderboards.";
+    } else {
+        eyebrow.textContent = "ENDLESS // MAP ARCHIVE";
+        title.textContent = "CHOOSE YOUR BATTLEFIELD";
+        description.textContent = "Select a region, then choose one of its six operations for your survival run.";
+    }
+    applyModePreviewImages();
+}
+
+const campaignSeriesCards = {
+    outskirts: [
+        ["THE OUTSKIRTS", "Hold the road and survive the first wave."],
+        ["ABANDONED HIGHWAY", "Secure the abandoned highway."],
+        ["THE DEAD ZONE", "Expect heavy swarms in contaminated territory."],
+        ["THE RUINS", "Pick your way through the remains of the city."],
+        ["INDUSTRIAL DISTRICT", "Push through the industrial perimeter."],
+        ["THE SAFE ZONE", "Reach the wasteland's heart and shut it down."]
+    ],
+    underworld: [
+        ["EMBER GATE", "Cross the first breach before the flames spread."],
+        ["CINDER TRENCH", "Hold the line through the burning trench."],
+        ["ASHEN CATHEDRAL", "Survive the black smoke and relentless swarms."],
+        ["INFERNO FOUNDRY", "Break through the foundry where armor is born."],
+        ["BONE ORCHARD", "The dead are moving; keep the road clear."],
+        ["THRONE OF FLAME", "Reach the underworld's heart and shut it down."]
+    ]
+};
+
+function updateCampaignLevelContent() {
+    const cards = campaignSeriesCards[campaignSeries] || campaignSeriesCards.outskirts;
+    for (let level = 1; level <= 6; level++) {
+        const card = document.getElementById(`level${level}Button`);
+        if (!card) continue;
+        const [title, description] = cards[level - 1];
+        const heading = card.querySelector("strong");
+        const copy = card.querySelector(".campaign-description");
+        if (heading) heading.textContent = title;
+        if (copy) copy.textContent = gameMode==="campaign" ? operations[campaignSeries][level-1].objective : description;
+    }
+}
+
+function updateEndlessLevelContent() {
+    const cards = [
+        ...(campaignSeriesCards.outskirts || []),
+        ...(campaignSeriesCards.underworld || [])
+    ];
+
+    for (let mapId = 1; mapId <= 12; mapId++) {
+        const card = document.getElementById(`level${mapId}Button`);
+        if (!card) continue;
+        const [title, description] = cards[mapId - 1] || [];
+        const heading = card.querySelector("strong");
+        const copy = card.querySelector(".campaign-description");
+        if (heading && title) heading.textContent = title;
+        if (copy && description) copy.textContent = description;
+    }
+}
+
+function showLevelSelect(series = campaignSeries) {
+    window.scrollTo(0,0);
     setMuteButtonVisible(false);
     gameRunning = false;
     previousTime = 0;
     updateEndlessRecordDisplays();
+    if (gameMode === "campaign" || gameMode === "endless" || gameMode === "sandbox") campaignSeries = series;
 
     const eyebrow = document.getElementById("levelSelectEyebrow");
     const title = document.getElementById("levelSelectTitle");
@@ -8978,9 +9099,9 @@ function showLevelSelect() {
         eyebrow.textContent = "ENDLESS // SURVIVAL RUN";
         title.textContent = "ENDLESS OPERATIONS";
         description.textContent = "Choose a map and survive as many waves as possible.";
-        document.getElementById("backToMenuButton").textContent = "< MAIN MENU";
+        document.getElementById("backToMenuButton").textContent = "< REGION SELECT";
 
-        for (let level = 1; level <= 6; level++) {
+        for (let level = 1; level <= 12; level++) {
             const record = document.getElementById("endlessRecord" + level);
             if (record) {
                 record.style.display = "block";
@@ -8990,21 +9111,32 @@ function showLevelSelect() {
         eyebrow.textContent = "SANDBOX // PRACTICE RUN";
         title.textContent = "SANDBOX OPERATIONS";
         description.textContent = "Test every survivor with 50,000 scrap. Sandbox runs never affect leaderboards.";
-        document.getElementById("backToMenuButton").textContent = "< MAIN MENU";
+        document.getElementById("backToMenuButton").textContent = "< REGION SELECT";
 
-        for (let level = 1; level <= 6; level++) {
+        for (let level = 1; level <= 12; level++) {
             const record = document.getElementById("endlessRecord" + level);
             if (record) {
                 record.style.display = "none";
             }
         }
     } else {
-        eyebrow.textContent = "CAMPAIGN // OPERATION BOARD";
-        title.textContent = "CAMPAIGN OPERATIONS";
-        description.textContent = "Select an operation and prepare your squad for deployment.";
+        const copy = campaignSeries === "underworld"
+            ? {
+                eyebrow: "UNDERWORLD // INFERNAL DESCENT",
+                title: "UNDERWORLD OPERATIONS",
+                description: "Descend through six infernal operations and keep your squad out of the lava."
+            }
+            : {
+                eyebrow: "CAMPAIGN // OPERATION BOARD",
+                title: "CAMPAIGN OPERATIONS",
+                description: "Select an operation and prepare your squad for deployment."
+            };
+        eyebrow.textContent = copy.eyebrow;
+        title.textContent = copy.title;
+        description.textContent = copy.description;
         document.getElementById("backToMenuButton").textContent = "< CAMPAIGN SELECT";
 
-        for (let level = 1; level <= 6; level++) {
+        for (let level = 1; level <= 12; level++) {
             const record = document.getElementById("endlessRecord" + level);
             if (record) {
                 record.style.display = "none";
@@ -9012,12 +9144,30 @@ function showLevelSelect() {
         }
     }
 
+    levelSelect.classList.toggle("campaign-board",gameMode==="campaign");
+    if (gameMode === "campaign") {
+        updateCampaignLevelContent();
+        applyCampaignPreviewImages();
+    } else {
+        updateEndlessLevelContent();
+        applyAllMapPreviewImages();
+    }
+    for (let level = 1; level <= 12; level++) {
+        const card = document.getElementById(`level${level}Button`);
+        const showCard = gameMode === "campaign"
+            ? level <= 6
+            : campaignSeries === "underworld"
+                ? level >= 7
+                : level <= 6;
+        if (card) card.style.display = showCard ? "" : "none";
+    }
     updateCampaignLevelCardStatuses();
 
     mainMenu.style.display = "none";
     profileScreen.style.display = "none";
     leaderboardScreen.style.display = "none";
     campaignSelect.style.display = "none";
+    if (modeSelect) modeSelect.style.display = "none";
     levelSelect.style.display = "block";
     deploymentScreen.style.display = "none";
     if (loadoutScreen) loadoutScreen.style.display = "none";
@@ -9027,77 +9177,13 @@ function showLevelSelect() {
 }
 
 
-const openingDialogue =
-        "I heard there was a safe zone in the city. But this area is overrun with mutant spiders and who knows what else. We have to move fast!";
-const cowWarningDialogue =
-        "Keep your eyes open for those pesky mutant cows. Their armor shrugs off ordinary fire, but explosives hit them hard. Bring Cody online before the herd reaches the safe zone.";
-const britneyIntroductionDialogue =
-        "Hey hotshot! I'm Britney, mind if me and my rifle tag along?";
-
-// Short campaign briefings teach one new threat or decision at a time.  The
-// six campaign operations deliberately use only the starter roster; these
-// portraits also keep the story readable on small screens.
-const campaignBriefings = {
-    2: {
-        wave: 4,
-        wave4: {
-            portrait: "britney",
-            text: "Those writhing shapes are mutant snakes. Keep them under control before they split, and let Cody's explosives soften the pack."
-        }
-    },
-    3: {
-        wave: 5,
-        opening: {
-            portrait: "zach",
-            text: "The streets are getting faster. Keep your eyes open and don't let the runners slip past."
-        },
-        wave5: {
-            portrait: "zach",
-            text: "Those dark figures are Mutant Men. They hit harder than spiders, but they are slow enough to punish with range and focused fire."
-        }
-    },
-    4: {
-        wave: 5,
-        opening: {
-            portrait: "brady",
-            text: "This place is falling apart. We can still hold the line, but every survivor needs to pull their weight."
-        },
-        wave5: {
-            portrait: "brady",
-            text: "Cows are pushing through again. Use Cody's blasts to break the pack, and keep me where a shotgun can stall anything that gets close."
-        }
-    },
-    5: {
-        wave: 5,
-        opening: {
-            portrait: "britney",
-            text: "The factories are still running. Whatever is coming through those gates is tougher than anything we've faced before."
-        },
-        wave5: {
-            portrait: "britney",
-            text: "Watch the armor. Some targets shrug off ordinary hits, while support creatures keep the whole wave alive. Spend your scrap with a plan."
-        }
-    },
-    6: {
-        wave: 5,
-        opening: {
-            portrait: "mason",
-            text: "This is it. The safe zone is ahead, but the whole wasteland is moving against us. Set up carefully, watch the road, and keep everyone alive."
-        },
-        wave5: {
-            portrait: "mason",
-            text: "Everything we've learned comes down to this. Watch for armor, splitters, healers, and heavy targets—and react before the road is full."
-        }
-    }
-};
-
 let dialogueIndex = 0;
 let dialogueTimer = null;
 let dialogueFinished = false;
 let activeDialogueText = "";
 let activeDialogueAfterClose = null;
-let campaignCowWarningShown = false;
-let campaignDialogueShown = new Set();
+
+const campaignDialogueShown = new Set();
 
 function showStoryDialogue(dialogue, afterClose = null, portraitId = "james") {
     const box = document.getElementById("storyDialogue");
@@ -9113,8 +9199,8 @@ function showStoryDialogue(dialogue, afterClose = null, portraitId = "james") {
     dialogueFinished = false;
     text.textContent = "";
     if (portrait) {
-        const portraitSource = typeof profilePortraitSources !== "undefined"
-            ? profilePortraitSources[portraitId]
+        const portraitSource = typeof dialoguePortraitSources !== "undefined"
+            ? dialoguePortraitSources[portraitId]
             : null;
         if (portraitSource) portrait.src = portraitSource;
         portrait.alt = survivorDetails?.[portraitId]?.name || "James";
@@ -9130,6 +9216,11 @@ function showStoryDialogue(dialogue, afterClose = null, portraitId = "james") {
     box.style.display = "flex";
     document.getElementById("startWaveButton").disabled = true;
 
+    if(fieldUI.options.quietFx) {
+        text.textContent=activeDialogueText;
+        dialogueFinished=true;
+        return;
+    }
     dialogueTimer = setInterval(() => {
         if (dialogueIndex < activeDialogueText.length) {
             text.textContent += activeDialogueText[dialogueIndex];
@@ -9138,31 +9229,7 @@ function showStoryDialogue(dialogue, afterClose = null, portraitId = "james") {
             clearInterval(dialogueTimer);
             dialogueFinished = true;
         }
-    }, 35);
-}
-
-function showOpeningDialogue() {
-    showStoryDialogue(openingDialogue);
-}
-
-function showBritneyIntroductionDialogue() {
-    showStoryDialogue(britneyIntroductionDialogue, null, "britney");
-}
-
-function showCampaignBriefing(level = currentLevel, kind = "opening", afterClose = null) {
-    const briefing = campaignBriefings[level]?.[kind];
-    if (!briefing) return false;
-    showStoryDialogue(briefing.text, afterClose, briefing.portrait);
-    return true;
-}
-
-function showCampaignCowWarningDialogue() {
-    campaignCowWarningShown = true;
-    showStoryDialogue(cowWarningDialogue, () => {
-        // Continue directly into wave 5 so the warning also works when auto
-        // start is enabled and no extra button press is required.
-        startWave();
-    });
+    }, 23);
 }
 
 function bindUIEvent(id, eventName, handler, options) {
@@ -9219,11 +9286,12 @@ function renderDeploymentLoadouts() {
     const status = document.getElementById("deploymentLoadoutStatus");
     if (!bar || !list || !status) return;
 
-    const visible = gameMode !== "daily";
+    const visible = gameMode !== "daily" && !isGuidedCampaignOperation();
     bar.hidden = !visible;
     if (!visible) return;
 
     const saved = readSavedLoadouts();
+    bar.classList.toggle("empty",saved.length === 0);
     status.textContent = pendingLoadoutName
         ? `${pendingLoadoutName.toUpperCase()} READY — SQUAD LOCKED IN.`
         : saved.length
@@ -9250,11 +9318,19 @@ function renderDeploymentLoadouts() {
 
 function showDeployment(level = 1) {
     setMuteButtonVisible(false);
-    currentLevel = level;
-    roadPoints = campaignRoads[currentLevel];
+    window.scrollTo(0,0);
+    const requestedMapId = Number(level) || 1;
+    if (gameMode === "endless" || gameMode === "sandbox") {
+        selectedMapId = Math.max(1, Math.min(12, requestedMapId));
+        campaignSeries = selectedMapId > 6 ? "underworld" : "outskirts";
+        currentLevel = selectedMapId > 6 ? selectedMapId - 6 : selectedMapId;
+    } else {
+        currentLevel = requestedMapId;
+    }
+    roadPoints = getActiveCampaignRoads()[currentLevel];
     drawMap();
-    const levelCard = document.getElementById(`level${level}Button`);
-    const levelName = levelCard?.querySelector("strong")?.textContent.trim() || `LEVEL ${String(level).padStart(2, "0")}`;
+    const levelCard = document.getElementById(`level${getSelectedMapId()}Button`);
+    const levelName = levelCard?.querySelector("strong")?.textContent.trim() || `LEVEL ${String(getSelectedMapId()).padStart(2, "0")}`;
     const dailyDetails = document.getElementById("dailyChallengeDetails");
     const dailyModifiers = document.getElementById("dailyChallengeModifiers");
     const dailyMapPanel = document.getElementById("dailyChallengeMapPanel");
@@ -9297,7 +9373,12 @@ function showDeployment(level = 1) {
         dailyMapPanel.hidden = true;
     }
     updateDeploymentRosterAvailability();
+    deploymentScreen.classList.toggle("campaign-prep",gameMode==="campaign");
+    missionLog.brief();
     const guidedCampaign = isGuidedCampaignOperation();
+    deploymentScreen.classList.toggle("guided",guidedCampaign);
+    document.getElementById("deploymentTitle").textContent = guidedCampaign ? "YOUR STARTING SQUAD" : "PICK YOUR SQUAD";
+    document.getElementById("backToLevelsButton").textContent = gameMode === "daily" ? "< MAIN MENU" : "< LEVEL SELECT";
     if (guidedCampaign) {
         // The opening campaign operations are story tutorials: their squads
         // are fixed and cannot be replaced by a saved loadout or roster choice.
@@ -9349,6 +9430,7 @@ function showDeployment(level = 1) {
     profileScreen.style.display = "none";
     leaderboardScreen.style.display = "none";
     campaignSelect.style.display = "none";
+    if (modeSelect) modeSelect.style.display = "none";
     levelSelect.style.display = "none";
     deploymentScreen.style.display = "block";
     if (loadoutScreen) loadoutScreen.style.display = "none";
@@ -9425,14 +9507,14 @@ function startDefense() {
     updateEndlessSubmissionUI();
     updateDailyScoreSubmissionUI();
     document.getElementById("endlessCoinReward").hidden = true;
-    campaignCowWarningShown = false;
+
 
     activeCampaignRunId = gameMode === "campaign" ? createRunId() : null;
     activeEndlessRunId = gameMode === "endless" ? createRunId() : null;
     activeEndlessTelemetry = gameMode === "endless"
         ? {
             runId: activeEndlessRunId,
-            mapId: currentLevel,
+            mapId: getSelectedMapId(),
             gameVersion: ENDLESS_TELEMETRY_VERSION,
             telemetrySchema: ENDLESS_TELEMETRY_SCHEMA_VERSION,
             startedAt: new Date().toISOString(),
@@ -9452,18 +9534,23 @@ function startDefense() {
     gameLayout.style.display = "grid";
     document.getElementById("gameOverScreen").style.display = "none";
     document.getElementById("victoryScreen").style.display = "none";
+    document.getElementById("victoryDailyScoreSubmission").hidden = true;
     profileScreen.style.display = "none";
     leaderboardScreen.style.display = "none";
     document.getElementById("leaderboardButton").style.visibility = "hidden";
     document.getElementById("profileButton").style.visibility = "hidden";
     document.getElementById("mainMenuButton").style.visibility = "visible";
 
+    clearInterval(dialogueTimer);
+    document.getElementById("storyDialogue").style.display = "none";
+    activeDialogueAfterClose = null;
     // Reset the battlefield.
     survivors.length = 0;
     selectedSurvivor = null;
     inspectedSurvivor = null;
     hideSurvivorDetails();
     enemies.length = 0;
+    battleMotion.reset();
     bullets.length = 0;
     impactPixels.length = 0;
     blastEffects.length = 0;
@@ -9477,7 +9564,7 @@ function startDefense() {
             : gameMode === "daily"
                 ? 300
                 : gameMode === "campaign"
-                    ? (campaignStartingScrap[currentLevel] || 250)
+                    ? missionBudget()
                     : 250;
 
     updateScrapDisplay();
@@ -9492,6 +9579,12 @@ function startDefense() {
     gameRunning = true;
     waveRunning = false;
     currentWave = 1;
+    expandedWavePreviewKey = null;
+    wavePreviewExpanded = false;
+    groupDelayStarted = false;
+    mouseOnCanvas = false;
+    fieldUI.reset();
+    missionLog.reset();
     updateWavePreview();
     previousTime = 0;
 
@@ -9509,14 +9602,10 @@ spawnTimer = 0;
 moveMode = false;
     document.getElementById("waveStatus").textContent =
         "Prepare your defenses.";
-        campaignDialogueShown = new Set();
-        if (gameMode === "campaign" && currentLevel === 1) {
-            showOpeningDialogue();
-        } else if (isSecondCampaignOperation()) {
-            showBritneyIntroductionDialogue();
-        } else if (gameMode === "campaign") {
-            showCampaignBriefing(currentLevel, "opening");
-        }
+    campaignDialogueShown.clear();
+    if (gameMode === "campaign") {
+        showStoryDialogue(currentOperation().opening, null, currentOperation().speaker);
+    }
 }
 
 bindUIEvent("campaignButton", "click", () => {
@@ -9524,10 +9613,16 @@ bindUIEvent("campaignButton", "click", () => {
     showCampaignSelect();
 });
 bindUIEvent("campaignBackButton", "click", showMenu);
-bindUIEvent("outskirtsCampaignButton", "click", showLevelSelect);
+bindUIEvent("outskirtsCampaignButton", "click", () => showLevelSelect("outskirts"));
+bindUIEvent("underworldCampaignButton", "click", () => showLevelSelect("underworld"));
+bindUIEvent("modeSelectBackButton", "click", showMenu);
+bindUIEvent("outskirtsModeButton", "click", () => showLevelSelect("outskirts"));
+bindUIEvent("underworldModeButton", "click", () => showLevelSelect("underworld"));
 bindUIEvent("backToMenuButton", "click", () => {
     if (gameMode === "campaign") {
         showCampaignSelect();
+    } else if (gameMode === "endless" || gameMode === "sandbox") {
+        showModeSelect(gameMode);
     } else {
         showMenu();
     }
@@ -9609,28 +9704,9 @@ document.addEventListener("keydown", event => {
     }
 });
 
-bindUIEvent("level1Button", "click", () => {
-    showDeployment(1);
-});
-bindUIEvent("level2Button", "click", () => {
-    showDeployment(2);
-});
-
-bindUIEvent("level3Button", "click", () => {
-    showDeployment(3);
-});
-
-bindUIEvent("level4Button", "click", () => {
-    showDeployment(4);
-});
-
-bindUIEvent("level5Button", "click", () => {
-    showDeployment(5);
-});
-
-bindUIEvent("level6Button", "click", () => {
-    showDeployment(6);
-});
+for (let mapId = 1; mapId <= 12; mapId += 1) {
+    bindUIEvent(`level${mapId}Button`, "click", () => showDeployment(mapId));
+}
 bindUIEvent("backToLevelsButton", "click", () => {
     if (gameMode === "daily") showMenu();
     else showLevelSelect();
@@ -9721,7 +9797,7 @@ bindUIEvent("endlessButton", "click", () => {
     gameMode = "endless";
     activeDailyChallenge = null;
     updateRosterSummary();
-    showLevelSelect();
+    showModeSelect("endless");
 });
 
 bindUIEvent("sandboxButton", "click", () => {
@@ -9730,11 +9806,13 @@ bindUIEvent("sandboxButton", "click", () => {
     currentDailyChallenge = null;
     selectedSurvivors.clear();
     updateRosterSummary();
-    showLevelSelect();
+    showModeSelect("sandbox");
 });
 
 bindUIEvent("dailyChallengeButton", "click", () => {
     gameMode = "daily";
+    campaignSeries = "outskirts";
+    updateCampaignLevelContent();
     currentDailyChallenge = getTodaysDailyChallenge();
     activeDailyChallenge = currentDailyChallenge;
     selectedSurvivors.clear();
@@ -9745,7 +9823,7 @@ bindUIEvent("dailyChallengeButton", "click", () => {
     document.getElementById("deploymentMessage").textContent = "";
     showDeployment(currentDailyChallenge.mapId);
 });
-bindUIEvent("shopRecruitButton", "click", () => { window.location.href = "shop/"; });
+bindUIEvent("shopRecruitButton", "click", () => { window.location.href = "shop/index.html"; });
 bindUIEvent("openLoadoutButton", "click", showLoadout);
 bindUIEvent("deploymentLoadoutList", "click", event => {
     const button = event.target.closest("button[data-deployment-loadout-id]");
@@ -9838,7 +9916,7 @@ bindUIEvent("savedLoadoutsList", "click", event => {
         setLoadoutNotice(`${saved.name.toUpperCase()} WILL BE READY AT DEPLOYMENT.`, "success");
         if (loadoutReturnScreen === "deployment") {
             loadoutReturnScreen = "menu";
-            showDeployment(currentLevel);
+            showDeployment((gameMode === "endless" || gameMode === "sandbox") ? selectedMapId : currentLevel);
         }
         if (loadoutReturnScreen === "levels") {
             loadoutReturnScreen = "menu";
@@ -10244,6 +10322,7 @@ function showLoadout(returnTo = "menu") {
     profileScreen.style.display = "none";
     leaderboardScreen.style.display = "none";
     campaignSelect.style.display = "none";
+    if (modeSelect) modeSelect.style.display = "none";
     levelSelect.style.display = "none";
     deploymentScreen.style.display = "none";
     if (loadoutScreen) loadoutScreen.style.display = "block";
@@ -10273,7 +10352,7 @@ function showLoadout(returnTo = "menu") {
 function closeLoadout() {
     if (loadoutReturnScreen === "deployment") {
         loadoutReturnScreen = "menu";
-        showDeployment(currentLevel);
+        showDeployment((gameMode === "endless" || gameMode === "sandbox") ? selectedMapId : currentLevel);
         return;
     }
     if (loadoutReturnScreen === "levels") {
@@ -10322,6 +10401,7 @@ renderMenuCrewRoster();
 updateProfileIdentity();
 
 function getMaxRosterSize() {
+    if (isGuidedCampaignOperation()) return getCampaignSquadIds().length;
     return isEndlessStyleMode() ? 6 : gameMode === "daily" ? 3 : 4;
 }
 
@@ -10484,7 +10564,10 @@ function populateInGameRoster() {
         if (!person) return;
 
         const rarity = person.rarity || getSurvivorRarity(id);
-        const card = document.createElement("div");
+        const card = document.createElement("button");
+        card.type = "button";
+        card.dataset.slot = String(rosterList.childElementCount + 1);
+        card.setAttribute("aria-keyshortcuts",card.dataset.slot);
         card.className = `survivor-card rarity-${rarity}`;
         card.dataset.survivor = id;
         card.dataset.rarity = rarity;
@@ -10493,7 +10576,7 @@ function populateInGameRoster() {
 const portraitFiles = {
     mason: "model-portraits/Mason.png",
     james: "model-portraits/James.png",
-    cody: "model-portraits/Cody.png",
+    cody: "model-portraits/Cody-model.png",
     britney: "model-portraits/Britney.png",
     zach: "model-portraits/Zach.png",
     brady: "model-portraits/Brady.png"
@@ -10528,6 +10611,9 @@ card.append(portrait, unitInfo);
         rosterList.appendChild(card);
 
 card.addEventListener("click", () => {
+    moveMode = false;
+    inspectedSurvivor = null;
+    selectedSurvivor = null;
     // Always open the dossier first.  An unaffordable card can still be
     // inspected; it simply cannot be selected for deployment.
     showSurvivorDetails(id);
@@ -10638,6 +10724,9 @@ document.addEventListener("touchmove", event => {
             return;
         }
         drag.active = true;
+        moveMode = false;
+        inspectedSurvivor = null;
+        hideSurvivorDetails();
         selectSurvivorToDeploy(drag.id);
         drag.card.classList.add("is-drag-source");
         document.body.classList.add("is-survivor-dragging");
@@ -10708,6 +10797,8 @@ document.addEventListener("touchend", event => {
 document.addEventListener("touchcancel", clearTouchSurvivorDrag, { passive: true });
 
 bindUIEvent("cancelPlacementButton", "click", () => {
+    moveMode = false;
+    inspectedSurvivor = null;
     selectedSurvivor = null;
 
     hideSurvivorDetails();
@@ -10752,7 +10843,12 @@ function updateWavePreview() {
     const waveTypes = new Set(groups.flatMap(group =>
         group.types?.length ? group.types : [group.type]
     ));
-    const hasHollow = waveTypes.has("hollow") && !groups.some(group => group.specialRole === "miniBoss");
+    // Treat any medic profile as a Hollow-style threat.  Underworld waves use
+    // Ash Hollow instead of the above-world `hollow` id, so checking the
+    // profile keeps the threat badge and preview styling consistent across
+    // campaign skins.
+    const hasHollow = [...waveTypes].some(type => getEnemyProfile(type).isMedic === true)
+        && !groups.some(group => group.specialRole === "miniBoss");
     const hasHeavy = [...waveTypes].some(type => getEnemyProfile(type).isHeavy);
     const hasSkitter = waveTypes.has("skitter");
     const hasMiniBoss = groups.some(group => group.specialRole === "miniBoss");
@@ -11010,6 +11106,7 @@ bindUIEvent("upgradeSurvivorButton", "click", () => {
 
     scrap -= cost;
     survivor.upgradeLevel = currentLevel + 1;
+    missionLog.upgrade(survivor.upgradeLevel);
     triggerSurvivorUpgradeFeedback(survivor, survivor.upgradeLevel);
     playSurvivorUpgradeSound(survivor.upgradeLevel);
     recordEndlessTelemetryEvent({
@@ -11047,6 +11144,7 @@ bindUIEvent("sellSurvivorButton", "click", () => {
         kills: Math.max(0, Math.floor(Number(inspectedSurvivor.kills) || 0))
     });
 
+    moveMode = false;
     survivors.splice(index, 1);
     scrap += refund;
     inspectedSurvivor = null;
@@ -11082,5 +11180,3 @@ function updateMoveButton() {
 }
 
 initializeSupabaseAccount();
-
-

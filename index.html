@@ -7,42 +7,15 @@
     <title>Wasteland Defense</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
     <link rel="stylesheet" href="style.css?v=20261026-09">
-    <style id="mobile-survivor-details-fix">
-        @media (max-width: 900px) {
-            main.game-layout > .control-panel {
-                height: auto !important;
-                max-height: none !important;
-                overflow: visible !important;
-            }
-
-            #survivorDetailsPanel.is-visible {
-                display: block !important;
-                visibility: visible !important;
-                opacity: 1 !important;
-                position: relative;
-                z-index: 20;
-                order: 3;
-                flex: 0 0 auto !important;
-                align-self: stretch;
-                width: 100%;
-                min-width: 0;
-                height: auto !important;
-                max-height: none !important;
-                overflow: visible !important;
-                margin: 8px 0 10px;
-                scroll-margin-block: 12px;
-            }
-
-            main.game-layout > .control-panel > .survivor-list {
-                order: 4;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="frontier.css?v=2">
 </head>
 <body>
 
 
-<header class="game-header">
+<header class="game-header" id="commandBar">
+    <h1><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffb74f" d="M2 3h28v17L16 31 2 20z"/><path fill="#19191c" d="M5 6h22v12l-11 9-11-9z"/><path fill="#ffb74f" d="M16 7l2 5h6l-5 4 2 6-5-4-5 4 2-6-5-4h6z"/></svg><span>Wasteland <em>Defense</em></span></h1>
+    <div class="funds"><i aria-hidden="true"></i><b id="coinBalanceDisplay">0</b><span>Coins</span></div>
+    <button id="helpButton" title="Field guide and settings" aria-label="Field guide and settings">?</button>
     <div class="header-nav-left">
         <button id="muteButton" class="header-nav-button header-sound-button" type="button" aria-label="Mute sound" aria-pressed="false" title="Mute sound" hidden>
             <span id="muteButtonMark" class="header-nav-mark" aria-hidden="true">♫</span>
@@ -59,15 +32,15 @@
             </span>
         </div>
         <button id="leaderboardButton" class="header-nav-button" type="button" aria-label="Open leaderboards">
-            <span class="header-nav-mark" aria-hidden="true">#</span>
+            <span class="header-nav-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v2h5v4q0 5-6 5l-3 3v2h4v3H6v-3h4v-2l-3-3q-6 0-6-5V5h5zm0 4H3v2q0 3 3 3zm12 0v5q3 0 3-3V7z"/></svg></span>
             <span class="header-nav-copy">
                 <strong>LEADERBOARD</strong>
-                <small>ENDLESS RANKINGS</small>
+                
             </span>
         </button>
     </div>
 
-    <h1>WASTELAND DEFENSE</h1>
+    
 
     <button id="profileButton" class="header-nav-button" type="button" aria-label="Sign in or create a player account">
         <span class="header-nav-mark profile-header-avatar" aria-hidden="true">
@@ -87,142 +60,59 @@
 </header>
 
 
-<section id="mainMenu" class="main-menu" aria-labelledby="mainMenuTitle">
-    <section class="menu-whats-new" aria-labelledby="menuWhatsNewTitle">
-        <div class="menu-whats-new-heading">
-            <span class="menu-whats-new-mark" aria-hidden="true">✦</span>
-            <div>
-                <p class="menu-roadmap-kicker">LATEST UPDATE</p>
-                <h3 id="menuWhatsNewTitle">WHAT'S NEW</h3>
-            </div>
-            <span class="menu-whats-new-badge">NOW LIVE</span>
+<section id="mainMenu" aria-labelledby="mainMenuTitle">
+    <div class="vista">
+        <canvas id="dusk" width="544" height="150" aria-hidden="true"></canvas>
+        <div class="wordmark">
+            <span class="radio-tag" id="mainMenuGreeting">HEY, DEFENDER!</span>
+            <h2 id="mainMenuTitle" aria-label="Wasteland Defense"><canvas id="logoArt" width="236" height="72" aria-hidden="true">Wasteland Defense</canvas></h2>
+            <p>Recruit survivors. Hold the road.</p>
         </div>
-        <div class="menu-whats-new-copy">
-            <strong>The Survivor Shop is now open.</strong>
-            <p>Spend coins on mystery recruits, grow your account-linked roster, and keep chasing the top of the leaderboards.</p>
-        </div>
-    </section>
-
-    <div class="menu-statusbar" aria-label="Field terminal status">
-        <span>THE SAFEHOUSE <b>//</b> MAIN LOBBY</span>
-        <span class="menu-link-status"><i aria-hidden="true"></i> READY WHEN YOU ARE</span>
     </div>
-
-    <div class="menu-hero">
-        <div class="menu-hero-copy">
-            <p class="menu-eyebrow" id="mainMenuGreeting">HEY, PLAYER!</p>
-            <h2 id="mainMenuTitle">THE SPIDERS<br>ARE BACK<span aria-hidden="true">!</span></h2>
-            <p class="menu-description">
-                Rude of them, honestly. Pick a mode, choose your squad, and give the wasteland a story worth telling.
-            </p>
-
-            <div class="menu-briefing-note">
-                <span class="menu-signal-bars" aria-hidden="true"><i>✦</i></span>
-                <span>
-                    <strong>NO TWO RUNS HAVE TO END THE SAME</strong>
-                    <small>Start with today's challenge, then build a run worth remembering.</small>
-                </span>
-            </div>
-        </div>
-
-        <aside class="menu-crew-panel" aria-labelledby="menuCrewTitle">
-            <div class="menu-crew-heading">
-                <div>
-                    <p class="menu-eyebrow">UNLOCKED SURVIVORS</p>
-                    <h3 id="menuCrewTitle">YOUR ROSTER</h3>
-                </div>
-                <div class="menu-crew-meta">
-                    <span class="menu-coins" aria-label="Coin balance">
-                        <span class="menu-coins-mark" aria-hidden="true">◉</span>
-                        <span>COINS</span>
-                        <strong id="coinBalanceDisplay">0</strong>
-                    </span>
-                    <span class="menu-crew-count">06 <small>AVAILABLE</small></span>
-                </div>
-            </div>
-
-            <div class="menu-crew-portraits" role="img" aria-label="Mason, James, Cody, Britney, Zach, and Brady">
-                <img src="Images/model-portraits/Mason.png" alt="" title="Mason">
-                <img src="Images/model-portraits/James.png" alt="" title="James">
-                <img src="Images/model-portraits/Cody.png" alt="" title="Cody">
-                <img src="Images/model-portraits/Britney.png" alt="" title="Britney">
-                <img src="Images/model-portraits/Zach.png" alt="" title="Zach">
-                <img src="Images/model-portraits/Brady.png" alt="" title="Brady">
-            </div>
-
-            <div class="menu-crew-footer">
-                <span>Pick from your unlocked survivors before each run.</span>
-                <span class="menu-crew-next">MORE UNLOCKS AHEAD <b aria-hidden="true">+</b></span>
-            </div>
-
-            <button id="openLoadoutButton" class="menu-crew-loadout-button" type="button">
-                <span>
-                    <strong>CREATE A LOADOUT</strong>
-                    <small>Save a six-survivor squad for quick deployment.</small>
-                </span>
-                <b aria-hidden="true">→</b>
-            </button>
-
-        </aside>
-    </div>
-
-    <div class="menu-mode-heading">
-        <h3 class="menu-section-title">GAME MODES // PICK YOUR RUN</h3>
-        <span>Start with today's Daily Challenge, then chase the long run.</span>
-    </div>
-
-    <div class="menu-cards">
-        <button class="menu-card menu-card-campaign" id="campaignButton" type="button">
-            <span class="menu-card-icon" aria-hidden="true">01</span>
-            <span class="menu-card-copy">
-                <strong>CAMPAIGN</strong>
-                <span>Take the long road, one operation at a time.</span>
-            </span>
-            <span class="menu-card-cta">CHOOSE A STORY <b aria-hidden="true">→</b></span>
+    <div class="strip-heading"><h3>Choose a mode</h3><i></i><span>V0.90 &nbsp; / &nbsp; SAFEHOUSE</span></div>
+    <div class="routes">
+        <button id="campaignButton" style="--tone:#ffc064">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 30V2h3v2h9v2h11l-4 6 4 6H16v-2H8v14z"/><path fill="#583c28" d="M15 6h2v10h-2z"/></svg>
+            <b>Campaign</b><span>Two regions, 12 operations</span>
         </button>
-
-        <button class="menu-card menu-card-daily" id="dailyChallengeButton" type="button">
-            <span class="menu-card-icon" aria-hidden="true"><img src="Images/spider.png" alt=""></span>
-            <span class="menu-card-copy">
-                <strong>DAILY CHALLENGE</strong>
-                <span id="dailyChallengeMenuSummary">One shared map, three survivors, and fifteen waves.</span>
-            </span>
-            <span class="menu-card-cta">PLAY TODAY'S CHALLENGE <b aria-hidden="true">→</b></span>
+        <button id="dailyChallengeButton" style="--tone:#ff896a">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M3 5h5V2h4v3h8V2h4v3h5v24H3zm3 7v14h20V12z"/><path d="M16 12l2 5h5l-4 3 2 5-5-3-5 3 2-5-4-3h5z"/></svg>
+            <b>Daily Challenge</b><span id="dailyChallengeMenuSummary">15 waves · 250 coins</span>
         </button>
-
-        <button class="menu-card menu-card-endless" id="endlessButton" type="button">
-            <span class="menu-card-icon" aria-hidden="true">∞</span>
-            <span class="menu-card-copy">
-                <strong>ENDLESS</strong>
-                <span>See how long your crew can keep the chaos going.</span>
-            </span>
-            <span class="menu-card-cta">CHASE A HIGH SCORE <b aria-hidden="true">→</b></span>
+        <button id="endlessButton" style="--tone:#83dacf">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" d="M16 16L10 9H5L2 13V19L5 23H10L22 9H27L30 13V19L27 23H22Z"/></svg>
+            <b>Endless</b><span>Survive as long as you can</span>
         </button>
-
-        <button class="menu-card menu-card-sandbox" id="sandboxButton" type="button">
-            <span class="menu-card-icon" aria-hidden="true">✦</span>
-            <span class="menu-card-copy">
-                <strong>SANDBOX</strong>
-                <span>Experiment with the full roster and 50,000 starting scrap.</span>
-            </span>
-            <span class="menu-card-cta">TEST YOUR BUILD <b aria-hidden="true">→</b></span>
-        </button>
-
-        <button class="menu-card menu-card-shop" id="shopRecruitButton" type="button" aria-label="Shop and recruit survivors">
-            <span class="menu-card-icon" aria-hidden="true">＋</span>
-            <span class="menu-card-copy">
-                <strong>SHOP / RECRUIT</strong>
-                <span>Spend coins on gear or recruit new survivors.</span>
-            </span>
-            <span class="menu-card-cta">OPEN SHOP <b aria-hidden="true">→</b></span>
+        <button id="sandboxButton" style="--tone:#c4a6f7">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 9L16 2l14 7-14 7zM2 12l12 6v12L2 24zm16 6 12-6v12l-12 6z"/></svg>
+            <b>Sandbox</b><span>Full roster · 50,000 scrap</span>
         </button>
     </div>
-
-    <div class="menu-footer">
-        <span>WASTELAND DEFENSE // v0.90</span>
-        <span>BE NICE TO YOUR SQUAD. THEY HAVE GUNS.</span>
+    <div class="barracks">
+        <div class="available"><h3>Survivors</h3><span class="menu-crew-count"></span></div>
+        <div class="menu-crew-portraits" role="img" aria-label="Unlocked survivors"></div>
+        <button id="openLoadoutButton">Loadouts</button>
+        <button id="shopRecruitButton">Recruit <span aria-hidden="true">+</span></button>
     </div>
 </section>
+
+<dialog id="handbook" aria-labelledby="bookTitle">
+    <form method="dialog"><button aria-label="Close field guide">×</button></form>
+    <small>SAFEHOUSE &nbsp; / &nbsp; V0.90</small>
+    <h2 id="bookTitle">Field guide</h2>
+    <p>Protect the exit. Choose a survivor and place them beside the road. The gold trail shows which parts of the road they can hit. A bend often gives them a second shot.</p>
+    <p>Select a deployed survivor to upgrade or change targets. Between waves you can move them for free. Selling returns 75% of your investment.</p>
+    <div class="keys">
+        <span><kbd>1–6</kbd> Pick survivor</span><span><kbd>Space</kbd> Start / pause</span>
+        <span><kbd>U</kbd> Upgrade</span><span><kbd>M</kbd> Move</span>
+        <span><kbd>F</kbd> Cycle speed</span><span><kbd>Esc</kbd> Cancel</span>
+    </div>
+    <label><input type="checkbox" id="routeAssist"> Show route arrows</label>
+    <label><input type="checkbox" id="damageReadout"> Show damage numbers</label>
+    <label><input type="checkbox" id="quietFx"> Reduce motion</label>
+    <label><input type="checkbox" id="audioPref"> Sound effects</label>
+</dialog>
+
 
 <section id="loadoutScreen" class="loadout-screen" style="display: none;" aria-labelledby="loadoutTitle">
     <div class="loadout-panel">
@@ -375,7 +265,7 @@
                 </div>
                 <div class="profile-stat profile-stat-campaign">
                     <span>OPERATIONS CLEARED</span>
-                    <strong id="profileCampaignStat">0 / 6</strong>
+                    <strong id="profileCampaignStat">0 / 12</strong>
                 </div>
                 <div class="profile-stat profile-stat-endless">
                     <span>BEST ENDLESS WAVE</span>
@@ -498,7 +388,7 @@
         <div>
             <p class="menu-eyebrow">STORY ARCHIVE // CAMPAIGNS</p>
             <h2 id="campaignSelectTitle">PICK A CAMPAIGN</h2>
-            <p class="menu-description">Choose a story to see its operations. Your first route is ready to run.</p>
+            <p class="menu-description">Earn three stars per operation. Your best result stays on this device.</p>
         </div>
     </div>
 
@@ -513,26 +403,72 @@
             <span class="campaign-card-copy">
                 <span class="campaign-status">CAMPAIGN 01 // READY TO PLAY</span>
                 <strong>ROAD TO THE SAFE ZONE</strong>
-                <span class="campaign-description">Six operations. One very hopeful plan: get your crew somewhere with fewer spiders.</span>
+                <span class="campaign-description">Lead a convoy through the quarantine zone and power up the city gates.</span>
                 <span class="campaign-meta"><span>06 OPERATIONS</span><span>STORY MODE</span></span>
                 <span class="campaign-card-cta">VIEW THE OPERATIONS <span aria-hidden="true">→</span></span>
             </span>
         </button>
 
-        <article class="campaign-card campaign-card-locked" aria-label="More campaigns coming soon">
+        <button class="campaign-card underworld-campaign-card" id="underworldCampaignButton" type="button">
             <span class="campaign-card-art" aria-hidden="true">
+                <img class="campaign-card-map" id="underworldRoutePreview" alt="">
                 <span class="campaign-art-number">02</span>
-                <span class="campaign-art-label">ANOTHER ROAD AWAITS</span>
-                <span class="campaign-art-stamp">ROUTE NOT FOUND (YET)</span>
+                <span class="campaign-art-label">THE UNDERWORLD</span>
+                <span class="campaign-art-stamp">SIX OPERATIONS // INFERNAL DESCENT</span>
             </span>
             <span class="campaign-card-copy">
-                <span class="campaign-status">A LITTLE LATER</span>
-                <strong>MORE ROAD TRIPS</strong>
-                <span class="campaign-description">New stories and operations will show up here when they are ready.</span>
-                <span class="campaign-meta"><span>NEW ROUTES</span><span>COMING SOON</span></span>
-                <span class="campaign-card-cta">COMING SOON</span>
+                <span class="campaign-status">CAMPAIGN 02 // NEW ROUTE</span>
+                <strong>INTO THE FIRE</strong>
+                <span class="campaign-description">Trace a distress signal beneath the city and seal the breach.</span>
+                <span class="campaign-meta"><span>06 OPERATIONS</span><span>UNDERWORLD</span></span>
+                <span class="campaign-card-cta">DESCEND INTO THE UNDERWORLD <span aria-hidden="true">→</span></span>
             </span>
-        </article>
+        </button>
+    </div>
+</section>
+
+<section id="modeSelect" class="campaign-select mode-select" style="display: none;" aria-labelledby="modeSelectTitle">
+    <div class="level-select-header">
+        <button id="modeSelectBackButton" class="menu-button" type="button">&lt; MAIN MENU</button>
+        <div>
+            <p class="menu-eyebrow" id="modeSelectEyebrow">ENDLESS // MAP ARCHIVE</p>
+            <h2 id="modeSelectTitle">CHOOSE YOUR BATTLEFIELD</h2>
+            <p class="menu-description" id="modeSelectDescription">Select a region, then choose one of its six operations for your survival run.</p>
+        </div>
+    </div>
+
+    <div class="campaign-cards mode-cards">
+        <button class="campaign-card" id="outskirtsModeButton" type="button">
+            <span class="campaign-card-art" aria-hidden="true">
+                <img class="campaign-card-map" id="outskirtsModePreview" alt="">
+                <span class="campaign-art-number">01</span>
+                <span class="campaign-art-label">THE OUTSKIRTS</span>
+                <span class="campaign-art-stamp">SIX OPERATIONS // WASTELAND RUN</span>
+            </span>
+            <span class="campaign-card-copy">
+                <span class="campaign-status">REGION 01 // READY TO RUN</span>
+                <strong>THE OUTSKIRTS</strong>
+                <span class="campaign-description">Six familiar wasteland operations with a clean route into the long run.</span>
+                <span class="campaign-meta"><span>06 MAPS</span><span>WASTELAND</span></span>
+                <span class="campaign-card-cta">VIEW THE MAPS <span aria-hidden="true">→</span></span>
+            </span>
+        </button>
+
+        <button class="campaign-card underworld-campaign-card" id="underworldModeButton" type="button">
+            <span class="campaign-card-art" aria-hidden="true">
+                <img class="campaign-card-map" id="underworldModePreview" alt="">
+                <span class="campaign-art-number">02</span>
+                <span class="campaign-art-label">THE UNDERWORLD</span>
+                <span class="campaign-art-stamp">SIX OPERATIONS // INFERNAL DESCENT</span>
+            </span>
+            <span class="campaign-card-copy">
+                <span class="campaign-status">REGION 02 // NEW FRONTIER</span>
+                <strong>THE UNDERWORLD</strong>
+                <span class="campaign-description">Six infernal operations beneath the wasteland. The heat only gets worse.</span>
+                <span class="campaign-meta"><span>06 MAPS</span><span>UNDERWORLD</span></span>
+                <span class="campaign-card-cta">DESCEND INTO THE MAPS <span aria-hidden="true">→</span></span>
+            </span>
+        </button>
     </div>
 </section>
 
@@ -570,7 +506,7 @@
     <span class="endless-record" id="endlessRecord1">
     BEST WAVE: 0
 </span>
-            <span>Hold the road and survive the first wave.</span>
+            <span class="campaign-description">Hold the road and survive the first wave.</span>
 </button>
 
         <button class="level-card" id="level2Button" type="button">
@@ -585,7 +521,7 @@
     <span class="endless-record" id="endlessRecord2">
     BEST WAVE: 0
 </span>
-            <span>Secure the abandoned highway.</span>
+            <span class="campaign-description">Secure the abandoned highway.</span>
 </button>
 
         <button class="level-card" id="level3Button" type="button">
@@ -596,7 +532,7 @@
             <span class="endless-record" id="endlessRecord3">
     BEST WAVE: 0
 </span>
-            <span>Expect heavy swarms in contaminated territory.</span>
+            <span class="campaign-description">Expect heavy swarms in contaminated territory.</span>
         </button>
 
         <button class="level-card" id="level4Button" type="button">
@@ -607,7 +543,7 @@
             <span class="endless-record" id="endlessRecord4">
     BEST WAVE: 0
 </span>
-            <span>Pick your way through the remains of the city.</span>
+            <span class="campaign-description">Pick your way through the remains of the city.</span>
         </button>
 
         <button class="level-card" id="level5Button" type="button">
@@ -618,7 +554,7 @@
             <span class="endless-record" id="endlessRecord5">
     BEST WAVE: 0
 </span>
-            <span>Push through the industrial perimeter.</span>
+            <span class="campaign-description">Push through the industrial perimeter.</span>
         </button>
 
         <button class="level-card" id="level6Button" type="button">
@@ -629,7 +565,61 @@
             <span class="endless-record" id="endlessRecord6">
     BEST WAVE: 0
 </span>
-            <span>Reach the last known safe zone.</span>
+            <span class="campaign-description">Reach the wasteland’s heart and shut it down.</span>
+        </button>
+
+        <button class="level-card" id="level7Button" type="button">
+            <span class="level-number">LEVEL 07</span>
+            <img id="level7MapPreview" class="level-map-preview" alt="Level 7 map preview">
+            <strong>EMBER GATE</strong>
+            <span class="level-status">AVAILABLE</span>
+            <span class="endless-record" id="endlessRecord7">BEST WAVE: 0</span>
+            <span class="campaign-description">Cross the first breach before the flames spread.</span>
+        </button>
+
+        <button class="level-card" id="level8Button" type="button">
+            <span class="level-number">LEVEL 08</span>
+            <img id="level8MapPreview" class="level-map-preview" alt="Level 8 map preview">
+            <strong>CINDER TRENCH</strong>
+            <span class="level-status">AVAILABLE</span>
+            <span class="endless-record" id="endlessRecord8">BEST WAVE: 0</span>
+            <span class="campaign-description">Hold the line through the burning trench.</span>
+        </button>
+
+        <button class="level-card" id="level9Button" type="button">
+            <span class="level-number">LEVEL 09</span>
+            <img id="level9MapPreview" class="level-map-preview" alt="Level 9 map preview">
+            <strong>ASHEN CATHEDRAL</strong>
+            <span class="level-status">AVAILABLE</span>
+            <span class="endless-record" id="endlessRecord9">BEST WAVE: 0</span>
+            <span class="campaign-description">Survive the black smoke and relentless swarms.</span>
+        </button>
+
+        <button class="level-card" id="level10Button" type="button">
+            <span class="level-number">LEVEL 10</span>
+            <img id="level10MapPreview" class="level-map-preview" alt="Level 10 map preview">
+            <strong>INFERNO FOUNDRY</strong>
+            <span class="level-status">AVAILABLE</span>
+            <span class="endless-record" id="endlessRecord10">BEST WAVE: 0</span>
+            <span class="campaign-description">Break through the foundry where armor is born.</span>
+        </button>
+
+        <button class="level-card" id="level11Button" type="button">
+            <span class="level-number">LEVEL 11</span>
+            <img id="level11MapPreview" class="level-map-preview" alt="Level 11 map preview">
+            <strong>BONE ORCHARD</strong>
+            <span class="level-status">AVAILABLE</span>
+            <span class="endless-record" id="endlessRecord11">BEST WAVE: 0</span>
+            <span class="campaign-description">The dead are moving; keep the road clear.</span>
+        </button>
+
+        <button class="level-card" id="level12Button" type="button">
+            <span class="level-number">LEVEL 12</span>
+            <img id="level12MapPreview" class="level-map-preview" alt="Level 12 map preview">
+            <strong>THRONE OF FLAME</strong>
+            <span class="level-status">AVAILABLE</span>
+            <span class="endless-record" id="endlessRecord12">BEST WAVE: 0</span>
+            <span class="campaign-description">Reach the underworld’s heart and shut it down.</span>
         </button>
     </div>
 </section>
@@ -652,6 +642,14 @@
 
     </div>
 
+    <div id="orders" hidden>
+        <div class="contractBoss"><img id="bossImage" alt=""><div><b id="ordersText"></b><small id="bossIntel"></small></div></div>
+        <div><b>★ Clear &nbsp; ★ 70+ HP</b><small>★ <span id="ordersBonus"></span></small></div>
+        <div><label for="missionDifficulty">Difficulty</label> <select id="missionDifficulty">
+            <option value="story">Story</option><option value="standard" selected>Standard</option><option value="veteran">Veteran</option>
+        </select><small id="budget"></small></div>
+        <p id="difficultyHint"></p>
+    </div>
     <div id="deploymentLoadoutBar" class="deployment-loadout-bar" hidden>
             <div class="deployment-loadout-heading">
                 <p class="menu-eyebrow">SAVED LOADOUTS</p>
@@ -725,7 +723,7 @@
                 
 <img
     class="survivor-portrait-placeholder"
-    src="Images/model-portraits/Cody.png"
+    src="Images/model-portraits/Cody-model.png"
     alt="Cody's portrait"
 >
 
@@ -857,6 +855,7 @@
     <div class="game-over-panel">
         <p class="menu-eyebrow">OPERATION SECURED // SAFE ZONE</p>
         <h2 id="victoryTitle">OPERATION COMPLETE</h2>
+        <div id="medals" hidden><b id="medalStars"></b><span id="medalDetails"></span></div>
         <p id="victoryMessage">The route is secure. Your squad held the line.</p>
         <p class="run-recap-heading">FINAL RESULTS</p>
         <div class="run-recap" role="group" aria-label="Final results">
@@ -890,6 +889,7 @@
             <button id="submitVictoryDailyScoreButton" type="button">SUBMIT TO DAILY LEADERBOARD</button>
             <p id="victoryDailyScoreNotice" role="status" aria-live="polite"></p>
         </div>
+        <button type="button" id="nextOperation" class="menu-button" hidden>NEXT OPERATION →</button>
         <button id="returnFromVictoryButton" class="menu-button" type="button">RETURN TO MENU</button>
     </div>
 </section>
@@ -944,8 +944,9 @@
     </div>
 </section>
 
-<main class="game-layout">
+<main class="game-layout" id="battleStation" style="display:none">
     <section class="battlefield">
+        <div class="pauseTag" hidden>PAUSED</div>
         <canvas id="gameCanvas" width="960" height="540" aria-label="Battlefield. Choose a survivor from the roster, then tap an open position or drag one onto the field to deploy."></canvas>
         <div id="insufficientScrapToast" class="wave-complete-toast insufficient-scrap-toast" role="status" aria-live="polite" aria-atomic="true" aria-hidden="true">
             <span class="wave-complete-mark" aria-hidden="true">!</span>
@@ -961,9 +962,15 @@
         <p id="dialogueText"></p>
         <button id="dialogueContinue" type="button">CONTINUE ▼</button>
     </div>
+    </div>
     </section>
 
+    <section class="fieldDock">
+        <div class="dockLine"><b id="inGameRosterCount"></b><span id="fieldNote" role="status">Choose a survivor to deploy.</span></div>
+        <div id="inGameSurvivorList"></div>
+    </section>
     <aside class="control-panel">
+        <div class="mission"><b id="regionName"></b><span id="runMode"></span></div>
         <!-- HEALTH, SCRAP AND WAVE GRID -->
         <div class="stat-grid">
             <div class="stat-box health-stat">
@@ -997,7 +1004,7 @@
                 PAUSE
             </button>
 
-<button id="startOverButton" class="menu-button" type="button" title="Start over from Wave 1">
+<button id="startOverButton" class="menu-button" type="button" title="Start over from Wave 1" aria-label="Restart operation">
     ↶ START OVER
 </button>
 
@@ -1012,6 +1019,11 @@
 
         </div>
 
+        <div class="progressHud">
+            <div><strong id="progressTitle">PREPARATION</strong><b id="liveCount"></b></div>
+            <div class="progressTrack"><div id="progressFill"></div></div>
+            <div><span id="groupCount"></span><span id="runKills"></span></div>
+        </div>
         <div class="wave-preview" id="wavePreview">
             <div class="wave-preview-header">
                 <span>NEXT WAVE</span>
@@ -1043,11 +1055,10 @@
             </button>
         </div>
 
-        <div class="roster-heading">
-            <h2>SURVIVOR ROSTER</h2>
-            <span id="inGameRosterCount">0 UNITS</span>
-        </div>
+        
 
+        <div id="bossGauge" hidden><b></b><progress max="100" value="100" aria-label="Boss health"></progress></div>
+        <div id="contract" hidden><b id="contractTitle"></b><span id="contractText"></span><small id="contractScore"></small></div>
         <div class="survivor-details" id="survivorDetailsPanel" hidden aria-hidden="true" style="display: none;">
             <div class="survivor-details-header">
                 <img
@@ -1107,7 +1118,7 @@
                     <span>TARGETING</span>
                     <small>Choose which hostile this survivor prioritizes.</small>
                 </div>
-                <select id="survivorTargetPrioritySelect">
+                <select id="survivorTargetPrioritySelect" aria-label="Target priority">
                     <option value="first">FIRST / EXIT</option>
                     <option value="closest">CLOSEST</option>
                     <option value="strongest">STRONGEST</option>
@@ -1125,9 +1136,7 @@
 
         </div>
 
-        <div class="survivor-list" id="inGameSurvivorList">
-            <!-- Selected survivors will appear here -->
-        </div>
+        
 
         <div class="deployment-note"></div>
 
@@ -1144,24 +1153,15 @@
     </span>
 </div>
 
+<script src="safehouse.js"></script>
 <script src="supabase-config.js?v=20261023-02"></script>
 <script src="balance-profile.js?v=2"></script>
-<script>
-(() => {
-    const loadGame = () => {
-        const gameScript = document.createElement("script");
-        gameScript.src = `game.js?v=${Date.now()}`;
-        document.body.append(gameScript);
-    };
-    const customScript = document.createElement("script");
-    customScript.src = `custom-survivors.js?v=${Date.now()}`;
-    customScript.addEventListener("load", loadGame, { once: true });
-    customScript.addEventListener("error", () => {
-        window.WD_CUSTOM_SURVIVORS = [];
-        loadGame();
-    }, { once: true });
-    document.head.append(customScript);
-})();
-</script>
+<script src="custom-survivors.js?v=frontier1"></script>
+<script src="scenery.js?v=1"></script>
+<script src="campaign.js?v=1"></script>
+<script src="field.js?v=1"></script>
+<script src="operations.js?v=1"></script>
+<script src="animations.js?v=2"></script>
+<script src="game.js?v=frontier4"></script>
 </body>
 </html>

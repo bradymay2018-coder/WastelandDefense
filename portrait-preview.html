@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Wasteland Defense // Portrait Preview</title>
+  <style>
+    :root { color-scheme: dark; --ink:#e8e4ea; --muted:#a7a2b0; --gold:#efbd5c; --panel:#1d1d25; --line:#4d4a58; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:radial-gradient(circle at 20% 0%,#25212d,#0e0f14 65%); color:var(--ink); font-family:Consolas,monospace; padding:44px 22px; }
+    main { max-width:980px; margin:auto; }
+    .eyebrow { color:var(--gold); letter-spacing:.18em; font-size:12px; }
+    h1 { margin:10px 0 8px; font-size:clamp(28px,5vw,48px); letter-spacing:.08em; }
+    .intro { color:var(--muted); max-width:700px; line-height:1.6; margin:0 0 30px; }
+    .preview-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+    .card { background:rgba(29,29,37,.92); border:1px solid var(--line); border-top:3px solid var(--gold); padding:14px; box-shadow:0 8px 0 rgba(0,0,0,.22); }
+    .name { margin:0 0 12px; font-size:16px; letter-spacing:.08em; }
+    .compare { display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:end; }
+    .label { color:var(--muted); font-size:10px; letter-spacing:.08em; margin-bottom:6px; }
+    .portrait { width:100%; aspect-ratio:1; border:1px solid #696472; background:#16171d; display:grid; place-items:center; overflow:hidden; }
+    .portrait img { width:100%; height:100%; image-rendering:pixelated; image-rendering:crisp-edges; }
+    /* Keep the face in frame: the source sprites are full-body 32px models, so
+       this deliberately crops from the top of the sprite through the shoulders. */
+    .model-crop { position:relative; display:block; }
+    .model-crop img { position:absolute; width:220%; height:220%; max-width:none; max-height:none; left:50%; top:-5%; transform:translateX(-50%); }
+    .caption { color:var(--muted); font-size:10px; margin-top:8px; line-height:1.35; }
+    .note { margin-top:26px; padding:14px 16px; border-left:3px solid #8bd5c0; background:rgba(139,213,192,.08); color:#c9d9d5; line-height:1.5; font-size:12px; }
+    @media (max-width:700px) { body{padding:28px 14px;} .preview-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
+    @media (max-width:440px) { .preview-grid{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">WASTELAND DEFENSE // ART DIRECTION</div>
+    <h1>PORTRAIT STYLE PREVIEW</h1>
+    <p class="intro">A side-by-side look at the current square portraits and a shoulder-up crop of each in-game character model. The live game portraits are unchanged.</p>
+    <section class="preview-grid" aria-label="Portrait comparisons">
+      <article class="card"><h2 class="name">MASON</h2><div class="compare"><div><div class="label">CURRENT</div><div class="portrait"><img src="Images/Mason.png" alt="Mason current portrait"></div></div><div><div class="label">MODEL CROP</div><div class="portrait model-crop"><img src="Images/Masonchar.png" alt="Mason shoulder-up model"></div></div></div><div class="caption">Handgun // dependable sidearm</div></article>
+      <article class="card"><h2 class="name">JAMES</h2><div class="compare"><div><div class="label">CURRENT</div><div class="portrait"><img src="Images/James.png" alt="James current portrait"></div></div><div><div class="label">MODEL CROP</div><div class="portrait model-crop"><img src="Images/Jameschar.png" alt="James shoulder-up model"></div></div></div><div class="caption">Flamethrower // damage over time</div></article>
+      <article class="card"><h2 class="name">CODY</h2><div class="compare"><div><div class="label">CURRENT</div><div class="portrait"><img src="Images/Cody.png" alt="Cody current portrait"></div></div><div><div class="label">MODEL CROP</div><div class="portrait model-crop"><img src="Images/Codychar.png" alt="Cody shoulder-up model"></div></div></div><div class="caption">Grenade launcher // area damage</div></article>
+      <article class="card"><h2 class="name">BRITNEY</h2><div class="compare"><div><div class="label">CURRENT</div><div class="portrait"><img src="Images/Britney.png" alt="Britney current portrait"></div></div><div><div class="label">MODEL CROP</div><div class="portrait model-crop"><img src="Images/Britneychar.png" alt="Britney shoulder-up model"></div></div></div><div class="caption">Sniper rifle // precise heavy hits</div></article>
+      <article class="card"><h2 class="name">ZACH</h2><div class="compare"><div><div class="label">CURRENT</div><div class="portrait"><img src="Images/Zach.png" alt="Zach current portrait"></div></div><div><div class="label">MODEL CROP</div><div class="portrait model-crop"><img src="Images/Zachchar.png" alt="Zach shoulder-up model"></div></div></div><div class="caption">SMG // rapid close-range fire</div></article>
+      <article class="card"><h2 class="name">BRADY T.</h2><div class="compare"><div><div class="label">CURRENT</div><div class="portrait"><img src="Images/Brady.png" alt="Brady current portrait"></div></div><div><div class="label">MODEL CROP</div><div class="portrait model-crop"><img src="Images/Bradychar.png" alt="Brady shoulder-up model"></div></div></div><div class="caption">Shotgun // powerful hit</div></article>
+    </section>
+    <div class="note">This is only a visual preview. Nothing in the main menu, profile, or game has been replaced yet.</div>
+  </main>
+</body>
+</html>
