@@ -3,7 +3,7 @@ const fieldUI = (() => {
     const byId = id => document.getElementById(id);
     const book = byId("handbook");
     const settingsKey = "wastelandDefense.fieldOptions.v1";
-    const options = {music:true, routeAssist:true, damageReadout:true, quietFx:matchMedia("(prefers-reduced-motion: reduce)").matches};
+    const options = {tactical:true,splatter:true,music:true, routeAssist:true, damageReadout:true, quietFx:matchMedia("(prefers-reduced-motion: reduce)").matches};
     try {
         const saved = JSON.parse(localStorage.getItem(settingsKey));
         for (const key in options) if (typeof saved?.[key] === "boolean") options[key] = saved[key];
@@ -32,7 +32,7 @@ const fieldUI = (() => {
     };
     document.addEventListener("visibilitychange",()=>{ if(document.hidden) safePause(); });
     document.addEventListener("keydown",event=>{
-        if(event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || book.open ||
+        if(event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || book.open || byId("outpost").open ||
            event.target.closest("input,textarea,select,[contenteditable=true]") ||
            byId("restartConfirm").offsetWidth || byId("returnMenuConfirm").offsetWidth) return;
         const key = event.key.toLowerCase();
@@ -66,9 +66,10 @@ const fieldUI = (() => {
     };
     let lastTick=0, lastPhase="", lastFraction=-1;
     function reset(){
-        const region=gameMode==="daily"?"outskirts":campaignSeries;
+        const region=campaignSeries;
         setText("regionName",campaignSeriesCards[region][currentLevel-1][0]);
-        setText("runMode",gameMode.toUpperCase());
+        setText("runMode",northPole.active()?"NORTH POLE / "+currentLevel+" OF "+operations.polar.length:
+            gameMode==="daily" ? "DAILY / "+activeDailyChallenge.contract.title.toUpperCase() : gameMode.toUpperCase());
         setText("fieldNote","Choose a survivor, then place them off the road.");
         byId("battleStation").classList.toggle("inferno",region==="underworld");
         lastPhase="";
@@ -81,6 +82,7 @@ const fieldUI = (() => {
         if(lastPhase===phase && now-lastTick<100)return;
         lastTick=now;
         lastPhase=phase;
+        if(gameMode==="daily"&&activeDailyChallenge)dailyOps.update(activeDailyChallenge,currentWave);
         pauseTag.hidden=!gamePaused;
         const boss = enemies.find(enemy=>enemy.isWaveBoss || enemy.isMiniBoss);
         bossGauge.hidden = !boss;
@@ -120,7 +122,7 @@ const fieldUI = (() => {
             isSurvivorFootprintOnRoad(mouseX,mouseY)?"Keep the road clear":
             survivors.some(s=>s!==moving && Math.hypot(s.x-mouseX,s.y-mouseY)<survivorPlacementMinimumDistance)?"Too close to squad":
             !moving && scrap<survivorCosts[type]?"Need more scrap":"";
-        return {x:mouseX,y:mouseY,type,range:getSurvivorStats(moving||type).range,reason};
+        return {x:mouseX,y:mouseY,type,range:getSurvivorStats(moving||ledger.preview(type)).range,reason};
     }
     function route(){
         const ghost=preview();

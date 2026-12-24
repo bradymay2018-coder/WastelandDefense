@@ -107,7 +107,8 @@ const soundscape = (() => {
     function music(t){
         if(t<nextBeat-.085)return;
         const at=Math.max(t,nextBeat),n=beat%16;
-        const root=[73.42,55,65.41,49][Math.floor(beat/16)%4];
+        const threat=playerHealth<=30||enemies.length>14;
+        const root=(campaignSeries==="underworld"?[55,58.27,49,41.2]:[73.42,55,65.41,49])[Math.floor(beat/16)%4];
         const slow=[1,1.5,2,2.4,2,1.5,1.333,1.5];
         const freq=root*slow[Math.floor(n/2)];
         if(n%4===0){
@@ -121,7 +122,8 @@ const soundscape = (() => {
         if(n%4===0||(bossWave&&n%4===2))tone(115,37,at,.23,.057,score);
         if(n===4||n===12)rush(1500,at,.13,.054,score);
         if(bossWave && n%2)rush(5800,at,.058,.026,score);
-        nextBeat=at+(bossWave ? .148 : .211);beat++;
+        if(threat && n%2===1)tone(root*2,root,at,.14,.023,score,"triangle");
+        nextBeat=at+(bossWave ? .148 : threat ? .174 : .211);beat++;
     }
     function tick(){
         if(!bed)return;
@@ -150,5 +152,12 @@ const soundscape = (() => {
     document.addEventListener("pointerdown",()=>{if(gameRunning&&!gameAudioMuted&&!bed)open();});
     // Browsers can stop animation callbacks as soon as a tab is hidden.
     document.addEventListener("visibilitychange",tick);
-    return {open,reset,wave,warning,weapon,blast,tick,victory};
+    function cue(action){
+        if(!open())return;
+        const t=audio.currentTime;
+        const pitch=action==="sell"?520:310;
+        tone(pitch,pitch,t,.09,.041,bed,"triangle");
+        tone(pitch,pitch*(action==="sell" ? .6:1.6),t+.065,.18,.038,bed,"triangle");
+    }
+    return {open,reset,wave,warning,weapon,blast,tick,victory,cue};
 })();

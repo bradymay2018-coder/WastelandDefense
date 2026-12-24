@@ -12717,9 +12717,30 @@ main.game-layout > .control-panel {
 
 .leaderboard-map-tabs {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: max-content repeat(6, minmax(0, 1fr));
     gap: 8px;
     padding-bottom: 18px;
+}
+
+.leaderboard-region {
+    align-self: center;
+    padding: 4px 8px 4px 10px;
+    border-left: 3px solid currentColor;
+    font: bold 10px Consolas, "Courier New", monospace;
+    letter-spacing: 1px;
+    color: #edbd7a;
+}
+
+.leaderboard-region.underworld,
+.leaderboard-region.underworld ~ .leaderboard-map-tab > span {
+    color: #ff9976;
+}
+
+.leaderboard-region.underworld ~ .leaderboard-map-tab.is-active {
+    background: #402822;
+    border-color: #e88b66;
+    box-shadow: inset 3px 0 #ff9976;
+    color: #ffdbcc;
 }
 
 .leaderboard-map-tab {
@@ -12737,7 +12758,9 @@ main.game-layout > .control-panel {
     font: 700 9px Consolas, "Courier New", monospace;
     letter-spacing: 0.75px;
     text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
+    line-height: 1.35;
+    text-align: left;
     cursor: pointer;
     transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
 }
@@ -12989,11 +13012,17 @@ main.game-layout > .control-panel {
     letter-spacing: 1.15px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
     .leaderboard-map-tabs {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
+    .leaderboard-region {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 900px) {
     .leaderboard-panel {
         min-height: min(820px, calc(100vh - 86px));
     }

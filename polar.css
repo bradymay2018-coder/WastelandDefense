@@ -1,0 +1,38 @@
+#polarRibbon[hidden],#polarCampaignButton[hidden],#polarPrize[hidden],#victoryScreen.polarWin .victory-coin-reward{display:none!important}
+#mainMenu .routes #campaignButton:has(#polarRibbon:not([hidden])){border-color:#7dc7bc;background:linear-gradient(130deg,#214842,#152631 92%)}
+#mainMenu #campaignButton #polarRibbon{
+    display:block;position:static;order:5;margin:5px 0 0;padding:5px 8px;max-width:100%;
+    background:#923043;border-left:3px solid #ffdc83;box-shadow:0 2px #111c22;
+    font:800 clamp(10px,.88vw,12px)/1.28 var(--mono);color:#fff6db;
+    white-space:normal;letter-spacing:.03em;text-transform:uppercase;text-align:left
+}
+#polarCampaignButton{
+    display:flex;align-items:center;justify-content:flex-start;gap:20px;align-self:center;
+    width:min(930px,100%);max-width:100%;height:auto;padding:14px 22px 14px 14px;margin:18px auto 0;
+    background:linear-gradient(106deg,#15283c,#163b40 70%,#152233);border:1px solid #76baa9;
+    border-radius:7px;color:#efffff;text-align:left;font:14px/1.45 var(--mono);text-transform:none;
+    white-space:normal;cursor:pointer;box-shadow:0 4px #0b111d
+}
+#polarCampaignButton:hover,#polarCampaignButton:focus-visible{border-color:#ffd07d;filter:brightness(1.1)}
+#polarArt{display:block;width:32%;height:auto;image-rendering:pixelated;border-radius:3px}
+.polarInfo{display:grid;gap:3px;flex:1;min-width:0}
+.polarInfo small,.polarInfo b{color:#ffd684;font:bold 11px/1.35 var(--mono);letter-spacing:.06em}
+.polarInfo strong{font:900 25px var(--display);text-transform:uppercase;letter-spacing:1px}
+.polarInfo b{color:#91f1dc;margin-top:4px}
+.polarAvatar,body[data-career-frame="3"] :is(#profilePortraitPreview,#profileButtonPortrait){
+    box-sizing:border-box;image-rendering:pixelated;border:7px solid transparent!important;
+    border-image:url("frostlight.svg") 10 fill / 16% / 0 stretch!important;background-color:#142032
+}
+body[data-career-frame="3"] #profileButtonPortrait{border-width:3px!important}
+.polarAvatar{display:block;width:76px;height:76px;flex:none}
+.polarAvatar img{display:block;width:100%;height:100%;object-fit:contain}
+#polarPrize,.polarAward{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;border:1px solid #538c8c;border-radius:6px;background:#142e37;color:#ffdf9a;font:700 14px var(--mono)}
+.polarAward{margin-top:14px}
+#polarPrize button{width:auto;min-width:0;padding:9px 14px;color:#10212c;background:#9fe9d7;font:bold 14px var(--mono);cursor:pointer;border:0;border-radius:4px}
+#levelSelect .level-card:disabled,#campaignRoute button:disabled{filter:saturate(.4);opacity:.65;cursor:default}
+@media(max-width:720px){
+    #polarCampaignButton{padding:12px;gap:10px;font-size:12px}
+    #polarArt{display:none}
+    .polarAvatar{width:58px;height:58px}
+    .polarInfo strong{font-size:20px}
+}

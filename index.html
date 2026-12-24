@@ -6,8 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wasteland Defense</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
-    <link rel="stylesheet" href="style.css?v=20261026-09">
+    <link rel="stylesheet" href="style.css?v=20261223-01">
     <link rel="stylesheet" href="frontier.css?v=5">
+    <link rel="stylesheet" href="outpost.css?v=5">
+    <link rel="stylesheet" href="compound.css?v=3">
+    <link rel="stylesheet" href="polar.css?v=1">
 </head>
 <body>
 
@@ -60,6 +63,7 @@
 </header>
 
 
+<div id="awardToast" role="status" hidden></div>
 <section id="mainMenu" aria-labelledby="mainMenuTitle">
     <div class="vista">
         <canvas id="dusk" width="544" height="150" aria-hidden="true"></canvas>
@@ -67,13 +71,20 @@
             <span class="radio-tag" id="mainMenuGreeting">HEY, DEFENDER!</span>
             <h2 id="mainMenuTitle" aria-label="Wasteland Defense"><canvas id="logoArt" width="236" height="72" aria-hidden="true">Wasteland Defense</canvas></h2>
             <p>Recruit survivors. Hold the road.</p>
+            <span id="watchTitle" hidden></span>
         </div>
+        <nav id="baseStations" aria-label="Safehouse stations">
+            <button id="cabinetButton" type="button">Trophies</button>
+            <button id="honorsButton" type="button">Awards</button>
+            <button id="rangeButton" type="button">Range</button>
+        </nav>
     </div>
     <div class="strip-heading"><h3>Choose a mode</h3><i></i><span>V0.90 &nbsp; / &nbsp; SAFEHOUSE</span></div>
     <div class="routes">
         <button id="campaignButton" style="--tone:#ffc064">
+            <span id="polarRibbon" hidden>Limited-time Christmas event</span>
             <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 30V2h3v2h9v2h11l-4 6 4 6H16v-2H8v14z"/><path fill="#583c28" d="M15 6h2v10h-2z"/></svg>
-            <b>Campaign</b><span>Two regions, 12 operations</span>
+            <b>Campaign</b><span id="campaignSummary">Two regions, 12 operations</span>
         </button>
         <button id="dailyChallengeButton" style="--tone:#ff896a">
             <svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M3 5h5V2h4v3h8V2h4v3h5v24H3zm3 7v14h20V12z"/><path d="M16 12l2 5h5l-4 3 2 5-5-3-5 3 2-5-4-3h5z"/></svg>
@@ -91,6 +102,7 @@
     <div class="barracks">
         <div class="available"><h3>Survivors</h3><span class="menu-crew-count"></span></div>
         <div class="menu-crew-portraits" role="img" aria-label="Unlocked survivors"></div>
+        <button id="careerButton">Career</button>
         <button id="openLoadoutButton">Loadouts</button>
         <button id="shopRecruitButton">Recruit <span aria-hidden="true">+</span></button>
     </div>
@@ -110,8 +122,25 @@
     <label><input type="checkbox" id="routeAssist"> Show route arrows</label>
     <label><input type="checkbox" id="damageReadout"> Show damage numbers</label>
     <label><input type="checkbox" id="quietFx"> Reduce motion</label>
+    <label>Christmas theme
+        <select id="snowTheme">
+            <option value="auto">Auto (December)</option>
+            <option value="on">Always on</option>
+            <option value="off">Off</option>
+        </select>
+    </label>
     <label><input type="checkbox" id="audioPref"> Master sound</label>
     <label><input type="checkbox" id="music"> Dynamic music</label>
+    <label><input type="checkbox" id="splatter"> Pixel blood effects</label>
+    <label><input type="checkbox" id="tactical"> Tactical rules for the next Campaign or Sandbox run</label>
+    <p>Place partners within 155 pixels for bonus damage. Tap the green supply crate every third wave. Mines go on the road. Airstrikes target anywhere during combat.</p>
+    <p>Controller / D-pad cycles buttons, A selects, B cancels. Move the cursor with the left stick, use bumpers to select a survivor, Y to upgrade and Start to launch or pause.</p>
+</dialog>
+<dialog id="outpost" aria-labelledby="outpostTitle">
+    <header><div><small id="outpostKicker"></small><h2 id="outpostTitle"></h2></div><button id="outpostClose" aria-label="Close">X</button></header>
+    <nav id="outpostTabs"></nav>
+    <div id="outpostContent"></div>
+    <footer><span id="syncState"></span><span>WASTELAND DEFENSE &nbsp; // &nbsp; HQ</span></footer>
 </dialog>
 
 
@@ -196,6 +225,7 @@
             <div class="profile-emblem" aria-hidden="true">
                 <img id="profilePortraitPreview" src="Images/model-portraits/Mason.png" alt="">
                 <small id="profilePortraitLabel">MASON</small>
+                <small id="profileHonor" hidden></small>
             </div>
         </div>
 
@@ -351,12 +381,20 @@
         </div>
 
         <div class="leaderboard-map-tabs" role="tablist" aria-label="Endless map">
+            <span class="leaderboard-region" aria-hidden="true">OUTSKIRTS</span>
             <button class="leaderboard-map-tab is-active" type="button" role="tab" data-leaderboard-map="1" aria-selected="true"><span>01</span> OUTSKIRTS</button>
             <button class="leaderboard-map-tab" type="button" role="tab" data-leaderboard-map="2" aria-selected="false"><span>02</span> HIGHWAY</button>
             <button class="leaderboard-map-tab" type="button" role="tab" data-leaderboard-map="3" aria-selected="false"><span>03</span> DEAD ZONE</button>
             <button class="leaderboard-map-tab" type="button" role="tab" data-leaderboard-map="4" aria-selected="false"><span>04</span> RUINS</button>
             <button class="leaderboard-map-tab" type="button" role="tab" data-leaderboard-map="5" aria-selected="false"><span>05</span> INDUSTRIAL</button>
             <button class="leaderboard-map-tab" type="button" role="tab" data-leaderboard-map="6" aria-selected="false"><span>06</span> SAFE ZONE</button>
+            <span class="leaderboard-region underworld" aria-hidden="true">UNDERWORLD</span>
+            <button class="leaderboard-map-tab" type="button" role="tab" data-leaderboard-map="7" aria-selected="false"><span>07</span> EMBER GATE</button>
+            <button class="leaderboard-map-tab" type="button" role="tab" data-leaderboard-map="8" aria-selected="false"><span>08</span> CINDER TRENCH</button>
+            <button class="leaderboard-map-tab" type="button" role="tab" data-leaderboard-map="9" aria-selected="false"><span>09</span> ASHEN CATHEDRAL</button>
+            <button class="leaderboard-map-tab" type="button" role="tab" data-leaderboard-map="10" aria-selected="false"><span>10</span> INFERNO FOUNDRY</button>
+            <button class="leaderboard-map-tab" type="button" role="tab" data-leaderboard-map="11" aria-selected="false"><span>11</span> BONE ORCHARD</button>
+            <button class="leaderboard-map-tab" type="button" role="tab" data-leaderboard-map="12" aria-selected="false"><span>12</span> THRONE OF FLAME</button>
         </div>
 
         <div id="leaderboardNotice" class="leaderboard-notice" role="status" aria-live="polite"></div>
@@ -393,6 +431,16 @@
         </div>
     </div>
 
+    <button id="polarCampaignButton" hidden type="button">
+        <canvas id="polarArt" width="186" height="78" aria-hidden="true"></canvas>
+        <span class="polarInfo">
+            <small>CHRISTMAS 2026 &nbsp; / &nbsp; ENDS DEC 31 AT 23:59 UTC</small>
+            <strong>North Pole</strong>
+            <span>Clear all five operations on any difficulty to earn the Frostlight profile border.</span>
+            <b id="polarProgress"></b>
+        </span>
+        <span class="polarAvatar"><img id="polarPortrait" src="Images/model-portraits/Mason.png" alt=""></span>
+    </button>
     <div class="campaign-cards">
         <button class="campaign-card" id="outskirtsCampaignButton" type="button">
             <span class="campaign-card-art" aria-hidden="true">
@@ -442,9 +490,6 @@
         <button class="campaign-card" id="outskirtsModeButton" type="button">
             <span class="campaign-card-art" aria-hidden="true">
                 <img class="campaign-card-map" id="outskirtsModePreview" alt="">
-                <span class="campaign-art-number">01</span>
-                <span class="campaign-art-label">THE OUTSKIRTS</span>
-                <span class="campaign-art-stamp">SIX OPERATIONS // WASTELAND RUN</span>
             </span>
             <span class="campaign-card-copy">
                 <span class="campaign-status">REGION 01 // READY TO RUN</span>
@@ -458,9 +503,6 @@
         <button class="campaign-card underworld-campaign-card" id="underworldModeButton" type="button">
             <span class="campaign-card-art" aria-hidden="true">
                 <img class="campaign-card-map" id="underworldModePreview" alt="">
-                <span class="campaign-art-number">02</span>
-                <span class="campaign-art-label">THE UNDERWORLD</span>
-                <span class="campaign-art-stamp">SIX OPERATIONS // INFERNAL DESCENT</span>
             </span>
             <span class="campaign-card-copy">
                 <span class="campaign-status">REGION 02 // NEW FRONTIER</span>
@@ -492,6 +534,7 @@
         </div>
     </div>
 
+    <div id="campaignRoute" hidden></div>
     <div class="level-cards">
         <button class="level-card" id="level1Button" type="button">
     <span class="level-number">LEVEL 01</span>
@@ -637,8 +680,6 @@
             <h2 id="deploymentTitle">PICK YOUR SQUAD</h2>
             <p class="deployment-location" id="deploymentLocation">CHOOSE YOUR OPERATION</p>
             <p class="deployment-subtitle">Pick the survivors you want to bring. Tap a card again to swap them out.</p>
-            <p id="dailyChallengeDetails" class="daily-challenge-details" hidden></p>
-            <p id="dailyChallengeModifiers" class="daily-challenge-modifiers" hidden></p>
         </div>
 
     </div>
@@ -661,11 +702,17 @@
     </div>
 
     <figure id="dailyChallengeMapPanel" class="daily-challenge-map-preview" hidden>
-        <img id="dailyChallengeMapPreview" alt="Map layout for today's Daily Challenge">
-        <figcaption>
-            <span>DAILY ROUTE PREVIEW</span>
+        <div class="daily-route">
+            <img id="dailyChallengeMapPreview" alt="Map layout for today's Daily Challenge">
+            <div id="dailyChallengeRegion"></div>
             <strong id="dailyChallengeMapName"></strong>
-            <small>Today's challenge map</small>
+        </div>
+        <figcaption>
+            <div class="daily-final">WAVE 15 &nbsp;/&nbsp; <b id="dailyFinale"></b></div>
+            <div id="dailyChallengeDetails"></div>
+            <div id="dailyChallengeModifiers"></div>
+            <div class="daily-task"><b id="dailyTaskName"></b><div id="dailyTask"></div></div>
+            <div id="dailyGuests"></div>
         </figcaption>
     </figure>
 
@@ -803,6 +850,7 @@
         </p>
         <strong id="finalWaveDisplay">WAVE REACHED: 1</strong>
 
+        <button class="openReport" type="button">DAMAGE REPORT</button>
         <p class="run-recap-heading">RUN RECAP</p>
         <div class="run-recap" role="group" aria-label="Run recap">
             <div class="run-recap-stat">
@@ -858,6 +906,7 @@
         <h2 id="victoryTitle">OPERATION COMPLETE</h2>
         <div id="medals" hidden><b id="medalStars"></b><span id="medalDetails"></span></div>
         <p id="victoryMessage">The route is secure. Your squad held the line.</p>
+        <button class="openReport" type="button">DAMAGE REPORT</button>
         <p class="run-recap-heading">FINAL RESULTS</p>
         <div class="run-recap" role="group" aria-label="Final results">
             <div class="run-recap-stat">
@@ -886,6 +935,7 @@
             </span>
             <span class="victory-coin-total">WALLET <strong id="victoryCoinsTotal">100</strong></span>
         </div>
+        <div id="polarPrize" hidden role="status"></div>
         <div id="victoryDailyScoreSubmission" class="daily-score-submission" hidden>
             <button id="submitVictoryDailyScoreButton" type="button">SUBMIT TO DAILY LEADERBOARD</button>
             <p id="victoryDailyScoreNotice" role="status" aria-live="polite"></p>
@@ -968,6 +1018,7 @@
 
     <section class="fieldDock">
         <div class="dockLine"><b id="inGameRosterCount"></b><span id="fieldNote" role="status">Choose a survivor to deploy.</span></div>
+        <div class="orderBar"><button id="dpsMeter" title="Live combat report">0 DPS</button><span id="orderWeather"></span><button id="mineOrder">MINE</button><button id="airOrder">STRIKE</button></div>
         <div id="inGameSurvivorList"></div>
     </section>
     <aside class="control-panel">
@@ -1154,18 +1205,32 @@
     </span>
 </div>
 
-<script src="safehouse.js"></script>
+<script src="safehouse.js?v=2"></script>
 <script src="supabase-config.js?v=20261023-02"></script>
 <script src="balance-profile.js?v=2"></script>
 <script src="custom-survivors.js?v=frontier1"></script>
-<script src="scenery.js?v=5"></script>
-<script src="campaign.js?v=1"></script>
-<script src="field.js?v=5"></script>
-<script src="operations.js?v=5"></script>
-<script src="soundscape.js?v=1"></script>
-<script src="presentation.js?v=1"></script>
-<script src="models.js?v=1"></script>
-<script src="animations.js?v=3"></script>
-<script src="game.js?v=frontier5"></script>
+<script src="scenery.js?v=6"></script>
+<script src="campaign.js?v=2"></script>
+<script src="polar.js?v=1"></script>
+<script src="daily.js?v=1"></script>
+<script src="field.js?v=8"></script>
+<script src="winter.js?v=2"></script>
+<script src="operations.js?v=6"></script>
+<script src="soundscape.js?v=2"></script>
+<script src="presentation.js?v=2"></script>
+<script src="tidewatch.js?v=1"></script>
+<script src="models.js?v=8"></script>
+<script src="aftermath.js?v=1"></script>
+<script src="animations.js?v=7"></script>
+<script src="decorations.js?v=2"></script>
+<script src="practice.js?v=2"></script>
+<script src="career.js?v=3"></script>
+<script src="tactics.js?v=2"></script>
+<script src="theatre.js?v=4"></script>
+<script src="outpost.js?v=5"></script>
+<script src="controller.js?v=1"></script>
+<script src="game.js?v=frontier11"></script>
+<script src="compound.js?v=3"></script>
+<script>tactics.install(); armory.bind();</script>
 </body>
 </html>

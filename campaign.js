@@ -1,4 +1,4 @@
-// 12 campaign missions. Each space separates a pack. A number repeats the
+// Each space separates a pack. A number repeats the
 // preceding enemy, ! marks a lieutenant and * marks the final boss. Mixed
 // packs use the exact spawn order in the preview and in the game.
 const campaignCodes = {
@@ -63,6 +63,33 @@ const campaignSchedules = {
          "L C3H M2K4 S7A3","G M3C2 A4K4 HS6","LC2 M2HA3 S8K5","G2 C3HM K5A4 S7","G *L HC3M2 A4K5 S8M"]
     ]
 };
+// The seasonal route has its own roads and packs. It never receives a
+// numbered Endless map ID or enters the ranked daily rotation.
+const polarRoads=Object.fromEntries([
+    [[0,134],[248,134],[248,390],[510,390],[510,202],[758,202],[758,350],[960,350]],
+    [[0,390],[174,390],[174,126],[392,126],[392,286],[580,286],[580,430],[790,430],[790,150],[960,150]],
+    [[0,248],[216,248],[216,98],[576,98],[576,250],[384,250],[384,415],[758,415],[758,156],[960,156]],
+    [[0,108],[172,108],[172,432],[356,432],[356,190],[596,190],[596,400],[796,400],[796,114],[960,114]],
+    [[0,424],[136,424],[136,110],[826,110],[826,310],[640,310],[640,220],[324,220],[324,430],[960,430]]
+].map((points,i)=>[i+1,points.map(([x,y])=>({x,y}))]));
+campaignCodes.polar={...campaignCodes.outskirts,A:"underworldBat"};
+campaignSchedules.polar=[
+    ["S7","S4 K4","S8 R4","S6K4 R4","S6 C K6",
+     "S5C K6S4","R8 S8K4","C2 K6 R5","C S6K4 S6K4","S7 !C R7",
+     "B3 R6 S8","C3 S8K8","S8C2 B4 R8","C3 S6R8 K8","B3R5 *C S6K8 C2"],
+    ["K4 S4","R6 S6","A3 S7","S6 A4 R6","C A4 K6",
+     "A4 S6K5 A3","C2 K6 A4","R8 A5 S6K5","M2 A5 K6C","A6 !A R6K5",
+     "C3 S8 A6","M3 A5 K7 M2","A6 C2K5 S6A4","M3C2 A7 K8","C2M2 *A R6A6 K8"],
+    ["K6 S5","S6 M2","M2 R6 S6","B3 K5 M2","M2H S6 K5",
+     "C2 S6 M2H","K8 M3H R6","C3 K8 M2","M3H M2H R6","C2 !M M3HK5",
+     "S8 C2M3 K8","M3H B4M3 R7","C3H M4 K8A4","M3H C3 R8M3H","C3 *M M3H S8K7"],
+    ["S8 R5","B2 K6 S5","N S8 K4","C2 R6 N","N2 K8 B3",
+     "C2 M2 R6 N2","N2 S8K6 C2","C3 N2H S8","T N2 R8 B3","N2 !N C2 K7",
+     "T2 S7 C3 K7","M3H N3 R7","C3 N2T K9 B4","N3T C3H R9","M3H *G N3 C3K7"],
+    ["R6 S7","K8 M2 S4","M2 C2 R6","A5 K7 C2","M3H R8 C2",
+     "C3 R7 A5","B4 N2 S8 K7","C2M3H N2 R6","G C3 K8A4","C2 !G A6 M3H",
+     "N3 C3 M3H K6","G M3H A7 R8","L C3 N2T M3","C4H G A7 R8K6","C3M2 *L G M2H A6R8"]
+];
 const campaignWaves = {};
 for (const [region,missions] of Object.entries(campaignSchedules)) {
     campaignWaves[region] = missions.map(waves => waves.map(line => line.split(" ").map(pack => {
@@ -80,6 +107,7 @@ for (const [region,missions] of Object.entries(campaignSchedules)) {
 let campaignDifficulty = "standard";
 // Starting scrap, early health, finale health, spawn interval in seconds.
 const campaignTuning = {
+ polar:[[390,.91,1.08,.67],[410,.96,1.17,.64],[430,1,1.23,.62],[460,.99,1.23,.62],[480,1.04,1.32,.59]],
  "outskirts": [
   [350, 0.92, 1.04, 0.68],
   [500, 1, 1.34, 0.62],
@@ -115,6 +143,28 @@ function packInterval(type,wave){
 
 // Per-operation story beats and optional third-star contracts.
 const operations = {
+    polar:[
+        {title:"Frostline Crossing",speaker:"mason",objective:"Escort the last mail truck across the ice.",award:"Make two upgrades",test:r=>r.upgrades>=2,
+         opening:"The mail truck is carrying a spare boiler valve for the North Pole. Keep the crossing clear until the driver gets through.",
+         wave:5,warning:"Armored cattle on the ice. Put Cody where he can cover both bends.",
+         ending:"The truck makes it across. The signal lamps on the ridge go dark one by one."},
+        {title:"Aurora Ridge",speaker:"britney",objective:"Relight the beacon above the pass.",award:"Finish with three different survivors",test:r=>r.types>=3,
+         opening:"The beacon is iced over. I'll climb the tower while you cover the switchbacks.",
+         wave:3,warning:"Bats coming over the ridge. James can catch a whole flight at the bend.",
+         ending:"The beacon lights up a stalled freight train. Something is moving between the cars."},
+        {title:"Gingerbread Junction",speaker:"brady",objective:"Free the supply train at the junction.",award:"Clear 10 waves without leaks",test:r=>r.clean>=10,
+         opening:"We need the coal in those wagons. Hold the rail yard while we thaw the points.",
+         wave:5,warning:"A Hollow is patching up the patrol. Cover the long straight with a rifle.",
+         ending:"The freight train rolls out with a single blast of its whistle. The elves wave from the workshop roof."},
+        {title:"Workshop Row",speaker:"james",objective:"Keep the boiler room secure.",award:"Reach upgrade level 3",test:r=>r.maxRank>=3,
+         opening:"We've got fuel and a new valve. I need a few minutes to get the workshop hot again.",
+         wave:9,warning:"Red splitters are coming through the steam. My fire won't stop them. Get a gun on the last bend.",
+         ending:"The workshop hums back to life. Every conveyor is sending parcels straight to the launch pad."},
+        {title:"Midnight Launch",speaker:"zach",objective:"Defend the sleigh until takeoff.",award:"Stop every enemy in wave 15",test:r=>r.finalClean,
+         opening:"The runners are iced up and the sleigh is heavy. Hold the runway until we get the last parcel aboard.",
+         wave:13,warning:"Heavy on the runway. Save a grenade launcher for the last escort.",
+         ending:"The sleigh lifts past the radio mast. A line of green light stretches across the sky all the way home."}
+    ],
     outskirts: [
         {speaker:"james", objective:"Keep the water convoy moving.", award:"Upgrade any survivor", test:r=>r.upgrades>=1,
          opening:"That water tower marks the first turn. Set Mason near the bend and save a spot for Cody. The tankers are right behind us.",

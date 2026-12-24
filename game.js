@@ -214,7 +214,7 @@ const spiderImage = new Image();
 spiderImage.src = "Images/spider.png";
 
 const skitterImage = new Image();
-skitterImage.src = fieldArt.skitterSource();
+skitterImage.src = "Images/Skitter.png";
 
 const hollowImage = new Image();
 hollowImage.src = "Images/Hollow.png";
@@ -334,7 +334,7 @@ let gameMode = "campaign";
 let campaignSeries = "outskirts";
 
 function getSelectedMapId() {
-    return (gameMode === "endless" || gameMode === "sandbox")
+    return (isEndlessStyleMode() || gameMode === "daily")
         ? selectedMapId
         : currentLevel;
 }
@@ -495,6 +495,7 @@ const underworldCampaignRoads = {
 };
 
 function getActiveCampaignRoads() {
+    if (campaignSeries==="polar") return polarRoads;
     return campaignSeries === "underworld" ? underworldCampaignRoads : campaignRoads;
 }
 
@@ -701,14 +702,16 @@ const underworldMapLandmarks = {
 };
 
 function getActiveMapThemes() {
+    if (campaignSeries==="polar") return northPole.themes;
     return campaignSeries === "underworld" ? underworldMapThemes : mapThemes;
 }
 
 function getActiveMapLandmarks() {
+    if (campaignSeries==="polar") return northPole.landmarks;
     return campaignSeries === "underworld" ? underworldMapLandmarks : mapLandmarks;
 }
 
-const campaignPreviewImages = { outskirts: {}, underworld: {} };
+const campaignPreviewImages = { outskirts: {}, underworld: {}, polar: {} };
 
 function applyCampaignPreviewImages() {
     const images = campaignPreviewImages[campaignSeries] || {};
@@ -1148,8 +1151,8 @@ function drawMapLandmarks(theme) {
 }
 
 // Draw visual scenery only. The campaign road points and movement rules stay unchanged.
-function drawMap() {
-    const usesCampaignMapSet = ["campaign", "endless", "sandbox"].includes(gameMode);
+function drawMap(previewOnly=false) {
+    const usesCampaignMapSet = ["campaign", "endless", "sandbox", "daily"].includes(gameMode);
     const underworldOffset = usesCampaignMapSet && campaignSeries === "underworld" ? 100000 : 0;
     randomSeed = 12345 + currentLevel * 7919 + underworldOffset;
     const activeThemes = usesCampaignMapSet ? getActiveMapThemes() : mapThemes;
@@ -1157,20 +1160,26 @@ function drawMap() {
 
     drawMapGround(theme);
     drawMapGroundDepth(theme);
+    if (winter.active || campaignSeries==="polar") winter.ground();
     drawMapRoad(theme);
     paintTerrainDetails(theme);
     drawMapLandmarks(theme);
+    if (campaignSeries==="polar") northPole.art(ctx,currentLevel);
+    else if (winter.active) winter.roofs();
     landscape.bake(theme);
 
     mapCtx.clearRect(0, 0, mapCanvas.width, mapCanvas.height);
     mapCtx.drawImage(canvas, 0, 0);
 
+    if (!previewOnly && campaignPreviewImages[campaignSeries]?.[currentLevel]) return;
     try {
         const previewImage = mapCanvas.toDataURL("image/png");
         if (usesCampaignMapSet) {
             campaignPreviewImages[campaignSeries][currentLevel] = previewImage;
-            if (gameMode === "campaign") applyCampaignPreviewImages();
-            else applyAllMapPreviewImages();
+            if (!previewOnly) {
+                if (gameMode === "campaign") applyCampaignPreviewImages();
+                else applyAllMapPreviewImages();
+            }
         } else {
             const levelPreview = document.getElementById("level" + currentLevel + "MapPreview");
             if (levelPreview) levelPreview.src = previewImage;
@@ -1188,33 +1197,32 @@ mapCanvas.height = canvas.height;
 const mapCtx = mapCanvas.getContext("2d");
 mapCtx.imageSmoothingEnabled = false;
 
-// Draw the first map
-drawMap();
-function generateLevelPreviews() {
+function generateLevelPreviews(regions=["outskirts","underworld"]) {
     const savedLevel = currentLevel;
     const savedRoadPoints = roadPoints;
     const savedRandomSeed = randomSeed;
     const savedCampaignSeries = campaignSeries;
     const savedMapId = selectedMapId;
 
-    for (const series of ["outskirts", "underworld"]) {
-        campaignSeries = series;
-        for (let level = 1; level <= 6; level++) {
-            currentLevel = level;
-            roadPoints = getActiveCampaignRoads()[level];
-            randomSeed = 12345;
-
-            drawMap();
+    try {
+        for (const series of regions) {
+            campaignSeries = series;
+            for (let level = 1; level <= operations[series].length; level++) {
+                currentLevel = level;
+                roadPoints = getActiveCampaignRoads()[level];
+                drawMap(true);
+            }
         }
+    } finally {
+        campaignSeries = savedCampaignSeries;
+        currentLevel = savedLevel;
+        selectedMapId = savedMapId;
+        roadPoints = savedRoadPoints;
+        try { drawMap(); } finally { randomSeed = savedRandomSeed; }
     }
-
-    campaignSeries = savedCampaignSeries;
-    currentLevel = savedLevel;
-    selectedMapId = savedMapId;
-    roadPoints = savedRoadPoints;
-    randomSeed = savedRandomSeed;
-
-    drawMap();
+    if(gameMode==="campaign")applyCampaignPreviewImages();
+    else applyAllMapPreviewImages();
+    applyModePreviewImages();
 }
 generateLevelPreviews();
 
@@ -1786,6 +1794,7 @@ function getEnemyHealthForWave(type, specialRole = "normal", wave = currentWave,
         * lateQualityBonus
         * (endlessDifficulty?.healthMultiplier || 1)
         * dailyHealthScale
+        * (tactics.condition(wave) === 4 ? 0.92 : 1)
     );
 }
 
@@ -1918,6 +1927,7 @@ function spawnEnemy(type = "spider", specialRole = "normal", spawnOptions = {}) 
         )
     };
 
+    tactics.spawn(spawnedEnemy);
     enemies.push(spawnedEnemy);
     encounter.spawn(spawnedEnemy);
     recordEndlessTelemetrySpawn(spawnedEnemy);
@@ -2149,25 +2159,10 @@ function getEndlessWaveGroups(wave) {
 }
 
 function getWaveGroups(wave) {
-    if (gameMode === "daily" && activeDailyChallenge) {
-        const [firstType, secondType, heavyType] = activeDailyChallenge.enemyTypes;
-        const dailyEnemyCountScale = getDailyModifierValue("enemyCountScale", 1);
-        const totalRegularEnemies = Math.max(
-            1,
-            Math.ceil((4 + Math.floor(wave * 0.75)) * dailyEnemyCountScale)
-        );
-        const firstBatch = Math.ceil(totalRegularEnemies * 0.55);
-        const groups = [
-            { type: firstType, count: firstBatch },
-            { type: secondType, count: totalRegularEnemies - firstBatch }
-        ].filter(group => group.count > 0);
-        if (wave % 5 === 0) groups.push({ type: heavyType, count: 1 });
-        return groups;
-    }
+    if (gameMode === "daily" && activeDailyChallenge) return dailyOps.groups(activeDailyChallenge,wave);
+    if (isEndlessStyleMode()) return tactics.groups(getEndlessWaveGroups(wave), wave);
 
-    if (isEndlessStyleMode()) return getEndlessWaveGroups(wave);
-
-    return campaignWaves[campaignSeries][currentLevel-1][wave-1];
+    return tactics.groups(campaignWaves[campaignSeries][currentLevel-1][wave-1], wave);
 }
 
 function sanitizeEndlessTelemetryGroups(groups) {
@@ -2412,6 +2407,7 @@ function startWave() {
     leakedEnemiesThisWave = 0;
     const groups = getWaveGroups(currentWave);
     beginEndlessTelemetryWave(groups);
+    tactics.wave();
     encounter.wave(groups);
 
     enemyGroups = groups.map(group => ({ ...group }));
@@ -2689,6 +2685,8 @@ canvas.addEventListener("click", function(event) {
         telemetryActiveSeconds: 0
     };
     survivors.push(deployedSurvivor);
+    ledger.deploy(deployedSurvivor);
+    theatre.arrival(deployedSurvivor);
     triggerSurvivorPlacementFeedback(deployedSurvivor, "deploy");
     recordCloudSurvivorUsage(deployedSurvivor.type);
     recordEndlessTelemetryEvent({
@@ -2771,6 +2769,8 @@ canvas.addEventListener("click", function(event) {
         telemetryActiveSeconds: 0
     };
     survivors.push(deployedSurvivor);
+    ledger.deploy(deployedSurvivor);
+    theatre.arrival(deployedSurvivor);
     triggerSurvivorPlacementFeedback(deployedSurvivor, "deploy");
     recordCloudSurvivorUsage(deployedSurvivor.type);
     recordEndlessTelemetryEvent({
@@ -3005,6 +3005,7 @@ function drawSurvivors(onlySurvivor = null) {
         ctx.save();
         const shadowX = survivor.x;
         const shadowY = survivor.y + 35;
+        theatre.shadow(shadowX,shadowY,58);
         const shadowSquash = 1 - placementPulse * 0.18 - upgradePulse * 0.12;
         if (mobileViewport) {
             // A crisp two-pass ellipse is considerably cheaper than creating
@@ -3055,6 +3056,7 @@ function drawSurvivors(onlySurvivor = null) {
         const attack = survivor.attackMotion;
         const facing = attack && battleMotion.time - attack.start < 180
             ? attack.facing : pose && survivor[pose.facingKey] === -1 ? -1 : 1;
+        theatre.deployPose(survivor);
         battleMotion.drawUnit(survivor, image, Math.round(survivor.x),
             Math.round(getSurvivorVisualTop(survivor)), facing);
         ctx.restore();
@@ -3357,10 +3359,11 @@ const noahDamageMultipliers = [1.12, 1.2, 1.3, 1.42];
 
 function getNoahDamageBuffPercent(survivor) {
     const level = getSurvivorUpgradeLevel(survivor);
-    return Math.round(((noahDamageMultipliers[level] || 1) - 1) * 100);
+    return Math.round(((noahDamageMultipliers[level] || 1) - 1) * 100) + (survivor?.path==="power" ? level*2 : 0);
 }
 
 function updateNoahSupportBuffs() {
+    tactics.syncPairs();
     const activeNoahs = survivors.filter(survivor =>
         survivor.type === "noah" &&
         Number.isFinite(Number(survivor.x)) &&
@@ -3402,7 +3405,7 @@ function updateNoahSupportBuffs() {
 
         const level = getSurvivorUpgradeLevel(chosenNoah);
         target.noahBuffedBy = chosenNoah.telemetryId || chosenNoah.type;
-        target.noahDamageMultiplier = noahDamageMultipliers[level] || 1;
+        target.noahDamageMultiplier = (noahDamageMultipliers[level] || 1) + (chosenNoah.path==="power" ? level*.02 : 0);
     }
 }
 
@@ -3413,7 +3416,7 @@ function getSurvivorUpgradeLevel(survivor) {
     return Math.max(0, Math.min(maxSurvivorUpgradeLevel, level));
 }
 
-function getSurvivorStats(survivorOrType) {
+function getSurvivorStats(survivorOrType, practice=false) {
     const isSurvivor = typeof survivorOrType === "object" && survivorOrType !== null;
     const type = isSurvivor ? survivorOrType.type : survivorOrType;
     const base = survivorStats[type];
@@ -3468,21 +3471,22 @@ function getSurvivorStats(survivorOrType) {
         damage = 0;
     }
 
-    const dailyRangeScale = isSurvivor && gameMode === "daily"
+    const dailyRangeScale = !practice && isSurvivor && gameMode === "daily"
         ? getDailyModifierValue("survivorRangeScale", 1)
         : 1;
-    const dailyFireRateScale = isSurvivor && gameMode === "daily"
+    const dailyFireRateScale = !practice && isSurvivor && gameMode === "daily"
         ? getDailyModifierValue("survivorFireRateScale", 1)
         : 1;
     const williamRangeMultiplier = type === "william"
         ? getWilliamBurnStats(survivorOrType).rangeMultiplier
         : 1;
 
-    return {
+    const stats={
         damage: Number(damage.toFixed(2)),
         range: Math.round(base.range * (1 + 0.06 * level) * williamRangeMultiplier * dailyRangeScale),
         fireRate: fireRate * dailyFireRateScale
     };
+    return practice ? stats : tactics.tune(stats, isSurvivor ? survivorOrType : null);
 }
 
 function getSurvivorDps(survivorOrType) {
@@ -3945,7 +3949,7 @@ function showSurvivorDetails(id) {
     );
 
 
-    const detail = getSurvivorStats(deployedUnit || id);
+    const detail = getSurvivorStats(deployedUnit || ledger.preview(id));
     if (!person || !detail) return;
 
     const detailsPanel = document.getElementById("survivorDetailsPanel");
@@ -4168,7 +4172,7 @@ function drawSurvivorPreview() {
 
     if (!previewType || !mouseOnCanvas || !gameRunning) return;
 
-    const range = getSurvivorStats(movingSurvivor || previewType).range;
+    const range = getSurvivorStats(movingSurvivor || ledger.preview(previewType)).range;
 
     // Check whether the preview location is valid.
     let validPlacement =
@@ -4220,20 +4224,12 @@ function drawSurvivorPreview() {
     ctx.restore();
 
     // Draw the actual survivor sprite at the preview location.
-    const originalSurvivors = survivors.length;
-
-    survivors.push({
-        x: mouseX,
-        y: mouseY,
-        type: previewType
-    });
+    const ghost = {...(movingSurvivor || ledger.preview(previewType)), type: previewType, x: mouseX, y: mouseY};
 
     ctx.save();
     ctx.globalAlpha = 0.65;
-    drawSurvivors();
+    drawSurvivors(ghost);
     ctx.restore();
-
-    survivors.splice(originalSurvivors, 1);
 }
 
 
@@ -4460,6 +4456,7 @@ function addShotVisual(survivor, enemy, shotIndex, targetIndex, blastRadius) {
 function showShotImpact(shot) {
     const { type, style, endX, endY, blastRadius } = shot;
     encounter.impact(shot);
+    theatre.impact(shot);
     for (const readout of shot.readouts) {
         const enemy = readout.target;
         readout.target = null;
@@ -4519,7 +4516,7 @@ function applySurvivorDamage(survivor, enemy, damage, isSplash = false, hitIndex
         : 1;
     const actualDamage = Math.min(
         enemy.health,
-        Math.max(1, damage * armorMultiplier * damageTypeMultiplier)
+        Math.max(1, damage * armorMultiplier * damageTypeMultiplier * (enemy.dug && damageType !== "explosive" ? .5 : 1))
     );
     enemy.health -= actualDamage;
     enemy.lastHitBy = survivor;
@@ -4878,6 +4875,7 @@ function updateSurvivorCombat(deltaTime) {
                 const blastRadius = survivor.type === "boomer" ? getBoomerBlastRadius(survivor)
                     : survivor.type === "cody" ? getCodyBlastRadius(survivor) : 0;
                 const shot = addShotVisual(survivor, enemy, hitIndex, targetIndex, blastRadius);
+                if (shot) shot.deflected = enemy.isArmored && !blastRadius;
                 if (blastRadius) {
                     const blastRadiusSquared = blastRadius * blastRadius;
 
@@ -4981,6 +4979,8 @@ function updateSurvivorCombat(deltaTime) {
             }
             const defeatedEnemy = enemies[i];
             battleMotion.defeat(defeatedEnemy);
+            ledger.defeat(defeatedEnemy);
+            theatre.defeat(defeatedEnemy);
             recordEndlessTelemetryDefeat(defeatedEnemy);
             if (getEnemyProfile(defeatedEnemy.type).isSplitter) {
                 spawnSplitterChildren(defeatedEnemy);
@@ -5558,7 +5558,8 @@ if (enemy.burnTimer > 0 && enemy.health > 0) {
         const dx = target.x - enemy.x;
         const dy = target.y - enemy.y;
         const distance = Math.sqrt(dx * dx + dy * dy);
-            const movement = enemy.stunTimer > 0
+        enemy.direction = Math.abs(dx)>Math.abs(dy) ? (dx>0?"east":"west") : (dy<0?"north":"south");
+        const movement = enemy.stunTimer > 0 || enemy.blocked
                 ? 0
                 : enemy.speed * (enemy.slowTimer > 0 ? (enemy.slowMultiplier || 0.5) : 1) * deltaTime;
 
@@ -5679,6 +5680,7 @@ function drawEnemies() {
         // enemy.x/y is the road anchor. The shadow stays at that anchor,
         // which is also where the sprite's lowest opaque pixel lands.
         const shadowY = enemy.y + hitOffsetY + laneOffsetY + 2;
+        theatre.shadow(shadowX,shadowY,profile.spriteHeight*sizeScale);
         const shadowRenderX = Math.round(shadowX);
         const shadowRenderY = Math.round(shadowY);
         const shadowWidth = (profile.isHeavy || profile.isBoss ? 16 : 14) * sizeScale;
@@ -5741,7 +5743,7 @@ function drawEnemies() {
             const drawY = Math.round(renderY - spriteHeight / 2);
 
             // Color effects apply only to the interior, never to the outline.
-            battleMotion.drawOutline(image, drawX, drawY, spriteWidth, spriteHeight);
+            if (!enemy.dug) battleMotion.drawOutline(image, drawX, drawY, spriteWidth, spriteHeight);
             if (enemy.isFireImmune) {
                 // Red splitters are visually distinct without requiring a
                 // second sprite sheet. Their tint also communicates that
@@ -5756,9 +5758,9 @@ function drawEnemies() {
                     ctx.filter = "brightness(1.55) saturate(1.25)";
                 }
             }
-            ctx.drawImage(image, drawX, drawY, spriteWidth, spriteHeight);
+            theatre.enemy(enemy, image, drawX, drawY, spriteWidth, spriteHeight);
 
-            if (enemy.slowTimer > 0) {
+            if (!enemy.dug && enemy.slowTimer > 0) {
                 // Draw a filtered copy of the transparent sprite so the slow
                 // effect colors the enemy itself instead of drawing a box.
                 ctx.save();
@@ -5805,6 +5807,7 @@ function drawEnemies() {
             }
 
             ctx.restore();
+            theatre.enemyLight(enemy, drawX, drawY, spriteWidth, spriteHeight);
             if (!gamePaused && (enemy.burnTimer > 0 || enemy.healFlash > 0 || enemy.stunTimer > 0)) {
                 battleMotion.drawStatus(enemy, renderX, renderY, spriteWidth, spriteHeight);
             }
@@ -5888,11 +5891,15 @@ function renderGame() {
     encounter.camera();
     ctx.drawImage(mapCanvas, 0, 0);
     landscape.draw();
+    aftermath.draw();
+    theatre.ground();
     encounter.ground();
     if (!fieldUI.options.quietFx) drawBattlefieldAtmosphere();
+    if ((winter.active || northPole.active()) && !fieldUI.options.quietFx) winter.flakes(ctx, battleMotion.time / 1000);
     fieldUI.route();
     drawSurvivors();
     drawEnemies();
+    theatre.lights();
     // Pause hides transient effects without advancing or discarding them.
     if (!gamePaused) {
         drawBullets();
@@ -5916,6 +5923,9 @@ function renderGame() {
     drawSurvivorUpgradeFeedback();
     ctx.restore();
     encounter.overlay();
+    theatre.overlay();
+    armory.update();
+    controller.draw();
     fieldUI.warning();
     fieldUI.update();
     if (inspectedSurvivor) {
@@ -5988,7 +5998,7 @@ function drawBattlefieldAtmosphere() {
     // the atmosphere feels consistent whenever a map is revisited.
     const particleSpanX = canvas.width + 48;
     const particleSpanY = canvas.height + 48;
-    const particleCount = mobileViewport ? 14 : 28;
+    const particleCount = northPole.active()||winter.active ? 0 : mobileViewport ? 14 : 28;
     const embers = campaignSeries === "underworld";
     for (let i = 0; i < particleCount; i++) {
         const speedX = 0.0048 + (i % 5) * 0.00105;
@@ -6192,7 +6202,10 @@ function showWaveCompleteToast(wave, reward, leaked = 0, leakPenalty = 0, upkeep
     if (!toast) return;
 
     hideWaveCompleteToast();
-    document.getElementById("waveCompleteNumber").textContent = `WAVE ${wave}`;
+    const checkpoint = gameMode==="daily" && (wave===5 || wave===10);
+    document.getElementById("waveCompleteNumber").textContent = checkpoint
+        ? (checkpointBonus ? "CHECKPOINT SECURED" : "CHECKPOINT MISSED")
+        : `WAVE ${wave}`;
     const checkpointText = checkpointBonus ? ` · CHECKPOINT +${checkpointBonus}` : "";
     document.getElementById("waveCompleteReward").textContent =
         leaked > 0
@@ -6305,6 +6318,8 @@ function updateWaveSystem(deltaTime) {
         gamePaused = false;
 
         const completedWave = currentWave;
+        const salvageBonus = tactics.clear(completedWave);
+        ledger.checkpoint(true, !isEndlessStyleMode() && completedWave === 15);
         if (gameMode === "daily") dailyLastCompletedAt = new Date().toISOString();
         const lateEndlessIncomeBonus = isEndlessStyleMode()
             ? Math.min(14, Math.max(0, Math.floor((completedWave - 100) * 0.18)))
@@ -6338,14 +6353,17 @@ function updateWaveSystem(deltaTime) {
         // Give the player a modest economy checkpoint before the next
         // difficulty tier. This helps a run recover without flattening the
         // value of leaks, upgrades, or survivor placement decisions.
-        const checkpointBonus = gameMode === "campaign" && (completedWave === 5 || completedWave === 10) ? 20 : gameMode === "endless"
+        const checkpointBonus = gameMode === "daily"
+            ? dailyOps.bonus(activeDailyChallenge,completedWave,leakedEnemiesThisWave,playerHealth,scrap)
+            : gameMode === "campaign" && (completedWave === 5 || completedWave === 10) ? 20 : gameMode === "endless"
             && (completedWave === 5 || completedWave === 10)
             ? 12
             : 0;
         // There is no upkeep tax. Late-game scarcity comes from stronger
         // enemy quality and a deliberately slower reward curve instead of
         // silently charging the player for every survivor on the field.
-        const waveReward = Math.max(0, grossWaveReward + checkpointBonus);
+        const waveReward = Math.max(0, grossWaveReward + checkpointBonus + salvageBonus);
+        if(gameMode==="daily")dailyOps.checkpoint(checkpointBonus);
         scrap += waveReward;
         if(gameMode === "campaign") missionLog.clear(completedWave);
         updateScrapDisplay();
@@ -6376,7 +6394,11 @@ function updateWaveSystem(deltaTime) {
             document.getElementById("victoryTitle").textContent = "OPERATION COMPLETE";
             document.querySelector("#victoryScreen .victory-coin-copy small").textContent = "CAMPAIGN LEVEL CLEAR";
             missionLog.victory();
-            awardCampaignLevelCoins();
+            if(northPole.active()){
+                document.getElementById("victoryTitle").textContent=currentLevel===operations.polar.length?"NORTH POLE SECURED":"OPERATION COMPLETE";
+                document.querySelector("#victoryScreen .menu-eyebrow").textContent="NORTH POLE // CHRISTMAS 2026";
+                northPole.prize(document.getElementById("polarPrize"));
+            }else awardCampaignLevelCoins();
             updateRunRecap(totalWaves);
             setMuteButtonVisible(false);
             document.getElementById("victoryScreen").style.display = "flex";
@@ -6400,9 +6422,9 @@ function updateWaveSystem(deltaTime) {
                 submitting: false
             };
             document.querySelector("#victoryScreen .menu-eyebrow").textContent = "DAILY CHALLENGE // CLEARED";
-            document.getElementById("victoryTitle").textContent = "CHALLENGE COMPLETE";
+            document.getElementById("victoryTitle").textContent = activeDailyChallenge.contract.title.toUpperCase()+" CLEARED";
             document.getElementById("victoryMessage").textContent =
-                "All 15 waves cleared. Your run is ready for today's daily leaderboard.";
+                dailyOps.recap()+". Submit your 15-wave clear to today's leaderboard.";
             document.getElementById("victoryWavesCleared").textContent = "15";
             document.getElementById("victoryDailyScoreSubmission").hidden = false;
             updateRunRecap(15);
@@ -6431,7 +6453,8 @@ function updateWaveSystem(deltaTime) {
             : `${currentWave} / ${gameMode === "daily" ? 15 : totalWaves}`;
 
         document.getElementById("waveStatus").textContent =
-            "Wave cleared! Reposition your survivors and prepare.";
+            gameMode==="daily" ? dailyOps.status(activeDailyChallenge,currentWave)
+                : "Wave cleared! Reposition your survivors and prepare.";
 
         if (autoStartWaves) {
             scheduleAutoStartWave();
@@ -6456,11 +6479,14 @@ let campaignTime = 0;
 function stepCombat(dt) {
     updateWaveSystem(dt);
     if (!waveRunning || !gameRunning) return;
+    tactics.step(dt);
     updateSurvivorCombat(dt);
+    ledger.tick(dt);
     updateEnemies(dt);
 }
 
 function gameLoop(timestamp) {
+    controller.poll(timestamp);
     soundscape.tick();
     if (gameRunning) {
         const deltaTime = previousTime === 0
@@ -6469,9 +6495,12 @@ function gameLoop(timestamp) {
 
         previousTime = timestamp;
         if (!gamePaused) {
-            if (waveRunning && gameMode === "campaign") {
+            const finale = theatre.slow;
+            if (finale) {
+                theatre.advance(deltaTime / gameSpeed);
+            } else if (waveRunning && gameMode === "campaign") {
                 campaignTime += deltaTime;
-                while (campaignTime >= campaignTick && waveRunning && gameRunning) {
+                while (campaignTime >= campaignTick && waveRunning && gameRunning && !theatre.slow) {
                     campaignTime -= campaignTick;
                     stepCombat(campaignTick);
                 }
@@ -6480,7 +6509,7 @@ function gameLoop(timestamp) {
             }
             // Let the last shot and damage text fade between waves.
             // Cap visual time independently so fast-forward still shows the shot.
-            const effectTime = Math.min(deltaTime, 0.05, deltaTime / gameSpeed * 1.5);
+            const effectTime = finale ? deltaTime / gameSpeed * .36 : Math.min(deltaTime, 0.05, deltaTime / gameSpeed * 1.5);
             battleMotion.tick(effectTime);
             updateDamageNumbers(deltaTime);
             updateImpactPixels(effectTime);
@@ -6631,8 +6660,6 @@ const dailyModifierDefinitions = {
     }
 };
 
-const dailyModifierHazards = ["iron_hide", "rush_hour", "swarm"];
-const dailyModifierBoons = ["overclock", "long_sight", "bounty"];
 
 function getDailyModifiers(challenge = null) {
     if (gameMode !== "daily" && !challenge) return [];
@@ -6725,22 +6752,7 @@ function createDailyChallenge(dateKey = getDailyChallengeDate()) {
         }
         return result;
     };
-    const survivorRoll = shuffled(["mason", "james", "cody", "britney", "zach", "brady"]).slice(0, 3);
-    const regularTypes = shuffled(["spider", "skitter", "wastelandcow", "mutantman", "mutantsnake"]).slice(0, 2);
-    const heavyType = shuffled(["hollow", "fogkeeper", "heavymutant"])[0];
-    const enemyTypes = [...regularTypes, heavyType];
-    const survivorIds = chooseDailySurvivors(enemyTypes, survivorRoll);
-    const modifierIds = [
-        dailyModifierHazards[Math.floor(random() * dailyModifierHazards.length)],
-        dailyModifierBoons[Math.floor(random() * dailyModifierBoons.length)]
-    ];
-    return {
-        date: dateKey,
-        mapId: 1 + Math.floor(random() * 6),
-        survivorIds,
-        enemyTypes,
-        modifierIds
-    };
+    return dailyOps.create(dateKey,random,shuffled);
 }
 
 function getTodaysDailyChallenge() {
@@ -6968,11 +6980,16 @@ function updateCampaignLevelCardStatuses() {
         const status = card?.querySelector(".level-status");
         if (!card || !status) continue;
 
-        const medal = gameMode === "campaign" && level <= 6 ? missionLog.best(campaignSeries,level) : null;
+        const medal = gameMode === "campaign" && level <= operations[campaignSeries].length ? missionLog.best(campaignSeries,level) : null;
+        card.disabled=northPole.active()&&!northPole.allowed(level);
         const completed = Boolean(medal?.stars);
         status.textContent = medal ? (medal.veteran ? "VET " : "") + "★".repeat(medal.stars) + "☆".repeat(3-medal.stars) : "AVAILABLE";
         if(medal)status.setAttribute("aria-label",medal.stars+" of 3 stars");
         else status.removeAttribute("aria-label");
+        if(card.disabled){
+            status.textContent="CLEAR MAP "+String(level-1).padStart(2,"0");
+            status.setAttribute("aria-label",status.textContent);
+        }
         status.classList.toggle("is-completed", completed);
         card.classList.toggle("is-completed", completed);
     }
@@ -7929,6 +7946,9 @@ async function handleSupabaseSession(session) {
     const user = session?.user || null;
     const isSameUser = user?.id && user.id === supabaseUser?.id;
     supabaseUser = user;
+    decorations.look();
+    if (user) ledger.sync();
+    else armory.refresh();
     if (!user) resetSignedOutState();
     updateAccountUI(user);
     syncLivePlayerPresence().catch(error => {
@@ -8410,14 +8430,14 @@ function appendCloudLeaderboardRow(score, profile, rank, isSelf = false) {
     document.getElementById("leaderboardRows").append(row);
 }
 
-async function loadCloudLeaderboard() {
-    const generation = ++leaderboardLoadGeneration;
+async function loadCloudLeaderboard(generation) {
     const rows = document.getElementById("leaderboardRows");
     const notice = document.getElementById("leaderboardNotice");
     rows.replaceChildren();
     notice.textContent = "CONNECTING TO THE WASTELAND RECORDS…";
     try {
         const client = await ensureSupabaseClient();
+        if (generation !== leaderboardLoadGeneration) return;
         let friendIds = null;
         if (activeLeaderboardScope === "friends") {
             if (!supabaseUser) {
@@ -8430,6 +8450,7 @@ async function loadCloudLeaderboard() {
                 .eq("status", "accepted")
                 .or(`requester_id.eq.${supabaseUser.id},addressee_id.eq.${supabaseUser.id}`);
             if (linkError) throw linkError;
+            if (generation !== leaderboardLoadGeneration) return;
             friendIds = [...new Set([supabaseUser.id, ...(links || []).map(link =>
                 link.requester_id === supabaseUser.id ? link.addressee_id : link.requester_id
             )])];
@@ -8532,8 +8553,7 @@ function appendDailyLeaderboardRow(score, profile, rank) {
     document.getElementById("leaderboardRows").append(row);
 }
 
-async function loadDailyLeaderboard() {
-    const generation = ++leaderboardLoadGeneration;
+async function loadDailyLeaderboard(generation) {
     const rows = document.getElementById("leaderboardRows");
     const notice = document.getElementById("leaderboardNotice");
     const date = activeDailyLeaderboardDate || getDailyChallengeDate();
@@ -8588,6 +8608,8 @@ async function loadDailyLeaderboard() {
 }
 
 function renderLeaderboard() {
+    // Switching to local records must also invalidate any pending online results.
+    const generation = ++leaderboardLoadGeneration;
     const rows = document.getElementById("leaderboardRows");
     const records = readEndlessRecords();
     const bestWave = Math.max(0, Number(records[activeLeaderboardMap]) || 0);
@@ -8664,12 +8686,12 @@ function renderLeaderboard() {
     rows.replaceChildren();
 
     if (isDaily) {
-        loadDailyLeaderboard();
+        loadDailyLeaderboard(generation);
         return;
     }
 
     if (activeLeaderboardScope !== "runs") {
-        loadCloudLeaderboard();
+        loadCloudLeaderboard(generation);
         return;
     }
 
@@ -8892,13 +8914,14 @@ function closeLeaderboard() {
     } else if (leaderboardReturnScreen === "levels") {
         showLevelSelect();
     } else if (leaderboardReturnScreen === "deployment") {
-        showDeployment((gameMode === "endless" || gameMode === "sandbox") ? selectedMapId : currentLevel);
+        showDeployment(getSelectedMapId());
     } else {
         showMenu();
     }
 }
 
 function updateRunRecap(wavesCleared) {
+    ledger.finish();
     const recap = {
         WavesCleared: Math.max(0, wavesCleared),
         EnemiesDefeated: totalEnemiesDefeated,
@@ -8974,7 +8997,7 @@ function endGame() {
     document.querySelector("#gameOverScreen h2").textContent = gameMode === "daily" ? "CHALLENGE OVER" : "GAME OVER";
     if (gameMode === "daily") {
         document.getElementById("gameOverMessage").textContent =
-            "The challenge is over. Submit your best cleared wave and remaining health to today's leaderboard.";
+            dailyOps.recap()+". Submit your best cleared wave to today's leaderboard.";
     } else {
         document.getElementById("gameOverMessage").textContent = "Your defenses have fallen. The wasteland is lost.";
     }
@@ -8987,6 +9010,7 @@ function endGame() {
 }
 
 function showMenu() {
+    ledger.finish();
     window.scrollTo(0,0);
     setMuteButtonVisible(false);
     gameRunning = false;
@@ -9038,6 +9062,8 @@ function showMenu() {
     hideSurvivorDetails();
 
     mainMenu.style.display = "block";
+    northPole.refresh();
+    updateDailyMenuSummary();
     profileScreen.style.display = "none";
     leaderboardScreen.style.display = "none";
     campaignSelect.style.display = "none";
@@ -9055,6 +9081,7 @@ function showMenu() {
 }
 
 function showCampaignSelect() {
+    northPole.refresh();
     window.scrollTo(0,0);
     missionLog.updateCards();
     setMuteButtonVisible(false);
@@ -9111,6 +9138,7 @@ function showModeSelect(mode = gameMode) {
 }
 
 const campaignSeriesCards = {
+    polar:operations.polar.map(op=>[op.title,op.objective]),
     outskirts: [
         ["THE OUTSKIRTS", "Hold the road and survive the first wave."],
         ["ABANDONED HIGHWAY", "Secure the abandoned highway."],
@@ -9131,7 +9159,7 @@ const campaignSeriesCards = {
 
 function updateCampaignLevelContent() {
     const cards = campaignSeriesCards[campaignSeries] || campaignSeriesCards.outskirts;
-    for (let level = 1; level <= 6; level++) {
+    for (let level = 1; level <= cards.length; level++) {
         const card = document.getElementById(`level${level}Button`);
         if (!card) continue;
         const [title, description] = cards[level - 1];
@@ -9160,12 +9188,18 @@ function updateEndlessLevelContent() {
 }
 
 function showLevelSelect(series = campaignSeries) {
+    if(series==="polar"&&(gameMode!=="campaign"||!northPole.available()))return showCampaignSelect();
     window.scrollTo(0,0);
     setMuteButtonVisible(false);
     gameRunning = false;
     previousTime = 0;
     updateEndlessRecordDisplays();
     if (gameMode === "campaign" || gameMode === "endless" || gameMode === "sandbox") campaignSeries = series;
+    if(northPole.active()){
+        currentLevel=1;
+        roadPoints=polarRoads[1];
+        if(!campaignPreviewImages.polar[1])generateLevelPreviews(["polar"]);
+    }
 
     const eyebrow = document.getElementById("levelSelectEyebrow");
     const title = document.getElementById("levelSelectTitle");
@@ -9196,7 +9230,10 @@ function showLevelSelect(series = campaignSeries) {
             }
         }
     } else {
-        const copy = campaignSeries === "underworld"
+        const copy = northPole.active()
+            ? {eyebrow:"LIMITED EVENT // CHRISTMAS 2026",title:"NORTH POLE",
+                description:"Clear all five maps for the Frostlight profile border. Start your last run by Dec 31 at 23:59 UTC."}
+            : campaignSeries === "underworld"
             ? {
                 eyebrow: "UNDERWORLD // INFERNAL DESCENT",
                 title: "UNDERWORLD OPERATIONS",
@@ -9221,6 +9258,7 @@ function showLevelSelect(series = campaignSeries) {
     }
 
     levelSelect.classList.toggle("campaign-board",gameMode==="campaign");
+    armory.route();
     if (gameMode === "campaign") {
         updateCampaignLevelContent();
         applyCampaignPreviewImages();
@@ -9231,7 +9269,7 @@ function showLevelSelect(series = campaignSeries) {
     for (let level = 1; level <= 12; level++) {
         const card = document.getElementById(`level${level}Button`);
         const showCard = gameMode === "campaign"
-            ? level <= 6
+            ? level <= operations[campaignSeries].length
             : campaignSeries === "underworld"
                 ? level >= 7
                 : level <= 6;
@@ -9393,10 +9431,11 @@ function renderDeploymentLoadouts() {
 }
 
 function showDeployment(level = 1) {
+    if(northPole.active()&&!northPole.allowed(Number(level)))return showLevelSelect("polar");
     setMuteButtonVisible(false);
     window.scrollTo(0,0);
     const requestedMapId = Number(level) || 1;
-    if (gameMode === "endless" || gameMode === "sandbox") {
+    if (isEndlessStyleMode() || gameMode === "daily") {
         selectedMapId = Math.max(1, Math.min(12, requestedMapId));
         campaignSeries = selectedMapId > 6 ? "underworld" : "outskirts";
         currentLevel = selectedMapId > 6 ? selectedMapId - 6 : selectedMapId;
@@ -9406,33 +9445,19 @@ function showDeployment(level = 1) {
     roadPoints = getActiveCampaignRoads()[currentLevel];
     drawMap();
     const levelCard = document.getElementById(`level${getSelectedMapId()}Button`);
-    const levelName = levelCard?.querySelector("strong")?.textContent.trim() || `LEVEL ${String(getSelectedMapId()).padStart(2, "0")}`;
-    const dailyDetails = document.getElementById("dailyChallengeDetails");
-    const dailyModifiers = document.getElementById("dailyChallengeModifiers");
+    const levelName = northPole.active()?currentOperation().title:levelCard?.querySelector("strong")?.textContent.trim() || `LEVEL ${String(getSelectedMapId()).padStart(2, "0")}`;
     const dailyMapPanel = document.getElementById("dailyChallengeMapPanel");
     if (gameMode === "daily" && currentDailyChallenge) {
-        const squadNames = currentDailyChallenge.survivorIds.map(id => survivorDetails[id]?.name || id).join(" · ");
-        const enemyNames = currentDailyChallenge.enemyTypes.map(type => enemyLabels[type] || type.toUpperCase()).join(" · ");
-        const modifierText = getDailyModifiers(currentDailyChallenge)
-            .map(modifier => `${modifier.label}: ${modifier.description}`)
-            .join("  //  ");
-        document.getElementById("deploymentLocation").textContent =
-            `DAILY CHALLENGE // ${currentDailyChallenge.date} UTC // ${levelName}`;
+        document.getElementById("deploymentLocation").textContent = "DAILY CHALLENGE / 15 WAVES / 250 COINS";
         document.querySelector(".deployment-subtitle").textContent =
-            "Choose your squad from today's three survivors. Clear all 15 waves for 250 coins.";
-        dailyDetails.textContent = `TODAY'S SQUAD: ${squadNames}  //  HOSTILES: ${enemyNames}`;
-        dailyDetails.hidden = false;
-        if (dailyModifiers) {
-            dailyModifiers.textContent = `TODAY'S MODIFIERS: ${modifierText}`;
-            dailyModifiers.hidden = false;
-        }
+            "Pick up to three of today's five survivors. Everyone gets the same draft until midnight UTC.";
+        dailyOps.brief(currentDailyChallenge);
+        const preview=document.getElementById("dailyChallengeMapPreview");
         try {
-            document.getElementById("dailyChallengeMapPreview").src = mapCanvas.toDataURL("image/png");
-            document.getElementById("dailyChallengeMapName").textContent = levelName;
-            dailyMapPanel.hidden = false;
-        } catch (error) {
-            dailyMapPanel.hidden = true;
-            console.warn("Could not create the Daily Challenge map preview:", error);
+            preview.src=mapCanvas.toDataURL("image/png");
+            preview.hidden=false;
+        } catch {
+            preview.hidden=true;
         }
     } else {
         const runLabel = gameMode === "sandbox"
@@ -9444,8 +9469,7 @@ function showDeployment(level = 1) {
             `${runLabel} // ${levelName}`;
         document.querySelector(".deployment-subtitle").textContent =
             `Choose up to ${getMaxRosterSize()} survivors. Tap a card to add or remove them.`;
-        dailyDetails.hidden = true;
-        if (dailyModifiers) dailyModifiers.hidden = true;
+
         dailyMapPanel.hidden = true;
     }
     updateDeploymentRosterAvailability();
@@ -9453,7 +9477,9 @@ function showDeployment(level = 1) {
     missionLog.brief();
     const guidedCampaign = isGuidedCampaignOperation();
     deploymentScreen.classList.toggle("guided",guidedCampaign);
-    document.getElementById("deploymentTitle").textContent = guidedCampaign ? "YOUR STARTING SQUAD" : "PICK YOUR SQUAD";
+    document.getElementById("deploymentTitle").textContent = gameMode==="daily"
+        ? currentDailyChallenge.contract.title.toUpperCase()
+        : guidedCampaign ? "YOUR STARTING SQUAD" : "PICK YOUR SQUAD";
     document.getElementById("backToLevelsButton").textContent = gameMode === "daily" ? "< MAIN MENU" : "< LEVEL SELECT";
     if (guidedCampaign) {
         // The opening campaign operations are story tutorials: their squads
@@ -9541,7 +9567,7 @@ function isSurvivorAvailableForCurrentMode(id) {
     }
     if (gameMode === "daily") {
         // Daily runs use the date-seeded trial pool, not the player's account
-        // roster.  Only today's three survivors may be selected, even when
+        // roster.  Only today's five survivors may be selected, even when
         // the player owns other survivors.
         return Boolean(currentDailyChallenge?.survivorIds?.includes(id));
     }
@@ -9549,6 +9575,12 @@ function isSurvivorAvailableForCurrentMode(id) {
 }
 
 function startDefense() {
+    if(northPole.active()&&!northPole.allowed(currentLevel))return showLevelSelect("polar");
+    if(gameMode==="daily" && currentDailyChallenge?.date!==getDailyChallengeDate()){
+        openDailyChallenge();
+        document.getElementById("deploymentMessage").textContent="New UTC day. Choose a squad for the new challenge.";
+        return;
+    }
     if (isGuidedCampaignOperation()) {
         const guidedSquad = isSecondCampaignOperation()
             ? getCampaignLevelTwoSquadIds()
@@ -9628,6 +9660,10 @@ function startDefense() {
     enemies.length = 0;
     battleMotion.reset();
     encounter.reset();
+    ledger.finish();
+    tactics.reset(fieldUI.options.tactical, Date.now() >>> 0);
+    ledger.start();
+    theatre.reset();
     bullets.length = 0;
     impactPixels.length = 0;
     blastEffects.length = 0;
@@ -9662,6 +9698,9 @@ function startDefense() {
     mouseOnCanvas = false;
     fieldUI.reset();
     missionLog.reset();
+    document.getElementById("victoryScreen").classList.toggle("polarWin",northPole.active());
+    document.getElementById("polarPrize").hidden=!northPole.active();
+    if(gameMode==="daily")dailyOps.reset();
     updateWavePreview();
     previousTime = 0;
 
@@ -9678,10 +9717,11 @@ enemiesToSpawn = 0;
 spawnTimer = 0;
 moveMode = false;
     document.getElementById("waveStatus").textContent =
-        "Prepare your defenses.";
+        gameMode==="daily" ? dailyOps.status(activeDailyChallenge,1) : "Prepare your defenses.";
     campaignDialogueShown.clear();
     if (gameMode === "campaign") {
         showStoryDialogue(currentOperation().opening, null, currentOperation().speaker);
+        theatre.intro();
     }
 }
 
@@ -9886,10 +9926,8 @@ bindUIEvent("sandboxButton", "click", () => {
     showModeSelect("sandbox");
 });
 
-bindUIEvent("dailyChallengeButton", "click", () => {
+function openDailyChallenge() {
     gameMode = "daily";
-    campaignSeries = "outskirts";
-    updateCampaignLevelContent();
     currentDailyChallenge = getTodaysDailyChallenge();
     activeDailyChallenge = currentDailyChallenge;
     selectedSurvivors.clear();
@@ -9899,7 +9937,8 @@ bindUIEvent("dailyChallengeButton", "click", () => {
     });
     document.getElementById("deploymentMessage").textContent = "";
     showDeployment(currentDailyChallenge.mapId);
-});
+}
+bindUIEvent("dailyChallengeButton", "click", openDailyChallenge);
 bindUIEvent("shopRecruitButton", "click", () => { window.location.href = "shop/index.html"; });
 bindUIEvent("openLoadoutButton", "click", showLoadout);
 bindUIEvent("deploymentLoadoutList", "click", event => {
@@ -9993,7 +10032,7 @@ bindUIEvent("savedLoadoutsList", "click", event => {
         setLoadoutNotice(`${saved.name.toUpperCase()} WILL BE READY AT DEPLOYMENT.`, "success");
         if (loadoutReturnScreen === "deployment") {
             loadoutReturnScreen = "menu";
-            showDeployment((gameMode === "endless" || gameMode === "sandbox") ? selectedMapId : currentLevel);
+            showDeployment(getSelectedMapId());
         }
         if (loadoutReturnScreen === "levels") {
             loadoutReturnScreen = "menu";
@@ -10429,7 +10468,7 @@ function showLoadout(returnTo = "menu") {
 function closeLoadout() {
     if (loadoutReturnScreen === "deployment") {
         loadoutReturnScreen = "menu";
-        showDeployment((gameMode === "endless" || gameMode === "sandbox") ? selectedMapId : currentLevel);
+        showDeployment(getSelectedMapId());
         return;
     }
     if (loadoutReturnScreen === "levels") {
@@ -10927,7 +10966,7 @@ function updateWavePreview() {
     const hasHollow = [...waveTypes].some(type => getEnemyProfile(type).isMedic === true)
         && !groups.some(group => group.specialRole === "miniBoss");
     const hasHeavy = [...waveTypes].some(type => getEnemyProfile(type).isHeavy);
-    const hasSkitter = waveTypes.has("skitter");
+    const hasSkitter = waveTypes.has("skitter") || waveTypes.has("underworldSkitter");
     const hasMiniBoss = groups.some(group => group.specialRole === "miniBoss");
     const bossCount = groups
         .filter(group => group.specialRole === "boss")
@@ -11179,9 +11218,11 @@ function updateSellButton() {
     sellButton.textContent = "SELL — " + refund + " SCRAP";
 }
 
-bindUIEvent("upgradeSurvivorButton", "click", () => {
+bindUIEvent("upgradeSurvivorButton", "click", () => armory.upgrade(inspectedSurvivor));
+
+function commitUpgrade(unit, path) {
     const survivor = inspectedSurvivor;
-    if (!survivor || !survivors.includes(survivor) || selectedSurvivor || !gameRunning) return;
+    if (!survivor || survivor !== unit || !survivors.includes(survivor) || selectedSurvivor || !gameRunning) return;
 
     const currentLevel = getSurvivorUpgradeLevel(survivor);
     if (currentLevel >= maxSurvivorUpgradeLevel) return;
@@ -11193,7 +11234,9 @@ bindUIEvent("upgradeSurvivorButton", "click", () => {
     }
 
     scrap -= cost;
+    if (!currentLevel && tactics.enabled) survivor.path = path;
     survivor.upgradeLevel = currentLevel + 1;
+    theatre.note(survivor.name.toUpperCase() + "  /  LEVEL " + survivor.upgradeLevel);
     missionLog.upgrade(survivor.upgradeLevel);
     triggerSurvivorUpgradeFeedback(survivor, survivor.upgradeLevel);
     playSurvivorUpgradeSound(survivor.upgradeLevel);
@@ -11210,7 +11253,7 @@ bindUIEvent("upgradeSurvivorButton", "click", () => {
     updateSellButton();
     showSurvivorDetails(survivor.type);
     renderGame();
-});
+}
 
 bindUIEvent("sellSurvivorButton", "click", () => {
     if (!inspectedSurvivor) return;
@@ -11233,6 +11276,7 @@ bindUIEvent("sellSurvivorButton", "click", () => {
     });
 
     moveMode = false;
+    theatre.extract(inspectedSurvivor);
     survivors.splice(index, 1);
     scrap += refund;
     inspectedSurvivor = null;
@@ -11267,4 +11311,20 @@ function updateMoveButton() {
     moveButton.textContent = moveMode ? "CLICK A NEW SPOT" : "MOVE";
 }
 
+function updateDailyMenuSummary(){
+    const c=getTodaysDailyChallenge();
+    document.getElementById("dailyChallengeMenuSummary").textContent=c.contract.title+" · 250 coins";
+}
+updateDailyMenuSummary();
+function scheduleDailyReset(){
+    const now=new Date();
+    const reset=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+1);
+    setTimeout(()=>{
+        northPole.refresh();
+        if(mainMenu.style.display!=="none")updateDailyMenuSummary();
+        scheduleDailyReset();
+    },reset-now.getTime()+100);
+}
+scheduleDailyReset();
+northPole.bind();
 initializeSupabaseAccount();

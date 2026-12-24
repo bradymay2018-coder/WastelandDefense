@@ -15,12 +15,15 @@ const battleMotion = (() => {
     function reset() {
         time = 0;
         defeats.length = 0;
+        aftermath.reset();
     }
 
     function fire(unit, enemy, repeats) {
         const dx = enemy.x - unit.x;
         const dy = enemy.y - unit.y;
         const distance = Math.hypot(dx, dy) || 1;
+        unit.reloadStart=time+170;
+        unit.reloadDuration=Math.min(760,Math.max(100,getSurvivorStats(unit).fireRate*1000-200));
         unit.attackMotion = { start: time, repeats, facing: dx < 0 ? -1 : 1, x: dx / distance, y: dy / distance };
         if (ejects.has(unit.type)) encounter.casing(unit,unit.attackMotion);
     }
@@ -57,8 +60,17 @@ const battleMotion = (() => {
         for (let i = defeats.length - 1; i >= 0; i--) {
             const d = defeats[i];
             if (d.shot && !d.shot.impacted) continue;
+            // Defeat is booked when the shot is fired. Wait for visual contact
+            // before ejecting loose armor or leaving any splatter on the road.
+            if (d.age === 0 && dt > 0) {
+                if (d.plated || d.family === "machine") theatre.debris(d.x,d.y-10,"#a4a9b3",d.dir);
+                else if (fieldUI.options.splatter) theatre.debris(d.x,d.y-9,"#9b3030",d.dir,true);
+            }
             d.age += dt;
-            if (d.age >= d.duration || fieldUI.options.quietFx) defeats.splice(i, 1);
+            if (d.age >= d.duration || fieldUI.options.quietFx) {
+                aftermath.settle(d);
+                defeats.splice(i,1);
+            }
         }
     }
 
@@ -70,16 +82,25 @@ const battleMotion = (() => {
         const breath = quiet || age < 240 ? 0 : Math.round(Math.sin(phase));
         const melee = unit.type === "radhesh" || unit.type === "selena";
         const swing = !quiet && unit.type === "radhesh" && age < 210;
-        const lean = quiet || age >= 220 ? 0 : Math.sin(Math.PI * age / 220) * (melee ? 0.13 : -0.065);
+        const target=unit[survivorCombatPoseConfig[unit.type]?.targetKey];
+        const tracking=target && !target.finished && target.health>0;
+        const aim=tracking ? Math.atan2(target.y-unit.y,Math.abs(target.x-unit.x)+28)*.19 : 0;
+        const reload=(time-unit.reloadStart)/unit.reloadDuration;
+        const loading=!quiet&&!melee&&reload>=0&&reload<1;
+        const check=!tracking && age>440 && (time+unit.x*11)%6100<760;
+        const inspect=check ? Math.sin((time+unit.x*11)%6100/760*Math.PI)*.085 : 0;
+        const lean=quiet ? 0 : aim+inspect+(loading ? .18*Math.sin(reload*Math.PI) : 0)
+            +(age<220 ? Math.sin(Math.PI*age/220)*(melee ? .13:-.065) : 0);
         const dx = quiet ? 0 : Math.round((unit.recoilX || 0) * 0.48);
         const dy = quiet ? 0 : Math.round((unit.recoilY || 0) * 0.55);
         ctx.save();
         ctx.translate(x, top);
         ctx.scale(facing, 1);
         // Plant the boots while the torso breathes, braces and recovers.
+        const sprite=tidewatch.sprite(unit,image);
         const waist = Math.round(image.naturalHeight * 0.72);
         const split = Math.round(waist * 64 / image.naturalHeight);
-        ctx.drawImage(image, 0, waist, image.naturalWidth, image.naturalHeight - waist,
+        ctx.drawImage(sprite, 0, waist, image.naturalWidth, image.naturalHeight - waist,
             -32, split, 64, 64 - split);
         ctx.translate(0, split);
         ctx.rotate(lean);
@@ -90,18 +111,31 @@ const battleMotion = (() => {
             // The resting bat occupies rows 21-22. Extend the shirt and
             // hands under it, then pivot that same bat around the grip.
             const body = Math.round(torso * 21 / waist);
-            ctx.drawImage(image, 0, 0, 32, 21, -32 + dx * facing, rise, 64, body);
-            ctx.drawImage(image, 0, 20, 32, 1, -32 + dx * facing, rise + body, 64, torso - body);
+            ctx.drawImage(sprite, 0, 0, 32, 21, -32 + dx * facing, rise, 64, body);
+            ctx.drawImage(sprite, 0, 20, 32, 1, -32 + dx * facing, rise + body, 64, torso - body);
             ctx.save();
             ctx.translate(-10 + dx * facing, rise + body + 2);
             ctx.rotate(-1.42 + 2.04 * Math.sin(Math.PI * age / 250));
-            ctx.drawImage(image, 10, 21, 15, 2, -2, -2, 30, 4);
+            ctx.drawImage(sprite, 10, 21, 15, 2, -2, -2, 30, 4);
             ctx.restore();
         } else {
-            ctx.drawImage(image, 0, 0, image.naturalWidth, waist,
+            ctx.drawImage(sprite, 0, 0, image.naturalWidth, waist,
                 -32 + dx * facing, rise, 64, torso);
         }
-        fieldArt.gear(unit, image, dx * facing, rise);
+        fieldArt.gear(unit, image, dx * facing, rise, ctx, torso/split);
+        if(loading){
+            // Pump, swap canisters, chamber a shell or seat a new magazine.
+            const f=Math.sin(Math.PI*reload), x=dx*facing;
+            const fuel=["william","james","bas"].includes(unit.type);
+            const pump=unit.type==="brady", rocket=unit.type==="boomer"||unit.type==="cody";
+            const handX=x+Math.round(pump?17-11*f:fuel?-8+8*f:rocket?22-14*f:4+4*f);
+            const handY=rise+Math.round(35+(pump?0:fuel?5:rocket?-6:10)*f);
+            ctx.fillStyle="#171521";ctx.fillRect(handX-3,handY-2,8,8);
+            ctx.fillStyle=fuel?"#a75334":rocket?"#657239":"#5c6067";ctx.fillRect(handX-2,handY-2,6,6);
+            ctx.fillStyle=fieldArt.pigments[unit.type]||"#ffbd47";
+            ctx.fillRect(handX-2,handY-2,6,2);
+            ctx.fillStyle="#bc835e";ctx.fillRect(handX-4,handY+1,5,3);
+        }
         ctx.restore();
 
         if (quiet) return;
@@ -218,7 +252,8 @@ const battleMotion = (() => {
         if (!flying && !type.includes("snake")) {
             const lift = ghost ? 2 + 1.5 * Math.sin(phase * tau)
                 : (profile.isHeavy ? 1.6 : 1) * Math.abs(Math.sin(phase * tau));
-            return { image, lift: Math.round(lift * scale) };
+            const limp=enemy.health<enemy.maxHealth*.35 ? Math.sin(phase*tau)*2 : 0;
+            return { image, lift: Math.round((lift+limp)*scale) };
         }
         const index = Math.floor(phase * 8) % 8;
         let cycle = frames.get(image);
@@ -282,15 +317,79 @@ const battleMotion = (() => {
         const height = Math.round(profile.spriteHeight * scale);
         if (defeats.length >= 36) defeats.shift();
         const pose = enemyPose(enemy, profile);
+        const family=/spider|burrower/i.test(enemy.type)?"spider":/skitter/i.test(enemy.type)?"machine":
+            /mutantman|hollow|summoner/i.test(enemy.type)?"ash":/bat|snake/i.test(enemy.type)?"beast":"brute";
+        const kind=enemy.fieldKill?"explosive":enemy.defeatShot?getSurvivorDamageType(enemy.lastHitBy):"fire";
         defeats.push({
+            family,kind,plated:enemy.isArmored||profile.isHeavy||enemy.type==="spiderBrute",
+            travel:kind==="explosive"?28:kind==="shotgun"?19:family==="brute"?13:7,
             image: pose.image, lift: pose.lift,
             x: Math.round(enemy.x), y: Math.round(enemy.y + (enemy.visualLaneOffsetY || 0)),
             width, height, bottom: Math.round(height * (profile.spriteBottomRatio ?? 1)),
-            kind: enemy.defeatShot ? getSurvivorDamageType(enemy.lastHitBy) : "fire",
-            shot: enemy.defeatShot, age: 0, duration: enemy.isWaveBoss ? 0.65 : 0.34,
+            shot: enemy.defeatShot, age: 0, duration: enemy.isWaveBoss ? .95 : family==="brute" ? .67 : .49,
             dir: enemy.lastHitBy?.x > enemy.x ? -1 : 1,
             color: enemy.burnTimer > 0 || campaignSeries === "underworld" ? "#ff923d" : "#e8c085"
         });
+    }
+
+    function collapse(d,t){
+        const {width:w,height:h,image,dir}=d;
+        const fall=Math.min(1,t/.75),ease=fall*(2-fall);
+        const launch=d.kind==="explosive"?18:d.family==="machine"?10:3;
+        ctx.save();
+        ctx.translate(dir*ease*d.travel,-4*fall*(1-fall)*launch-d.lift*(1-fall));
+        if(!t){
+            drawOutline(image,-w/2,-d.bottom,w,h);
+            ctx.drawImage(image,-w/2,-d.bottom,w,h);
+        }else if(d.family==="spider"){
+            // Fold both sets of legs around their roots under the carapace.
+            ctx.translate(0,-d.bottom+h*.56+ease*5);
+            for(const side of [-1,1]){
+                ctx.save();ctx.translate(side*w*.16,0);
+                ctx.rotate(side*ease*1.85);
+                ctx.drawImage(image,side<0?0:21,0,11,32,side<0?-w*.344:0,-h*.56,w*.344,h);
+                ctx.restore();
+            }
+            ctx.rotate(dir*ease*.55);
+            ctx.drawImage(image,11,0,10,32,-w*.156,-h*.56,w*.312,h);
+        }else if(d.family==="machine"){
+            for(let i=0;i<4;i++){
+                const side=i%2?1:-1,lower=i>1;
+                ctx.save();ctx.translate(side*(w*.25+ease*10),-d.bottom+h*(lower ? .75 : .25)+ease*8);
+                ctx.rotate(side*fall*(lower?2:-3));
+                ctx.drawImage(image,i%2*16,lower?16:0,16,16,-w/4,-h/4,w/2,h/2);ctx.restore();
+            }
+        }else if(d.family==="ash"||d.kind==="fire"){
+            for(let i=0;i<8;i++){
+                const left=Math.max(0,1-t*(1.05+(i*7%5)*.1));
+                if(!left)continue;
+                const x=-w/2+i*w/8+Math.sin(i*3+t*7)*t*6,y=-d.bottom+ease*10;
+                ctx.drawImage(image,i*4,0,4,image.height*left,x,y,w/8,h*left);
+                ctx.fillStyle=i%2?"#ff9d39":"#ffdf91";
+                ctx.fillRect(x,y+h*left,Math.ceil(w/8),2);
+            }
+        }else if(d.family==="brute"){
+            // Legs buckle, then the torso falls around the hip and settles.
+            const knee=Math.min(1,fall*2.8),shoulder=Math.max(0,(fall-.22)/.78);
+            const split=Math.floor(image.height*.72),hip=h*split/image.height;
+            const leg=h-hip,dy=-d.bottom+hip+leg*knee*.55;
+            ctx.drawImage(image,0,split,image.width,image.height-split,-w/2,dy,w,leg*(1-.55*knee));
+            ctx.translate(0,dy);
+            ctx.rotate(dir*(Math.pow(shoulder,1.7)*1.54-.12*Math.sin(Math.max(0,t-.75)*Math.PI*4)));
+            ctx.drawImage(image,0,0,image.width,split,-w/2,-hip,w,hip);
+        }else{
+            ctx.rotate(dir*fall*2.5);
+            ctx.drawImage(image,-w/2,-d.bottom,w,h);
+        }
+        ctx.restore();
+        if(d.plated&&t>0)for(let i=0;i<4;i++){
+            const side=i%2?1:-1;
+            ctx.save();
+            ctx.translate(side*(8+(i+2)*5*ease),-h*.36*(1-fall)-4*fall*(1-fall)*(14+i*4));
+            ctx.rotate(side*fall*(3+i));ctx.fillStyle="#221b20";ctx.fillRect(-5,-3,10,7);
+            ctx.fillStyle=i%2?"#a44e28":"#65625a";ctx.fillRect(-4,-2,8,5);
+            ctx.fillStyle="#f5bb66";ctx.fillRect(-3,-2,4,1);ctx.restore();
+        }
     }
 
     function drawDefeats() {
@@ -306,21 +405,11 @@ const battleMotion = (() => {
             ctx.beginPath();
             ctx.ellipse(0, 2, d.width * 0.31, 5, 0, 0, tau);
             ctx.fill();
-            ctx.globalAlpha = Math.max(0, 1 - t * 1.5);
-            ctx.save();
+            ctx.globalAlpha = Math.min(1,(1-t)*4);
             const blast = d.kind === "explosive";
             const burn = d.kind === "fire";
             const slash = d.kind === "melee" || d.kind === "blunt";
-            const push = blast ? 29 : d.kind === "shotgun" ? 22 : slash ? 14 : 10;
-            ctx.translate(burn ? 0 : d.dir*t*push, -Math.sin(t*Math.PI)*(blast?19:4)-d.lift*(1-t));
-            if (burn) {
-                ctx.beginPath();
-                ctx.rect(-d.width/2, -d.bottom+d.height*t, d.width, d.height);
-                ctx.clip();
-            } else ctx.rotate(d.dir*(slash ? t*2.3 : blast ? t*3.2 : t*t*2.5));
-            drawOutline(d.image, -d.width / 2, -d.bottom, d.width, d.height);
-            ctx.drawImage(d.image, -d.width / 2, -d.bottom, d.width, d.height);
-            ctx.restore();
+            collapse(d,t);
             if (t > 0) {
                 ctx.globalAlpha = 1 - t;
                 for (let i = 0; i < 8; i++) {

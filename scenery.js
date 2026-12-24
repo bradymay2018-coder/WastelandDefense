@@ -25,7 +25,12 @@ function paintTerrainDetails(theme) {
     }
     function post(x,y){
         rect(x-4,y,16,5,"#16141a80");rect(x-2,y-14,6,16,"#211f25");
-        rect(x-2,y-14,5,5,theme.accent);rect(x-1,y-13,2,2,"#fff1bc");
+        if(winter.active||campaignSeries==="polar"){
+            const bulb=winter.bulbs[Math.floor((x+y)/12)&3];
+            glow(x,y-10,13,bulb+"66");
+            rect(x-3,y-16,8,3,"#e2f6ff");rect(x-2,y-13,6,6,bulb);
+        }else rect(x-2,y-14,5,5,theme.accent);
+        rect(x-1,y-13,2,2,"#fff1bc");
         if(below)glow(x,y-12,20,theme.accent+"51");
     }
     ctx.save();
@@ -217,7 +222,7 @@ const landscape = (() => {
             }
             rect(x-2,y-5,5,5,"#fff4ac");
         }
-        if (!still){
+        if (!still && !winter.active && campaignSeries!=="polar"){
             const rain=weather==="rain", mist=weather==="mist", ash=weather==="ash"||weather==="cinders";
             if(mist)for(let i=0;i<4;i++){
                 const x=(i*387+t*.013)%1360-200, y=70+i*137;

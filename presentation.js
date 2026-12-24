@@ -21,12 +21,14 @@ const encounter = (() => {
         banner={title,caption,boss,start:battleMotion.time,duration:boss?1850:1280};
     }
     function wave(groups){
+        theatre.waveStart=battleMotion.time;
         const boss=groups.find(g=>g.specialRole==="boss"||g.specialRole==="miniBoss");
         announce("WAVE "+String(currentWave).padStart(2,"0"),boss?"HEAVY CONTACT EXPECTED":
             groups.reduce((n,g)=>n+g.count,0)+" HOSTILES INBOUND");
         soundscape.wave(Boolean(boss));
     }
     function spawn(e){
+        theatre.spawn(e);
         const elite=e.isWaveBoss||e.isMiniBoss;
         if(elite){
             announce(e.isWaveBoss?"BOSS INBOUND":"MINI-BOSS",enemyLabels[e.type]||"HEAVY HOSTILE",true);

@@ -1,0 +1,118 @@
+/* Shared command controls and career records */
+#outpost, .orderBar, #campaignRoute {font:14px/1.4 var(--mono);color:#eee6d9}
+#outpost{width:min(800px,94vw);max-height:90dvh;padding:0;border:1px solid #82684e;border-radius:8px;background:#191820;box-shadow:0 12px 80px #000c;margin:auto}
+#outpost[open]{display:flex;flex-direction:column}
+#outpost::backdrop{background:#0b0b13d6}
+#outpost header,#outpost footer,.wdLine,.wdBanner,.orderBar{display:flex;gap:12px;align-items:center;justify-content:space-between}
+#outpost header,#outpost footer{background:#24222a;padding:18px 24px}
+#outpost h2,#outpost h3,#outpost h4{font:900 26px/1.15 var(--mono);text-transform:uppercase;margin:4px 0 0;color:#fff3db;letter-spacing:.02em}
+#outpost h3{font-size:20px}
+#outpost h4{font-size:15px;margin-top:14px}
+#outpost small,#campaignRoute small{font:bold 11px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:#ffc471}
+#outpost p{font-size:13px;color:#cec5c4;margin:9px 0;line-height:1.5}
+#outpost footer{padding-block:11px;color:#aaa3ac;font-size:11px}
+#syncState{color:#8de0c3}
+#outpost nav,.choices{display:flex;flex-wrap:wrap;gap:6px}
+#outpost nav:not(:empty){padding:16px 24px 0}
+#outpostContent{padding:18px 24px 22px;overflow:auto;scrollbar-color:#816651 #211e27}
+#outpost button,.orderBar button,#campaignRoute button,.game-over-screen .openReport{
+    letter-spacing:.04em;font:bold 13px/1.2 var(--mono);color:#e7e0da;display:inline-flex;align-items:center;justify-content:center;
+    background:#302e38;border:1px solid #504a55;border-radius:4px;box-shadow:0 2px #0c0b10;
+    padding:10px 13px;cursor:pointer;text-transform:uppercase;min-height:34px;white-space:normal
+}
+.game-over-screen .openReport{color:#ffd18c;margin-block:8px}
+#outpost button:hover,.orderBar button:hover,#campaignRoute button:hover,.game-over-screen .openReport:hover{border-color:#ffbc61;color:white}
+#outpost button.chosen,.orderBar button.chosen,#campaignRoute button.chosen,#outpost .compareGrid button{background:#ffc166;color:#291e19;border-color:#ffdc9f}
+#outpost button:disabled,.orderBar button:disabled{opacity:.55;cursor:default}
+.orderBar [hidden],#campaignRoute[hidden]{display:none!important}
+#outpost button:focus-visible,.orderBar button:focus-visible,#campaignRoute button:focus-visible{outline:2px solid #87ecd6;outline-offset:1px}
+.careerLayout{display:grid;grid-template-columns:176px 1fr;gap:14px}
+.personList{display:flex;flex-direction:column;gap:6px;max-height:480px;overflow:auto}
+#outpost .personList button{padding:5px;justify-content:start;gap:10px;flex-shrink:0}
+.personList img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated}
+.wdSheet{background:#211f28;border:1px solid #44414a;padding:17px;border-radius:6px;min-width:0}
+.wdBanner{justify-content:flex-start}
+.wdBanner canvas{flex:none;width:144px;height:144px;object-fit:contain;image-rendering:pixelated;background:radial-gradient(#363441,#15151c 72%);border-radius:5px;box-shadow:inset 0 0 0 1px #514951}
+.poseRow{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+#outpost .poseRow button{min-height:28px;padding:5px 9px;font-size:12px}
+#outpost progress{width:100%;height:12px;accent-color:#78ddc6;margin:12px 0 3px}
+.wdStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-block:10px}
+.wdStat{padding:10px;background:#15141a;border:1px solid #35343b;border-radius:4px}
+.wdStat strong{display:block;font-size:16px;overflow-wrap:anywhere}
+.choices{margin-top:9px}
+.foeGrid,.compareGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px}
+.foeGrid canvas{float:right;image-rendering:pixelated;margin-left:6px}
+.wdLine{padding:9px 0;border-bottom:1px solid #48434c;font-size:13px}
+#outpost .compareGrid button{width:100%;margin-top:16px}
+.reportRow{display:grid;grid-template-columns:1fr 1fr 1fr 54px;align-items:center;padding:10px 0;gap:6px}
+.reportRow div{grid-column:1/-1;height:5px;border-radius:1px}
+.orderBar{margin:0 0 8px;min-height:32px;gap:6px}
+.orderBar button{font-size:12px;padding:6px 10px;min-height:30px}
+#orderWeather{margin-right:auto;color:#c7c0b6;font-size:12px}
+#dpsMeter{color:#83e6d4}
+#campaignRoute{display:flex;align-items:center;gap:16px;border:1px solid #504636;border-radius:5px;background:#211f25;max-width:100%;margin-bottom:16px;padding:4px 14px;box-sizing:border-box}
+.trail{position:relative;flex:1;min-width:0}
+.trail canvas{display:block;height:92px;width:100%}
+#campaignRoute .trail button{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;padding:0;border-radius:50%;border:2px solid #ac855d}
+.routeIntel{display:grid;flex-basis:35%;font-size:12px}
+.routeIntel strong{font-size:15px}
+#battleStation #gameCanvas{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath stroke='%2313141b' stroke-width='6' d='M14 1v9m0 8v9M1 14h9m8 0h9'/%3E%3Cpath stroke='%23ffd176' stroke-width='2' d='M14 2v7m0 10v7M2 14h7m12 0h7'/%3E%3C/svg%3E") 14 14,crosshair}
+body:not(.lowMotion) :is(.dialogue-portrait,.survivor-card:hover img,.deploy-card:hover img){animation:watchShift 3.2s steps(4) infinite}
+@keyframes watchShift{0%,100%{translate:0 0}44%{translate:0 -2px}56%{translate:1px -2px}}
+#handbook{max-height:90dvh;overflow:auto}
+
+/* Daily contract briefing */
+#deploymentScreen #dailyChallengeMapPanel {
+    --route:#f4bd62;
+    width:min(100%,1000px);
+    grid-template-columns:minmax(220px,2fr) minmax(0,3fr);
+    gap:18px;
+    padding:14px;
+    text-align:left;
+    border-radius:8px;
+    border-left-color:var(--route);
+    background:linear-gradient(115deg,#292831,#1b1b22 72%);
+    font:13px/1.4 Consolas,monospace;
+    letter-spacing:0;
+    color:#d5d0d3;
+}
+#deploymentScreen #dailyChallengeMapPanel[data-region="underworld"]{--route:#ff9967}
+#dailyChallengeMapPanel .daily-route{min-width:0}
+#deploymentScreen #dailyChallengeMapPreview{height:auto;aspect-ratio:2/1;object-fit:contain;border-radius:4px}
+#deploymentScreen #dailyChallengeMapPreview[hidden]{display:none}
+#dailyChallengeRegion,.daily-final,#dailyChallengeMapPanel figcaption b {
+    color:var(--route);
+    font:bold 12px/1.35 Consolas,monospace;
+    text-transform:uppercase;
+    letter-spacing:1px;
+}
+#dailyChallengeRegion{margin:10px 0 3px}
+#dailyChallengeMapName{font-size:17px;color:#f5ecdf}
+#deploymentScreen #dailyChallengeMapPanel figcaption{min-width:0;padding:0;gap:9px}
+#dailyChallengeModifiers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#dailyChallengeModifiers>div{padding:8px 10px;border-left:2px solid currentColor;background:#11111899}
+#dailyChallengeMapPanel #dailyChallengeModifiers .hazard,#dailyChallengeMapPanel .hazard b{color:#ff967b}
+#dailyChallengeMapPanel #dailyChallengeModifiers .boon,#dailyChallengeMapPanel .boon b,#dailyGuests{color:#81d9bd}
+#deploymentScreen #dailyChallengeModifiers span{display:block;margin-top:3px;font:12px/1.35 Consolas,monospace;letter-spacing:0;color:#e1dcde}
+.daily-task{border-top:1px solid #45414a;padding-top:8px}
+#dailyGuests{font-weight:bold}
+@media(max-width:740px){
+    #deploymentScreen #dailyChallengeMapPanel{grid-template-columns:minmax(0,1fr);gap:12px;padding:10px}
+    #deploymentScreen #dailyChallengeMapPreview{max-height:146px}
+}
+@media(max-width:700px){
+    .careerLayout{display:block}
+    .personList{flex-direction:row;padding:3px 0 10px}
+    #outpost header,#outpost footer,#outpostContent,#outpost nav:not(:empty){padding:12px}
+    .wdSheet{padding:12px}.wdStats{grid-template-columns:1fr 1fr}
+    .reportRow{font-size:11px;grid-template-columns:1fr 1fr 1fr 38px}
+    #outpost button,.orderBar button{font-size:11px;padding:7px}
+    .wdBanner canvas{width:72px;height:72px}
+    #outpost .poseRow button{font-size:11px;padding:4px 6px}
+    #mainMenu #careerButton{grid-column:1/-1}
+    #campaignRoute{display:block;padding:4px 8px 10px}
+    #campaignRoute .trail button{width:29px;height:29px;min-height:29px}
+    .routeIntel{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11px}
+    #orderWeather{font-size:10px;line-height:1.15}
+    .orderBar button{flex-shrink:0}
+}

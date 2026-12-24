@@ -1,0 +1,91 @@
+/* The station row follows the three buildings above it. */
+#handbook label:has(#snowTheme){align-items:center}
+#snowTheme{font:inherit;margin-left:auto;padding:4px 8px;color:#dcf4ff;background:#1c293c;border:1px solid #648099;border-radius:4px}
+html body.christmas{background:radial-gradient(ellipse at 55% 0,#294059,transparent 68%),#0e1420!important}
+.christmas #mainMenu .vista{border-color:#8baec8;background:#152b45}
+.christmas #mainMenu .vista::before{background:linear-gradient(90deg,#0b1625f5,#101c30bc 24%,transparent 46%),linear-gradient(0deg,#081421a6,transparent 18%)}
+.christmas #mainMenu .barracks{background:#182332;border-color:#405570}
+.christmas #mainMenu .routes button{background:linear-gradient(125deg,color-mix(in srgb,var(--tone) 10%,#162434),#141d2b 90%)}
+.christmas #mainMenu .routes button::before{
+    content:"";position:absolute;left:5px;top:-5px;width:55%;height:9px;pointer-events:none;
+    background:linear-gradient(#f2fcff 45%,#a8c9e4 46%);clip-path:polygon(0 20%,12% 20%,12% 0,43% 0,43% 20%,90% 20%,90% 35%,100% 35%,100% 55%,45% 55%,45% 100%,42% 100%,42% 65%,9% 65%,9% 78%,0 78%)
+}
+.christmas #mainMenu .radio-tag,.christmas .strip-heading span{color:#bce6fc}
+.christmas #mainMenu #baseStations button{background:linear-gradient(#243b46,#142632);border-color:#6b93a6;color:#fbe4af}
+.christmas #mainMenu #baseStations button:is(:hover,:focus-visible){background:#29544f;border-color:#eac078}
+#mainMenu #baseStations{
+    position:absolute;z-index:3;bottom:1.5%;left:44.6%;right:.6%;
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3%;
+}
+#mainMenu #baseStations button{
+    position:relative;display:block;width:100%;min-width:0;min-height:0;
+    padding:0 4px;height:clamp(25px,3vw,36px);border:1px solid #765343;border-radius:4px;
+    font:bold clamp(11px,1.15vw,14px) var(--mono);text-transform:uppercase;letter-spacing:1.3px;
+    background:linear-gradient(#3e2e2c,#271f26);color:#ffda97;box-shadow:0 2px #100e17;
+    cursor:pointer;text-shadow:0 2px #100d15;
+}
+#mainMenu #baseStations button:is(:hover,:focus-visible){color:#fff3cf;border-color:#ffc671;background:#593829}
+#mainMenu #baseStations button::before,#mainMenu #baseStations button::after{display:none}
+#mainMenu #watchTitle,#profileScreen #profileHonor{
+    color:#90dbc8;font:700 12px var(--mono);text-transform:uppercase;letter-spacing:2px;
+}
+#watchTitle[hidden],#profileHonor[hidden],#awardToast[hidden]{display:none!important}
+body[data-career-frame="1"]{--honor-frame:#ffc161}
+body[data-career-frame="2"]{--honor-frame:#60e4c1}
+body:is([data-career-frame="1"],[data-career-frame="2"]) :is(#profilePortraitPreview,#profileButtonPortrait,#mainMenu .menu-crew-portraits img){
+    border-color:var(--honor-frame)!important;box-shadow:inset 0 0 0 2px #17141c,0 0 7px color-mix(in srgb,var(--honor-frame) 30%,transparent)!important;
+}
+#awardToast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:99999;
+    width:max-content;max-width:92vw;background:#211d25f7;color:#ffcf7a;
+    border:1px solid #ab834c;border-left:5px solid #ffbe5a;border-radius:5px;
+    padding:14px 20px;font:bold 14px var(--mono);text-transform:uppercase;pointer-events:none;
+    box-shadow:0 5px 20px #0008;
+}
+#outpost #outpostTabs{flex-wrap:wrap;gap:6px}
+#outpost #outpostTabs button{flex:auto;min-width:0}
+.insignia,.cupRow,.rangeLine{display:flex;align-items:center;gap:14px}
+#outpost .insignia{margin-bottom:15px}
+.insignia canvas{width:108px;image-rendering:pixelated}
+#outpost .insignia p{margin:4px 0}
+.medalGrid,.benchControls,.cupShelf{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#outpost .medal{padding:15px;display:flex;flex-direction:column}
+#outpost .medal.earned{border-color:#896b42;background:linear-gradient(160deg,#322a28,#211e24)}
+#outpost .medal.earned small{color:#94dec7}
+#outpost .medal h3{font-size:17px}
+#outpost .medal progress{width:100%;height:8px;accent-color:#eca950;margin:auto 0 12px}
+#outpost .medal button{font-size:11px;padding:8px;min-height:45px}
+.cupShelf{
+    gap:5px;background:repeating-linear-gradient(90deg,#302326 0 23px,#37292c 23px 25px);
+    padding:20px 8px 0;border:6px ridge #8b5d42;border-bottom-width:12px;
+    box-shadow:inset 0 8px 24px #100f17;margin-bottom:14px
+}
+.plinth{display:grid;justify-items:center;align-items:end;gap:8px;text-align:center;padding:14px 0 9px;
+    background:radial-gradient(ellipse at 50% 5%,#f8ae5030,transparent 70%);border-bottom:5px solid #976648}
+#outpost .plinth svg{height:66px;width:66px;filter:drop-shadow(0 5px #110e15)}
+#outpost .plinth.vacant svg{opacity:.22;filter:grayscale(1)}
+#outpost .plinth small{font-size:10px;letter-spacing:0}
+.cupRow{border-bottom:1px solid #3a3640;padding:10px 4px}
+.cupRow small,.rangeLine strong{margin-left:auto}
+#outpost .cupRow svg{width:24px;height:24px}
+.benchControls{grid-template-columns:repeat(4,minmax(0,1fr))}
+.benchControls label{min-width:0}
+.benchControls select{display:block;width:100%;padding:10px 6px;margin-top:4px;background:#282632;color:#fff0d8;border:1px solid #79634e;font:inherit;border-radius:4px}
+.rangeScene{display:block;width:100%;height:auto;image-rendering:pixelated;border:1px solid #65504a;border-radius:5px;margin:15px 0}
+.rangeLine{flex-wrap:wrap;margin:12px 0;color:#95e1c4}
+#outpost .rangeLine button:first-child{background:#ffc163;color:#251d22}
+@media(max-width:700px){
+    #mainMenu #baseStations{left:2.5%;right:2.5%;bottom:2%;gap:6px}
+    #mainMenu #baseStations button{height:31px;font-size:11px;letter-spacing:.7px}
+    #mainMenu #dusk{width:168%;height:auto;left:-69%;bottom:8%;top:auto}
+    #mainMenu .vista{aspect-ratio:1.55}
+    #mainMenu .wordmark{width:53%;top:5%;gap:4px}
+    #mainMenu #watchTitle{font-size:10px}
+    .medalGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .benchControls{grid-template-columns:1fr 1fr}
+    #outpost .plinth svg{width:38px;height:38px}
+    .insignia canvas{width:66px}
+    #outpost .medal{padding:10px}
+    #outpost .medal h3{font-size:14px}
+    .cupShelf{padding-inline:2px}
+}

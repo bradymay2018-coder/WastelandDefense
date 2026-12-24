@@ -20,6 +20,7 @@ const missionLog = (() => {
     }
     function best(region,level) {
         const record=book()[region+"-"+level];
+        if(region==="polar"&&northPole.complete(level)&&!record?.stars)return {stars:1,veteran:false};
         // Existing v0.90 saves have no region tag. Keep those clears on the original route.
         const legacy=region==="outskirts" && playerProfile.campaignLevels.includes(level);
         return {stars:Math.min(3,Math.max(0,Number(record?.stars)||0,legacy?1:0)),veteran:!!record?.veteran};
@@ -104,13 +105,15 @@ const missionLog = (() => {
         el("victoryMessage").textContent=currentOperation().ending;
         el("nextOperation").textContent=currentLevel<6?"NEXT OPERATION →":campaignSeries==="outskirts"?"ENTER THE UNDERWORLD →":"CAMPAIGNS →";
         el("nextOperation").hidden=false;
+        if(northPole.active()&&(currentLevel>=operations.polar.length||!northPole.available()))
+            el("nextOperation").textContent="CAMPAIGNS →";
         updateCards();
     }
     el("nextOperation").onclick=()=>{
-        const last=currentLevel===6;
+        const last=currentLevel===operations[campaignSeries].length;
         const next=last?1:currentLevel+1;
         const region=last?"underworld":campaignSeries;
-        const finished=last && campaignSeries==="underworld";
+        const finished=last && campaignSeries!=="outskirts";
         showMenu();
         gameMode="campaign";
         showCampaignSelect();

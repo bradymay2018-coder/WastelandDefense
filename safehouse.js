@@ -115,25 +115,6 @@
         if(y<125 && x>220 && x<470)continue;
         if(y>143||x<220||x>460)box(x,y,rand(3)+1,1,"#ffc26544");
     }
-    const landscape=c.getImageData(0,0,544,150);
-    const crew=[["Masonsurv_aim",277,82,56],["JamesSurv_aim",234,91,50],["Britneychar_aim",439,86,54]].map(([name,x,y,w])=>{
-        const img=new Image();
-        img.onload=paintCrew;
-        img.src="Images/"+name+".png";
-        return {img,x,y,w};
-    });
-    function paintCrew(){
-        c.putImageData(landscape,0,0);
-        for(const {img,x,y,w} of crew){
-            if(!img.naturalWidth)continue;
-            const h=Math.round(w*img.height/img.width);
-            box(x+4,y+h-3,w-8,3,black);
-            c.save();
-            if(x>400){c.translate(x*2+w,0);c.scale(-1,1)}
-            c.drawImage(img,x,y,w,h);
-            c.restore();
-        }
-    }
     // Block lettering with a chipped enamel face, stepped shadow and dark keyline.
     const letters={
         W:[17,17,17,21,21,31,10],A:[14,17,17,31,17,17,17],S:[15,16,16,14,1,1,30],
