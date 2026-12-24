@@ -38,7 +38,7 @@ alter table public.player_progress
 
 create table if not exists public.endless_scores (
     user_id uuid not null references public.player_profiles (id) on delete cascade,
-    map_id smallint not null check (map_id between 1 and 6),
+    map_id smallint not null check (map_id between 1 and 12),
     best_wave integer not null default 0 check (best_wave >= 0),
     updated_at timestamptz not null default now(),
     primary key (user_id, map_id)
@@ -46,7 +46,7 @@ create table if not exists public.endless_scores (
 
 create table if not exists public.player_trophies (
     user_id uuid not null references public.player_profiles (id) on delete cascade,
-    map_id smallint not null check (map_id between 1 and 6),
+    map_id smallint not null check (map_id between 1 and 12),
     place smallint not null check (place between 1 and 3),
     earned_at timestamptz not null default now(),
     primary key (user_id, map_id, place)
@@ -207,7 +207,7 @@ begin
     if v_user_id is null then
         raise exception 'Sign in before submitting a score.';
     end if;
-    if p_map_id is null or p_map_id not between 1 and 6
+    if p_map_id is null or p_map_id not between 1 and 12
         or p_best_wave is null or p_best_wave < 0 then
         raise exception 'Invalid endless score.';
     end if;
@@ -479,7 +479,7 @@ begin
                 else 0
             end as best_wave
         from jsonb_each_text(coalesce(p_endless_scores, '{}'::jsonb)) as score(key, value)
-        where score.key ~ '^[1-6]$'
+        where score.key ~ '^([1-9]|1[0-2])$'
             and case
                 when score.value ~ '^[0-9]+$' then
                     case when score.value::numeric > 0 and score.value::numeric <= 2147483647 then true else false end

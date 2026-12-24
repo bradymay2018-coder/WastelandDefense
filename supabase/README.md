@@ -2,6 +2,8 @@
 
 ## 1. Create the tables and policies
 
+Existing projects with six Endless maps can run `endless_underworld.sql` once to enable maps 7–12 for scores, trophies, and optional run logs. New installations include all twelve maps by default.
+
 In the Supabase Dashboard, open **SQL Editor**, create a query, paste all of `schema.sql`, and run it. It creates player profiles, progress, Endless records, friends, and the RPC functions used to write campaign rewards and scores. Row level security is enabled by the script.
 
 For Daily Challenge support, run all of `daily_challenge.sql` in the SQL Editor after `schema.sql`. It adds the public daily scoreboard, persistent daily podium trophies, and a once-per-day 250 coin reward. Daily boards rank by waves cleared, health remaining, then the recorded completion time.
@@ -9,6 +11,16 @@ For Daily Challenge support, run all of `daily_challenge.sql` in the SQL Editor 
 For friend dossier survivor rankings, run `survivor_usage.sql` after `schema.sql` (and after `friend_profile_access.sql` if you use that policy file). It adds account-level deployment counts so friend profiles can show each player's top six most-used survivors. Existing accounts start counting from their next deployment; it does not alter rosters, coins, or trophies.
 
 For account-synced squad presets, run `loadouts.sql` after `schema.sql`. It adds the `player_progress.loadouts` column and the authenticated `save_player_loadouts` function used by the Loadouts page. Existing saves keep an empty preset list until a player creates one.
+
+### Career sync
+
+The configured project has migration `20261224025812_add_private_defender_career_sync`. For another project, run `career.sql` once after `schema.sql`. It leaves existing coins, rosters, trophies, medals and score submissions alone. No extra credentials belong in the game.
+
+The public `sync_defender_career` function runs with caller privileges and forwards requests to a private function in `wd_career`. Keep this schema out of the exposed Data API schemas. Both career tables have row-level security enabled with intentionally no client policies. Direct table access is denied. The client reads and saves through the authenticated function only.
+
+The client sends per-wave changes with an event ID. The database checks the account, serializes updates for that account and records each accepted ID to prevent duplicate counts after retries. XP, damage, kills, deployments, wave participation, best streak, boss kills and wins back the Crew, Achievements and Bestiary tabs. Equipment uses the latest accepted selection. These are player-reported stats and must stay separate from ranked scores and coin rewards.
+
+To verify after applying, sign in, clear a wave, open Career and check for **Cloud synced**. Reopen Career on another device signed in as the same player and compare the totals. A different account should have its own career.
 
 ## 2. Turn off email confirmation
 

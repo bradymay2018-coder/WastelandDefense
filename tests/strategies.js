@@ -1,6 +1,7 @@
 const survivorCombatPoseConfig={},canvas={width:960,height:540},survivorPlacementMinimumDistance=58;
 const stub=()=>{},missionLog={clear:stub},document={getElementById:()=>({style:{}}),querySelector:()=>({style:{}})};
-const encounter={spawn:stub,victory:stub};
+const encounter={spawn:stub,victory:stub},theatre={defeat:stub,debris:stub},ledger={defeat:stub,checkpoint:stub};
+tactics.install();
 const battleMotion={fire:stub,defeat:stub};
 const recordEndlessTelemetrySpawn=stub,recordEndlessTelemetryLeak=stub,recordEndlessTelemetryDefeat=stub,recordEndlessTelemetryWave=stub,updatePoseVisualState=stub,updateScrapDisplay=stub,playWeaponAttackSound=stub,addShotVisual=stub,updateMoveButton=stub,updateWavePreview=stub,showWaveCompleteToast=stub;
 function endGame(){gameRunning=waveRunning=false}
@@ -30,8 +31,9 @@ function spots(id){
 }
 // Spend only between waves. Trial seeds reproduce placements and income rolls.
 function play(index,strategy,trial=0){
- campaignSeries=index>6?"underworld":"outskirts";currentLevel=1+(index-1)%6;
+ campaignSeries=index>12?"polar":index>6?"underworld":"outskirts";currentLevel=1+(index-1)%6;
  roadPoints=getActiveCampaignRoads()[currentLevel];survivors.length=enemies.length=0;playerHealth=100;totalEnemiesDefeated=0;
+ tactics.reset(process.argv[4]==="tactical",trial*39+index*3+100);
  scrap=missionBudget();let seed=trial*39+index*3+100;Math.random=()=> (seed=seed*16807%2147483647)/2147483647;
  let roster=isGuidedCampaignOperation()?getCampaignSquadIds():strategy===2?["mason","brady","zach","britney"]:["mason","cody","james","britney"];
  if(strategy===3)roster=["mason"];
@@ -45,6 +47,7 @@ function play(index,strategy,trial=0){
      if(strategy===0 && w>1)break;
      if(strategy!==3 && upgrade && survivors.length>=roster.length && survivors.every(s=>s.upgradeLevel<2)){
        let cost=getSurvivorUpgradeCost(upgrade.type,1);if(scrap<cost)break;
+       if(tactics.enabled)upgrade.path=strategy%2?"reach":"power";
        upgrade.upgradeLevel++;scrap-=cost;spent+=cost;moved=true;
      }else{
        let type=roster[survivors.length%roster.length],cost=survivorCosts[type];if(scrap<cost)break;
@@ -58,7 +61,7 @@ function play(index,strategy,trial=0){
    for(let step=0;step<6000&&waveRunning;step++){
      if(w===15 && enemies.length===0 && !enemiesToSpawn && currentGroupIndex===enemyGroups.length-1){waveRunning=false;break}
      updateWaveSystem(dt);
-     if(waveRunning){updateSurvivorCombat(dt);updateEnemies(dt);}
+     if(waveRunning){tactics.step(dt);updateSurvivorCombat(dt);updateEnemies(dt);}
      floatingDamageNumbers.length=blastEffects.length=0;
      seconds+=dt;
      if(enemies.some(e=>e.isWaveBoss))boss+=dt;
@@ -77,7 +80,7 @@ if(!["story","standard","veteran"].includes(campaignDifficulty) || !Number.isInt
     throw new Error("Usage: node tests/balance.cjs 3 standard");
 }
 for(const [region,missions] of Object.entries(campaignWaves)){
-    if(missions.length!==6)throw Error("Expected six operations");
+    if(missions.length!==(region==="polar"?5:6))throw Error("Bad operation count");
     for(const waves of missions){
         if(waves.length!==15)throw Error("Expected fifteen waves");
         waves.forEach((packs,i)=>{
@@ -90,8 +93,8 @@ for(const [region,missions] of Object.entries(campaignWaves)){
 console.log("Difficulty",campaignDifficulty," runs per strategy",trials);
 console.log("Map        | Start only | Mixed      | Guns       | Mason      | Focused");
 console.log("Cells show wins and mean remaining HP, including losses.");
-for(let i=1;i<=12;i++){
-    const cells=[(i<=6?"Road ":"Fire ")+((i-1)%6+1)];
+for(let i=1;i<=17;i++){
+    const cells=[(i<=6?"Road ":i<=12?"Fire ":"Pole ")+((i-1)%6+1)];
     for(let style=0;style<5;style++){
         const runs=Array.from({length:trials},(_,j)=>play(i,style,j));
         const hp=Math.round(runs.reduce((sum,r)=>sum+r.hp,0)/runs.length);

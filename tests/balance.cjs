@@ -7,6 +7,7 @@ const js=fs.readFileSync("game.js","utf8");
 function between(a,b){let x=js.indexOf(a),y=js.indexOf(b,x);if(x<0||y<0) throw Error(a+b);return js.substring(x,y)}
 const sources=["const customSurvivors=[];",
  fs.readFileSync("campaign.js","utf8"),
+ fs.readFileSync("tactics.js","utf8"),
  between("const roadWidth =", "const mapThemes"),
  between("const survivors = []","function sanitizeEndlessTelemetryGroups").replace(/image: \w+Image,/g,"image:null,"),
  between("let scrap = 250","function updateScrapDisplay"),

@@ -6,7 +6,7 @@
 create table if not exists public.endless_run_logs (
     user_id uuid not null references public.player_profiles (id) on delete cascade,
     run_id uuid not null,
-    map_id smallint not null check (map_id between 1 and 6),
+    map_id smallint not null check (map_id between 1 and 12),
     submitted_wave integer not null check (submitted_wave >= 0),
     outcome text not null default 'defeat'
         check (outcome in ('defeat', 'abandoned', 'victory')),
