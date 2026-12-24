@@ -353,7 +353,30 @@ body :is(#orders,#contract,#nextOperation,#medals)[hidden],#deploymentScreen #de
 }
 @media(max-width:900px){
     #deploymentScreen.campaign-prep,#levelSelect{padding:12px!important;margin:0 auto!important;width:100%!important}
-    #deploymentScreen .deployment-header .menu-button,#levelSelect .level-select-header .menu-button{min-height:36px;padding:6px}
+    /* Let the back button reserve its own row even when a title wraps. */
+    #deploymentScreen .deployment-header,
+    #levelSelect .level-select-header,
+    #campaignSelect .level-select-header{
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        gap:14px;
+        padding:0 0 16px;
+    }
+    #deploymentScreen .deployment-header > .menu-button,
+    #levelSelect .level-select-header > .menu-button,
+    #campaignSelect .level-select-header > .menu-button{
+        position:static;
+        transform:none;
+        align-self:flex-start;
+        padding:6px 12px;
+    }
+    #deploymentScreen .deployment-header > div,
+    #levelSelect .level-select-header > div,
+    #campaignSelect .level-select-header > div{
+        min-width:0;
+        overflow-wrap:anywhere;
+    }
     #deploymentScreen.campaign-prep #deploymentRoster{gap:7px}
     #deploymentScreen .deploy-card .survivor-card-info span,#deploymentScreen .deploy-card .survivor-card-info small{font-size:10px}
     #levelSelect .level-card strong{font-size:15px!important}
